@@ -1,0 +1,105 @@
+[
+  {
+    "file": "queries\\Q01_student_info.sql",
+    "exit": 0,
+    "result_rows": [
+      1,
+      1
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q02_student_change_history.sql",
+    "exit": 0,
+    "result_rows": [
+      3,
+      6
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q03_topcit_score_trend.sql",
+    "exit": 0,
+    "result_rows": [
+      4
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q04_topcit_average.sql",
+    "exit": 0,
+    "result_rows": [
+      34
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q05_cumulative_mileage.sql",
+    "exit": 0,
+    "result_rows": [
+      32,
+      1
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q06_mileage_by_program_period.sql",
+    "exit": 0,
+    "result_rows": [
+      12,
+      12
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q07_pending_mileage.sql",
+    "exit": 0,
+    "result_rows": [
+      15
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q08_budget_balance.sql",
+    "exit": 0,
+    "result_rows": [
+      16
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q09_expenditure_by_professor.sql",
+    "exit": 0,
+    "result_rows": [
+      20
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q10_survey_by_question.sql",
+    "exit": 0,
+    "result_rows": [
+      24,
+      2
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q11_survey_by_dept_grade.sql",
+    "exit": 0,
+    "result_rows": [
+      25,
+      24
+    ],
+    "errors": null
+  },
+  {
+    "file": "queries\\Q12_change_log.sql",
+    "exit": 0,
+    "result_rows": [
+      3,
+      21
+    ],
+    "errors": null
+  }
+]

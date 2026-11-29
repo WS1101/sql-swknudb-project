@@ -1,0 +1,13 @@
+{
+  "scope": "Disposable reconstruction only; original database not accessed",
+  "script": "tests/db_integrity/91_sandbox_exclusion_boundaries.sql",
+  "database": "swknu_audit_business",
+  "exit_code": 0,
+  "transaction_end": "ROLLBACK",
+  "checks": [
+    {"id": "X01", "target": "public.academic_term", "condition": "inclusive shared endpoint", "expected": "exclusion_violation", "actual": "exclusion_violation", "status": "PASS"},
+    {"id": "X02", "target": "public.academic_term", "condition": "next-day interval", "expected": "accepted", "actual": "accepted", "status": "PASS"},
+    {"id": "X03", "target": "pbl3.academic_term", "condition": "inclusive shared endpoint", "expected": "exclusion_violation", "actual": "exclusion_violation", "status": "PASS"},
+    {"id": "X04", "target": "pbl3.academic_term", "condition": "next-day interval", "expected": "accepted", "actual": "accepted", "status": "PASS"}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "scope": "Static JSON/Git checks only; no live DB comparison or writes.",
+  "checks": [
+    {
+      "check": "student_number_unique",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "students_attendance",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "students_mileage",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "students_program_attendance",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "students_term_reference",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "student_group_term_average",
+      "status": "PASS",
+      "checked": 28,
+      "violations": 0
+    },
+    {
+      "check": "student_percent_rank",
+      "status": "PASS",
+      "checked": 1596,
+      "violations": 0
+    },
+    {
+      "check": "schedule_25_slots",
+      "status": "PASS",
+      "checked": 10,
+      "violations": 0
+    },
+    {
+      "check": "schedule_one_current_slot",
+      "status": "PASS",
+      "checked": 10,
+      "violations": 0
+    },
+    {
+      "check": "schedule_unique_slots",
+      "status": "PASS",
+      "checked": 10,
+      "violations": 0
+    },
+    {
+      "check": "satisfaction_program_response_sum",
+      "status": "PASS",
+      "checked": 35,
+      "violations": 0,
+      "response_sum": 3660
+    },
+    {
+      "check": "satisfaction_historical_git_sha256",
+      "status": "PASS",
+      "checked": 11,
+      "violations": 0,
+      "unavailable": []
+    }
+  ],
+  "missing_current_provenance_files": [
+    "analysis/reports/pbl3_extended_metadata.json",
+    "analysis/reports/pbl3_extended_summary.csv",
+    "analysis/reports/pbl3_extended_quality.csv",
+    "analysis/reports/pbl3_extended_behavior.csv",
+    "analysis/reports/pbl3_extended_satisfaction_behavior.csv",
+    "analysis/reports/pbl3_extended_sensitivity.csv",
+    "analysis/reports/pbl3_model.json",
+    "analysis/model.py",
+    "analysis/db.py"
+  ],
+  "budget_snapshot": {
+    "mode": "illustrative",
+    "source": "presentation-only sample; NOT from PostgreSQL",
+    "programs": 18
+  }
+}

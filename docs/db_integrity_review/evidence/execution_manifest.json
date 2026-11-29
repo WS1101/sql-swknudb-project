@@ -1,0 +1,323 @@
+{
+  "completed_at_utc": "2026-11-25T00:28:59.970331+00:00",
+  "source_commit": "089bc9d15b57fa3557bf22c128e6552e4fb039e5",
+  "mission2_comparison_commit": "ee8f2ec",
+  "scope": "Source inspection and disposable PostgreSQL reconstruction; original business database NOT VERIFIED",
+  "original_database": {
+    "authenticated": false,
+    "catalog_inspected": false,
+    "rows_queried": false,
+    "writes_executed": false,
+    "actual_table_total": null,
+    "readiness_after_audit": "localhost:5432 accepting connections (pg_isready exit 0)"
+  },
+  "sandbox": {
+    "new_owned_cluster": true,
+    "bind": "loopback",
+    "port": 55461,
+    "reference_database": "swknu_audit_20261125",
+    "business_database": "swknu_audit_business",
+    "base_tables": 65,
+    "materialized_views": 2,
+    "base_rows": 45825,
+    "model_executed": true,
+    "model_result": [
+      {
+        "run_id": 1,
+        "train_until": "2026-09-01",
+        "n_train": 163786,
+        "n_test": 53536,
+        "test_auc": 0.873,
+        "test_session_mae": 13.2,
+        "test_session_mape": 0.455
+      }
+    ],
+    "shutdown_pg_ctl_exit": 0,
+    "post_shutdown_readiness": "127.0.0.1:55461 no response (expected pg_isready exit 1)",
+    "temporary_outputs_retained": true
+  },
+  "results": {
+    "normalization": {
+      "NOT VERIFIED": 47,
+      "WARN": 13,
+      "PASS": 3,
+      "FAIL": 2
+    },
+    "table_integrity": {
+      "PASS": 42,
+      "FAIL": 7,
+      "WARN": 16
+    },
+    "generic_checks": {
+      "count": 613,
+      "PASS": 613,
+      "FAIL": 0,
+      "NOT VERIFIED": 0,
+      "breakdown": {
+        "NOT NULL": 353,
+        "CHECK": 101,
+        "PK": 63,
+        "UNIQUE": 22,
+        "FK": 74
+      }
+    },
+    "business_data_checks": {
+      "count": 30,
+      "violations": 0
+    },
+    "exclusion_pair_checks": {
+      "count": 3,
+      "violations": 0
+    },
+    "seed_expected_checks": {
+      "count": 15,
+      "PASS": 15
+    },
+    "truth_coverage_checks": {
+      "count": 6,
+      "violations": 0
+    },
+    "survey_scale_checks": {
+      "count": 2,
+      "violations": 0
+    },
+    "legacy_tests": {
+      "files": 13,
+      "all_exit_zero": true,
+      "tabular_pass": 154,
+      "notice_pass": 31,
+      "FAIL": 0,
+      "note": "T12 DO assertions are not counted as individual tabular cases"
+    },
+    "legacy_queries": {
+      "files": 12,
+      "all_exit_zero": true
+    },
+    "sandbox_business_counterexamples": {
+      "count": 10,
+      "expected_counterexamples_reproduced": true,
+      "integrity_FAIL_topics": 7,
+      "all_write_blocks_rolled_back": true
+    },
+    "sandbox_academic_exclusion_boundaries": {
+      "count": 4,
+      "PASS": 4,
+      "rolled_back": true
+    },
+    "frontend_static_checks": {
+      "count": 12,
+      "PASS": 12
+    },
+    "findings": {
+      "findings": 35,
+      "by_status": {
+        "FAIL": 9,
+        "WARN": 26
+      },
+      "by_severity": {
+        "High": 10,
+        "Medium": 18,
+        "Low": 7
+      },
+      "table_integrity": {
+        "PASS": 42,
+        "FAIL": 7,
+        "WARN": 16
+      }
+    }
+  },
+  "validation": {
+    "inventory_normalization_integrity_each_cover_65_tables": true,
+    "markdown_links_valid": true,
+    "utf8_without_replacement_markers": true,
+    "all_evidence_json_parsed": true,
+    "python_sources_ast_parsed": true,
+    "powershell_examples_ast_parsed": 2,
+    "generated_constraints_sql_psql_exit": 0,
+    "generated_constraints_sql_zero_results": 613,
+    "original_tracked_diff": [],
+    "existing_user_untracked_work_preserved": true
+  },
+  "artifacts": [
+    {
+      "path": "docs/db_integrity_review/01_schema_inventory.md",
+      "bytes": 144991,
+      "sha256": "175baadb2b6021fe647a3e844a8ce896884b5cc6c488ad6107511d50f2fd0527"
+    },
+    {
+      "path": "docs/db_integrity_review/02_normalization_review.md",
+      "bytes": 93755,
+      "sha256": "aa95746dddacbf8233118761a55911fb29999ae48e6ef291820ec46cb437d65f"
+    },
+    {
+      "path": "docs/db_integrity_review/03_integrity_review.md",
+      "bytes": 93610,
+      "sha256": "5bfff3b457bd6f367ef89e3ca18ebf11819ab1012aa2e21717fbfc469749848a"
+    },
+    {
+      "path": "docs/db_integrity_review/04_business_logic_review.md",
+      "bytes": 46836,
+      "sha256": "51253ac775ba31b6f4490acdee88549cfd4daef3089f4a9c78d6a06128645d9f"
+    },
+    {
+      "path": "docs/db_integrity_review/05_final_summary.md",
+      "bytes": 26134,
+      "sha256": "3ed76adcb770cc2fba16cc1325d297b3fce7bc19f0f43ec3e7a3c3eb5ece2eb4"
+    },
+    {
+      "path": "docs/db_integrity_review/06_history_and_service_evidence.md",
+      "bytes": 19543,
+      "sha256": "eb3b9fb8a3aec7c9cce410190eb3316ee42872b90e155ad28f4f973553c7a5f3"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/business_data_results.json",
+      "bytes": 2726,
+      "sha256": "8e66329161f62b1cc2b5ce9d1f2ae405531870183de7f6baa12ec3a7b2cdace7"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/business_results.json",
+      "bytes": 2926,
+      "sha256": "ff2cb09be536e4337e5056191fb61dd0960e71fce79b011e85649d74595d31cc"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/catalog.json",
+      "bytes": 497369,
+      "sha256": "d69fa11f36a5b29d22a07d20f3030ffb123fa6ce5809d5ff01ac541ec7bbef91"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/exclusion_boundary_results.json",
+      "bytes": 917,
+      "sha256": "a15d84a0783a1774a5d3e336c8493f94cff0a65fcf8bf497f1ebb750d96d37ea"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/exclusion_results.json",
+      "bytes": 278,
+      "sha256": "820149eaf59eb124dc696d42c7bd9b9541b7f93ed713a44176683467483a7146"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/frontend_results.json",
+      "bytes": 2315,
+      "sha256": "8bcec1411da49bd56e02801e6a3dc9f8363c4f4eefdcaa0bc6ba4077f56023bf"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/generic_results.json",
+      "bytes": 182069,
+      "sha256": "7b4e1f9d9a2c2e37a635e3ed5d5ccc8c4b0540bec8f5e24552416bcf5760d609"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/legacy_queries.json",
+      "bytes": 1734,
+      "sha256": "395edcc397525c20d70fb73e19da6b3e8296a0400989985b5d5c1ffc5e96b894"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/legacy_tests.json",
+      "bytes": 19427,
+      "sha256": "7f34ef664ca892a224eba94e9de03d77a96e7d3e79600bd784e7b70677881b38"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/master_findings.json",
+      "bytes": 18380,
+      "sha256": "71f5695b65b23024e15cf8ee1db1ed61b1e6724405d3757c1335bdb44f0a77f1"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/model_run.json",
+      "bytes": 199,
+      "sha256": "db806b5759981f924db8a2fba05e43f8c4594da31da6d25adf9ad79afc71d002"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/normalization_data_results.json",
+      "bytes": 4078,
+      "sha256": "374d637b2da6082ca32db6b5015a678ed4f3a4e26dfe2553ee091ac2c1be4d5a"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/normalization_results.json",
+      "bytes": 72008,
+      "sha256": "1d307d4e1013781030897c405b4944e4d37d84c90dc43c16b307cead7869bf7a"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/seed_expected_results.json",
+      "bytes": 2119,
+      "sha256": "0ec119b33329074b92f966967c0038681b314dcff05af80376cb49c0ff723c09"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/survey_scale_results.json",
+      "bytes": 141,
+      "sha256": "b01704655a7d1eb7a7726db194f6436592f38bf0199d4dfa7c445a931281471a"
+    },
+    {
+      "path": "docs/db_integrity_review/evidence/truth_coverage_results.json",
+      "bytes": 583,
+      "sha256": "1986cbc83795bf3b8590550460c086557c72d2a9323e09004f5c818c93e97d45"
+    },
+    {
+      "path": "tests/db_integrity/01_catalog_readonly.sql",
+      "bytes": 2566,
+      "sha256": "f1cbb18f8a181702796f03d26345cbaea7e79c0c450d223a79fe18658e3bd5a9"
+    },
+    {
+      "path": "tests/db_integrity/02_generated_constraints.sql",
+      "bytes": 112060,
+      "sha256": "1b0f2f72904f796f787d60bee95f8510db6c34b06ce708d8dcdd589ac8e136a8"
+    },
+    {
+      "path": "tests/db_integrity/03_business_data_readonly.sql",
+      "bytes": 6587,
+      "sha256": "68e76f047a971e804db056ae1acc605015535d1b11c58d689c9c31dc7d880c62"
+    },
+    {
+      "path": "tests/db_integrity/04_exclusion_readonly.sql",
+      "bytes": 1095,
+      "sha256": "c4ceab3a23219c5faabc3f9f086f67ebd7712d16f856fd2120545f459237ad4f"
+    },
+    {
+      "path": "tests/db_integrity/05_seed_expected_readonly.sql",
+      "bytes": 3445,
+      "sha256": "64024d3e1c0459571aaa37228869ecc80bd9471fcf6054fc97882f0ff8868ac8"
+    },
+    {
+      "path": "tests/db_integrity/06_truth_coverage_readonly.sql",
+      "bytes": 1661,
+      "sha256": "52fc514275b21f04658ef524c407c342146d234b558b293a6d0437ffca84641d"
+    },
+    {
+      "path": "tests/db_integrity/07_survey_scale_readonly.sql",
+      "bytes": 630,
+      "sha256": "8454f0f225a1d0cdaadade693e96f927664b9c4c2fe1b3cd735b37cb2612f653"
+    },
+    {
+      "path": "tests/db_integrity/90_sandbox_regressions.sql",
+      "bytes": 12507,
+      "sha256": "ad241854195e618116a0562e84ef2388919676ac7aa6f3cd7d78660304fb8fc4"
+    },
+    {
+      "path": "tests/db_integrity/91_sandbox_exclusion_boundaries.sql",
+      "bytes": 1807,
+      "sha256": "b4420471c07ea9ba53f2f257cd7efc5a96a04030f32acace68cc26fc3f6ca0f0"
+    },
+    {
+      "path": "tests/db_integrity/build_review_reports.py",
+      "bytes": 60408,
+      "sha256": "484c444443744f09b619c30a5706a8c81f054d8b9ad96876b8ac01dc21f26f8a"
+    },
+    {
+      "path": "tests/db_integrity/check_frontend_artifacts.py",
+      "bytes": 4948,
+      "sha256": "10891fa624feaddbdb356a8f1bbad1b71f5e518045a864b1d75a6f3c749d1ca7"
+    },
+    {
+      "path": "tests/db_integrity/normalization_dependencies.sql",
+      "bytes": 5082,
+      "sha256": "99dc74ce9a2ed0f42d09f31f5012c905843c276a39cd98fdd8b6141e9446b1f6"
+    },
+    {
+      "path": "tests/db_integrity/README.md",
+      "bytes": 17641,
+      "sha256": "96571426962dd48fc297483794445389dfde0af029251b2b007da759cb154b36"
+    },
+    {
+      "path": "tests/db_integrity/run_readonly.py",
+      "bytes": 9064,
+      "sha256": "422ac0fe85241684673f628ad66f6fd55d10448bc4e9ee98c18b06d2bb012d7f"
+    }
+  ]
+}

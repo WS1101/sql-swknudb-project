@@ -1,0 +1,719 @@
+[
+  {
+    "file": "tests\\T01_duplicate_key.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 중복 학번으로 사용자 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 중복 로그인 ID로 사용자 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 중복 학번으로 학생 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 중복 교번으로 관리자 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 기존 사용자 행 유지 (이름·로그인 ID·유형)"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 기존 학생 행 유지 (학년 2, 입학일 2025-03-01)"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 로그인 ID t01.student 행 수 = 1"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 새 학번·새 로그인 ID 등록은 허용"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 전체 사용자 중 중복 로그인 ID 0건"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T02_fk_violation.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 없는 학과 코드로 학생 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 없는 학생으로 마일리지 신청 직접 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 없는 프로그램으로 마일리지 신청"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 없는 TOPCIT 점수로 마일리지 신청"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 없는 학생의 TOPCIT 점수 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 없는 프로그램으로 만족도 조사 생성"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 관리자 계정으로 학생 행 생성 (배타성)"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 학생 계정으로 관리자 행 생성 (배타성)"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 학생이 소속된 학과 삭제"
+      },
+      {
+        "status": "PASS",
+        "item": "10. TOPCIT 이력이 있는 학생 삭제"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 학과 비활성화 (is_active = false) 는 허용"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 비활성화 후에도 학생의 학과 참조 유지"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 변경 로그 수정"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 변경 로그 삭제"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 업무 함수로 없는 학생 마일리지 신청"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 거부 후 기존 데이터 유지 (학과·학생·점수 각 1건, 신청 0건)"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T03_topcit_duplicate.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 1회차 점수 등록 (학년·학과 생략)"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 응시 시점 학년·학과 자동 입력 (2/T03D)"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 같은 학생·같은 회차 재등록"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 기존 점수 300 유지"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 같은 학생·다른 회차 등록 (다회차 이력)"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 진급 후에도 1회차 학년 2 유지, 2회차는 3"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 같은 회차명 재등록"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 경계가 맞닿은 구간 [0,150), [150,250) 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 겹치는 구간 [100,200) 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 상한 없는 구간 [250, ∞) 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 최소 ≥ 최대인 구간"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 경계 점수 150 → 두 번째 구간(50)"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 만점 1000 → 상한 없는 구간(99)"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 전체 TOPCIT 점수 중 학생·회차 중복 0건"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T04_range_violation.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. TOPCIT 총점 1001"
+      },
+      {
+        "status": "PASS",
+        "item": "2. TOPCIT 총점 -1"
+      },
+      {
+        "status": "PASS",
+        "item": "3. TOPCIT 총점 0 (하한 경계)"
+      },
+      {
+        "status": "PASS",
+        "item": "4. TOPCIT 총점 1000 (상한 경계)"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 기존 점수를 1001로 수정"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 지출금액 0 (직접 입력)"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 지출금액 -1000 (직접 입력)"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 지출금액 1원 (경계)"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 지출금액 0 (업무 함수)"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 학년 5"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 학년 0"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 마일리지 신청값 0"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 프로그램 마일리지 기준 음수"
+      },
+      {
+        "status": "PASS",
+        "item": "14. TOPCIT 마일리지 구간 최소 점수 -1"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 거부 후 점수는 경계값 2건만 (0, 1000)"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 거부 후 지출은 1원 1건만"
+      },
+      {
+        "status": "PASS",
+        "item": "17. 거부 후 학년 2 유지"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T05_student_change_approval.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 요청 생성 → PENDING, 기존 값 자동 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 대기 중에는 학생 전화번호 변경 없음"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 대기 중 같은 항목 재요청"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 현재 값과 같은 값으로 요청"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 허용되지 않는 항목(학년) 요청 - 함수"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 허용되지 않는 항목(학년) 요청 - 직접 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 처리자 없이 APPROVED 상태로 직접 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 처리 권한 없는 관리자의 승인"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 학생 본인의 승인 시도"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 사유 없이 반려"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 반려 → REJECTED, 처리자·사유 기록"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 반려 후 학생 이메일 그대로"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 승인 → APPROVED, 처리자 기록"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 승인 후 학생 전화번호 변경"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 요청 APPROVE 로그 (before = 대기 상태만)"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 학생 UPDATE 로그 (바뀐 항목만)"
+      },
+      {
+        "status": "PASS",
+        "item": "17. 승인된 요청 재승인"
+      },
+      {
+        "status": "PASS",
+        "item": "18. 반려된 요청 승인"
+      },
+      {
+        "status": "PASS",
+        "item": "19. 요청 이후 값이 바뀐 오래된 요청 승인"
+      },
+      {
+        "status": "PASS",
+        "item": "20. 거부된 오래된 요청은 PENDING 유지"
+      },
+      {
+        "status": "PASS",
+        "item": "21. 반려 후 같은 항목 재요청"
+      },
+      {
+        "status": "PASS",
+        "item": "22. 요청 로그 CREATE 4 / APPROVE 1 / REJECT 1"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T06_mileage_approval.sql",
+    "exit": 0,
+    "cases": [],
+    "notice_pass": 18,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T07_expenditure_approval.sql",
+    "exit": 0,
+    "cases": [],
+    "notice_pass": 13,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T08_budget_limit.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 지출한도가 최초예산보다 큰 예산 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 누적이 한도와 정확히 같아지는 승인 (1,000,000 / 1,000,000)"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 한도를 1원 넘는 승인"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 차단된 지출은 PENDING 유지"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 예산 잔액은 남았지만 지출한도를 넘는 승인"
+      },
+      {
+        "status": "PASS",
+        "item": "6. B 항목: 예산 잔액 400,000, 한도 잔여 0"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 대기·반려 지출은 한도 계산에서 제외 (500,000 승인)"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 모든 항목의 승인 합계 ≤ 지출한도"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 무지출 항목 Z: 승인 0, 잔액 = 예산 500,000, 집행률 0.00"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 예산 0 항목: 집행률 NULL (0 나누기 에러 없음)"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 승인 합계 A 1,000,000 / B 600,000 / C 500,000"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T09_survey_range_duplicate.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 척도 최대값이 5가 아닌 척도 문항"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 응답 시점 학년·학과 자동 입력 (3/T09D)"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 점수 0"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 점수 6"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 점수 5 (상한 경계)"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 척도 문항에 의견만 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 점수와 의견을 함께 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 점수 1 (하한 경계)"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 주관식 문항에 점수 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 다른 조사의 문항에 답변"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 주관식을 답하지 않고 완료 처리"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 주관식 답변 입력"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 모든 문항 답변 후 완료 처리"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 완료된 응답의 점수 수정"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 처음부터 완료 상태로 응답 등록"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 같은 학생의 재응답 허용 (완료 응답 2건)"
+      },
+      {
+        "status": "PASS",
+        "item": "17. 최종 응답은 재응답 1건, 문항1 평균 2.00 (첫 응답 5점·미완료 1점 제외)"
+      },
+      {
+        "status": "PASS",
+        "item": "18. 비교: 원본 평균 2.67 (5,2,1), 완료 평균 3.50 (5,2) → 기준에 따라 달라짐"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T10_access_control.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 학생 A → 본인(A) 조회: 1행"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 학생 A → 다른 학생(B) 조회: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 학생 B → 다른 학생(A) 조회: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 조회 권한 관리자 M → 학생 B: 1행"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 권한 없는 관리자 N → 학생 B: 0행 (관리자라는 것만으로는 불가)"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 비활성 학생 C → 본인 조회: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 역할 없는 학생 D → 본인 조회: 0행 (계정 존재만으로는 불가)"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 없는 사용자 → 학생 A: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 관리자 M 역할 회수 후 → 학생 B: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 비활성 관리자 M (역할 있음) → 학생 B: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "11. [seed] 20230001 → 20230002: 0행"
+      },
+      {
+        "status": "PASS",
+        "item": "12. [seed] 20230001 → 본인: 1행"
+      },
+      {
+        "status": "PASS",
+        "item": "13. [seed] 일반관리자 90000002 → 20230002: 1행"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 학생 A는 마일리지 처리 권한 없음 (Q07 0행)"
+      },
+      {
+        "status": "PASS",
+        "item": "15. [미구현 확인] 조회 범위 조건 없이 직접 SELECT → 1행 조회됨"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T11_rollback.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. 마일리지 승인 중 마지막 로그 단계 실패"
+      },
+      {
+        "status": "PASS",
+        "item": "2. 신청 상태 PENDING 유지 (이미 바꿨던 APPROVED 취소)"
+      },
+      {
+        "status": "PASS",
+        "item": "3. 학생 누적 마일리지 0 유지 (이미 더했던 +30 취소)"
+      },
+      {
+        "status": "PASS",
+        "item": "4. 먼저 기록됐던 신청 APPROVE 로그도 취소 (0건)"
+      },
+      {
+        "status": "PASS",
+        "item": "5. 직권등록(등록+즉시 승인) 중 승인 단계 실패"
+      },
+      {
+        "status": "PASS",
+        "item": "6. 직권등록 신청 행 자체가 없음 (등록도 취소)"
+      },
+      {
+        "status": "PASS",
+        "item": "7. 존재하지 않는 신청을 가리키는 로그 0건 (CREATE 로그도 취소)"
+      },
+      {
+        "status": "PASS",
+        "item": "8. 학생정보 승인 중 마지막 로그 단계 실패"
+      },
+      {
+        "status": "PASS",
+        "item": "9. 요청 PENDING, 학생 이메일 원래 값 유지"
+      },
+      {
+        "status": "PASS",
+        "item": "10. 학생정보 승인 중 이메일 CHECK 위반"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 요청 PENDING, 이메일 유지, 승인 로그 0건"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 지출 승인 중 로그 단계 실패"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 지출 PENDING 유지, 승인 합계 0 (잔액 그대로)"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 재처리: 누적 30, 신청 승인 로그 1, 학생 로그 1"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 재처리: 지출 APPROVED, 승인 로그 1"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 누적 마일리지 캐시 = 승인 신청 합계"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T12_seed_integrity.sql",
+    "exit": 0,
+    "cases": [],
+    "notice_pass": 0,
+    "sql_error_states": []
+  },
+  {
+    "file": "tests\\T13_analytics_access.sql",
+    "exit": 0,
+    "cases": [
+      {
+        "status": "PASS",
+        "item": "1. analytics_reader 존재, 직접 로그인 불가(NOLOGIN)"
+      },
+      {
+        "status": "PASS",
+        "item": "2. [분석계정] 학생 특성 뷰 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "3. [분석계정] 만족도 집계 뷰 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "4. [분석계정] 최신 완료 응답 뷰 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "5. [분석계정] 학생 연락처 직접 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "6. [분석계정] 사용자 계정(비밀번호 해시) 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "7. [분석계정] 변경 로그 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "8. [분석계정] 학생정보 변경 요청 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "9. [분석계정] 만족도 주관식 원문 조회"
+      },
+      {
+        "status": "PASS",
+        "item": "10. [분석계정] 업무 함수로 마일리지 승인 시도"
+      },
+      {
+        "status": "PASS",
+        "item": "11. 분석 뷰에 성명·연락처·계정·주관식 원문 컬럼 없음"
+      },
+      {
+        "status": "PASS",
+        "item": "12. 학생 특성 뷰 행 수 = 학생 수"
+      },
+      {
+        "status": "PASS",
+        "item": "13. 뷰 승인 마일리지 = student.cumulative_mileage (전 학생)"
+      },
+      {
+        "status": "PASS",
+        "item": "14. 최신 완료 응답 수 = 완료 응답이 있는 (조사, 학생) 수"
+      },
+      {
+        "status": "PASS",
+        "item": "15. 집계 뷰 전체 평균(합계/개수) = 원본 직접 계산 평균"
+      },
+      {
+        "status": "PASS",
+        "item": "16. 테스트 후 현재 계정이 원래 계정"
+      }
+    ],
+    "notice_pass": 0,
+    "sql_error_states": []
+  }
+]

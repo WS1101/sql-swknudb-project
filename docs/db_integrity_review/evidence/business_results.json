@@ -1,0 +1,24 @@
+{
+  "review_date": "2026-11-25",
+  "scope": "Disposable PostgreSQL reconstruction only; original database authentication unavailable",
+  "sandbox_database": "swknu_audit_business",
+  "script": "tests/db_integrity/90_sandbox_regressions.sql",
+  "first_execution_exit_code": 0,
+  "complete_script_execution_exit_code": 0,
+  "reproduction_assertions": "PASS: all ten expected counterexamples reproduced; not an integrity PASS",
+  "transaction_end": "ROLLBACK",
+  "tests": [
+    {"id": "B01", "condition": "completed header loses its detail through reassignment", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B02", "condition": "completed header changes survey while its detail retains the original question", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B03", "condition": "completed numeric answer remains after its question becomes TEXT", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B04", "condition": "PBL3 search_path shadows Mission 2 student and breaks a Q01 column reference", "unqualified_student_is_pbl3": true, "undefined_column_caught": true, "result": "FAIL", "evidence_kind": "isolated_readonly_reproduction"},
+    {"id": "B05", "condition": "PBL3 survey program differs from its session program", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B06", "condition": "PBL3 expenditure program differs from its session program", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B07", "condition": "PBL3 response detail question belongs to a different survey from its response", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B08", "condition": "PBL3 participation mileage criterion accepts a negative value", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B09", "condition": "completed public response reverts to draft despite documented immutability policy", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"},
+    {"id": "B10", "condition": "completed public response is reassigned to another student despite documented immutability policy", "expected_violations": 0, "actual_violations": 1, "result": "FAIL", "evidence_kind": "isolated_schema_reproduction"}
+  ],
+  "production_violation_counts": null,
+  "notes": ["All test fixtures were rolled back.", "PostgreSQL sequence increments are not transactional; execution was restricted to the disposable database."]
+}

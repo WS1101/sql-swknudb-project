@@ -1,0 +1,107 @@
+[
+  {
+    "id": "A01",
+    "metric": "student_count",
+    "expected": "32",
+    "actual": "32",
+    "status": "PASS"
+  },
+  {
+    "id": "A02",
+    "metric": "approved_mileage",
+    "expected": "2825",
+    "actual": "2825",
+    "status": "PASS"
+  },
+  {
+    "id": "A03",
+    "metric": "zero_mileage_students",
+    "expected": "10",
+    "actual": "10",
+    "status": "PASS"
+  },
+  {
+    "id": "A04",
+    "metric": "initial_budget",
+    "expected": "1310000000",
+    "actual": "1310000000",
+    "status": "PASS"
+  },
+  {
+    "id": "A05",
+    "metric": "expenditure_limit",
+    "expected": "1217000000",
+    "actual": "1217000000",
+    "status": "PASS"
+  },
+  {
+    "id": "A06",
+    "metric": "approved_expenditure",
+    "expected": "106750000",
+    "actual": "106750000",
+    "status": "PASS"
+  },
+  {
+    "id": "A07",
+    "metric": "approved_expenditure_count",
+    "expected": "19",
+    "actual": "19",
+    "status": "PASS"
+  },
+  {
+    "id": "A08",
+    "metric": "balance_initial_minus_approved",
+    "expected": "1203250000",
+    "actual": "1203250000",
+    "status": "PASS"
+  },
+  {
+    "id": "A09",
+    "metric": "remaining_limit",
+    "expected": "1110250000",
+    "actual": "1110250000",
+    "status": "PASS"
+  },
+  {
+    "id": "A10",
+    "metric": "latest_complete_submissions",
+    "expected": "128",
+    "actual": "128",
+    "status": "PASS"
+  },
+  {
+    "id": "A11",
+    "metric": "latest_scale_answers",
+    "expected": "384",
+    "actual": "384",
+    "status": "PASS"
+  },
+  {
+    "id": "A12",
+    "metric": "latest_scale_mean",
+    "expected": "2.99",
+    "actual": "2.99",
+    "status": "PASS"
+  },
+  {
+    "id": "A13",
+    "metric": "latest_text_answers",
+    "expected": "128",
+    "actual": "128",
+    "status": "PASS"
+  },
+  {
+    "id": "A14",
+    "metric": "first_survey_q1_latest_count",
+    "expected": "21",
+    "actual": "21",
+    "status": "PASS"
+  },
+  {
+    "id": "A15",
+    "metric": "first_survey_q1_latest_mean",
+    "expected": "2.90",
+    "actual": "2.90",
+    "status": "PASS"
+  }
+]

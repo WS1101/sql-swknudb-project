@@ -1,0 +1,32 @@
+[
+  {
+    "id": "G01",
+    "target": "pbl3_truth.attendee_satisfaction",
+    "violations": 0
+  },
+  {
+    "id": "G02",
+    "target": "pbl3.program_participant",
+    "violations": 0
+  },
+  {
+    "id": "G03",
+    "target": "pbl3_truth.student_latent",
+    "violations": 0
+  },
+  {
+    "id": "G04",
+    "target": "pbl3_truth.program_latent",
+    "violations": 0
+  },
+  {
+    "id": "G05",
+    "target": "pbl3_truth.type_grade_affinity",
+    "violations": 0
+  },
+  {
+    "id": "G06",
+    "target": "pbl3_truth.type_grade_affinity",
+    "violations": 0
+  }
+]

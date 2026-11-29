@@ -1,0 +1,4906 @@
+[
+  {
+    "table": "pbl3.academic_event",
+    "kind": "NOT NULL",
+    "name": "event_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE \"event_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "NOT NULL",
+    "name": "event_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE \"event_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "NOT NULL",
+    "name": "event_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE \"event_type\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "CHECK",
+    "name": "ck_p3_event_period",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "CHECK",
+    "name": "ck_p3_event_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_event\" WHERE (((event_type)::text = ANY ((ARRAY['MIDTERM'::character varying, 'FINAL'::character varying, 'OTHER'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "PK",
+    "name": "academic_event_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"event_id\" FROM \"pbl3\".\"academic_event\" WHERE (true) AND (\"event_id\" IS NOT NULL) GROUP BY \"event_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.academic_event",
+    "kind": "UNIQUE",
+    "name": "uq_p3_event",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"event_name\" FROM \"pbl3\".\"academic_event\" WHERE (true) AND (\"event_name\" IS NOT NULL) GROUP BY \"event_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE \"term_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_year",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE \"term_year\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE \"term_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "CHECK",
+    "name": "ck_p3_term_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE (((term_code)::text = ANY ((ARRAY['1'::character varying, 'S'::character varying, '2'::character varying, 'W'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "CHECK",
+    "name": "ck_p3_term_period",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"academic_term\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "PK",
+    "name": "academic_term_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"term_id\" FROM \"pbl3\".\"academic_term\" WHERE (true) AND (\"term_id\" IS NOT NULL) GROUP BY \"term_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.academic_term",
+    "kind": "UNIQUE",
+    "name": "uq_p3_term_year_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"term_year\",\"term_code\" FROM \"pbl3\".\"academic_term\" WHERE (true) AND (\"term_year\" IS NOT NULL AND \"term_code\" IS NOT NULL) GROUP BY \"term_year\",\"term_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.budget_item",
+    "kind": "NOT NULL",
+    "name": "item_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"budget_item\" WHERE \"item_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.budget_item",
+    "kind": "NOT NULL",
+    "name": "item_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"budget_item\" WHERE \"item_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.budget_item",
+    "kind": "PK",
+    "name": "budget_item_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"item_code\" FROM \"pbl3\".\"budget_item\" WHERE (true) AND (\"item_code\" IS NOT NULL) GROUP BY \"item_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.campus",
+    "kind": "NOT NULL",
+    "name": "campus_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"campus\" WHERE \"campus_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.campus",
+    "kind": "NOT NULL",
+    "name": "campus_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"campus\" WHERE \"campus_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.campus",
+    "kind": "PK",
+    "name": "campus_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"campus_code\" FROM \"pbl3\".\"campus\" WHERE (true) AND (\"campus_code\" IS NOT NULL) GROUP BY \"campus_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "course_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"course_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "dept_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"dept_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"grade\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "term_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"term_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "weekday_iso",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"weekday_iso\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "start_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"start_time\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "end_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"end_time\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "NOT NULL",
+    "name": "course_label",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE \"course_label\" IS NULL"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "CHECK",
+    "name": "ck_p3_course_grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE (((grade >= 1) AND (grade <= 4))) IS FALSE"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "CHECK",
+    "name": "ck_p3_course_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE ((end_time > start_time)) IS FALSE"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "CHECK",
+    "name": "ck_p3_course_weekday",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" WHERE (((weekday_iso >= 1) AND (weekday_iso <= 7))) IS FALSE"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "FK",
+    "name": "fk_p3_course_dept",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" s WHERE s.\"dept_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"department\" p WHERE s.\"dept_code\"=p.\"dept_code\")"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "FK",
+    "name": "fk_p3_course_term",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"course_timetable\" s WHERE s.\"term_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"academic_term\" p WHERE s.\"term_id\"=p.\"term_id\")"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "PK",
+    "name": "course_timetable_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"course_id\" FROM \"pbl3\".\"course_timetable\" WHERE (true) AND (\"course_id\" IS NOT NULL) GROUP BY \"course_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.course_timetable",
+    "kind": "UNIQUE",
+    "name": "uq_p3_course_slot",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"dept_code\",\"grade\",\"term_id\",\"weekday_iso\",\"start_time\" FROM \"pbl3\".\"course_timetable\" WHERE (true) AND (\"dept_code\" IS NOT NULL AND \"grade\" IS NOT NULL AND \"term_id\" IS NOT NULL AND \"weekday_iso\" IS NOT NULL AND \"start_time\" IS NOT NULL) GROUP BY \"dept_code\",\"grade\",\"term_id\",\"weekday_iso\",\"start_time\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "NOT NULL",
+    "name": "dept_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" WHERE \"dept_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "NOT NULL",
+    "name": "dept_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" WHERE \"dept_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "NOT NULL",
+    "name": "campus_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" WHERE \"campus_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "NOT NULL",
+    "name": "track_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" WHERE \"track_type\" IS NULL"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "CHECK",
+    "name": "ck_p3_department_track",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" WHERE ((track_type = ANY (ARRAY['ENG'::bpchar, 'DAI'::bpchar]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "FK",
+    "name": "fk_p3_department_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"department\" s WHERE s.\"campus_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"campus\" p WHERE s.\"campus_code\"=p.\"campus_code\")"
+  },
+  {
+    "table": "pbl3.department",
+    "kind": "PK",
+    "name": "department_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"dept_code\" FROM \"pbl3\".\"department\" WHERE (true) AND (\"dept_code\" IS NOT NULL) GROUP BY \"dept_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "expenditure_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"expenditure_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "budget_item_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"budget_item_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "expenditure_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"expenditure_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"amount\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "description",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"description\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "CHECK",
+    "name": "ck_p3_exp_amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE ((amount > 0)) IS FALSE"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "CHECK",
+    "name": "ck_p3_exp_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "FK",
+    "name": "fk_p3_exp_item",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" s WHERE s.\"budget_item_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"budget_item\" p WHERE s.\"budget_item_code\"=p.\"item_code\")"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "FK",
+    "name": "fk_p3_exp_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "FK",
+    "name": "fk_p3_exp_session",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"expenditure\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.expenditure",
+    "kind": "PK",
+    "name": "expenditure_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"expenditure_id\" FROM \"pbl3\".\"expenditure\" WHERE (true) AND (\"expenditure_id\" IS NOT NULL) GROUP BY \"expenditure_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.generation_meta",
+    "kind": "NOT NULL",
+    "name": "as_of_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"generation_meta\" WHERE \"as_of_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.generation_meta",
+    "kind": "NOT NULL",
+    "name": "generator_ver",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"generation_meta\" WHERE \"generator_ver\" IS NULL"
+  },
+  {
+    "table": "pbl3.generation_meta",
+    "kind": "NOT NULL",
+    "name": "generated_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"generation_meta\" WHERE \"generated_at\" IS NULL"
+  },
+  {
+    "table": "pbl3.mileage_criteria",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"mileage_criteria\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_p3_mc_value",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"mileage_criteria\" WHERE (((participation_mileage IS NOT NULL) OR (award_mileage IS NOT NULL))) IS FALSE"
+  },
+  {
+    "table": "pbl3.mileage_criteria",
+    "kind": "FK",
+    "name": "fk_p3_mc_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"mileage_criteria\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "pbl3.mileage_criteria",
+    "kind": "PK",
+    "name": "mileage_criteria_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\" FROM \"pbl3\".\"mileage_criteria\" WHERE (true) AND (\"program_id\" IS NOT NULL) GROUP BY \"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "NOT NULL",
+    "name": "run_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" WHERE \"run_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "NOT NULL",
+    "name": "feature",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" WHERE \"feature\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "NOT NULL",
+    "name": "label",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" WHERE \"label\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "NOT NULL",
+    "name": "coef",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" WHERE \"coef\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "NOT NULL",
+    "name": "odds_ratio",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" WHERE \"odds_ratio\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "FK",
+    "name": "p2_effect_run_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_effect\" s WHERE s.\"run_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"p2_model_run\" p WHERE s.\"run_id\"=p.\"run_id\")"
+  },
+  {
+    "table": "pbl3.p2_effect",
+    "kind": "PK",
+    "name": "pk_p2_effect",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"run_id\",\"feature\" FROM \"pbl3\".\"p2_effect\" WHERE (true) AND (\"run_id\" IS NOT NULL AND \"feature\" IS NOT NULL) GROUP BY \"run_id\",\"feature\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "run_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"run_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "created_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"created_at\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "model_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"model_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "train_until",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"train_until\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "n_train",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"n_train\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "NOT NULL",
+    "name": "n_test",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_model_run\" WHERE \"n_test\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_model_run",
+    "kind": "PK",
+    "name": "p2_model_run_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"run_id\" FROM \"pbl3\".\"p2_model_run\" WHERE (true) AND (\"run_id\" IS NOT NULL) GROUP BY \"run_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "run_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"run_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "factor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"factor\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "label",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"label\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "affected_students",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"affected_students\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "predicted_now",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"predicted_now\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "predicted_without",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"predicted_without\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "NOT NULL",
+    "name": "lost_registrations",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" WHERE \"lost_registrations\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "FK",
+    "name": "p2_session_factor_run_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" s WHERE s.\"run_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"p2_model_run\" p WHERE s.\"run_id\"=p.\"run_id\")"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "FK",
+    "name": "p2_session_factor_session_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_session_factor\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.p2_session_factor",
+    "kind": "PK",
+    "name": "pk_p2_session_factor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"run_id\",\"session_id\",\"factor\" FROM \"pbl3\".\"p2_session_factor\" WHERE (true) AND (\"run_id\" IS NOT NULL AND \"session_id\" IS NOT NULL AND \"factor\" IS NOT NULL) GROUP BY \"run_id\",\"session_id\",\"factor\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "run_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"run_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "weekday_iso",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"weekday_iso\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "start_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"start_time\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "slot_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"slot_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "is_current",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"is_current\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "eligible",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"eligible\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "conflict_rate",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"conflict_rate\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "near_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"near_exam\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "predicted_registered",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"predicted_registered\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "NOT NULL",
+    "name": "predicted_attended",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" WHERE \"predicted_attended\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "FK",
+    "name": "p2_slot_forecast_run_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" s WHERE s.\"run_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"p2_model_run\" p WHERE s.\"run_id\"=p.\"run_id\")"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "FK",
+    "name": "p2_slot_forecast_session_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_slot_forecast\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.p2_slot_forecast",
+    "kind": "PK",
+    "name": "pk_p2_slot_forecast",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"run_id\",\"session_id\",\"weekday_iso\",\"start_time\" FROM \"pbl3\".\"p2_slot_forecast\" WHERE (true) AND (\"run_id\" IS NOT NULL AND \"session_id\" IS NOT NULL AND \"weekday_iso\" IS NOT NULL AND \"start_time\" IS NOT NULL) GROUP BY \"run_id\",\"session_id\",\"weekday_iso\",\"start_time\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.p2_whatif_target",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_whatif_target\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_whatif_target",
+    "kind": "NOT NULL",
+    "name": "reason",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_whatif_target\" WHERE \"reason\" IS NULL"
+  },
+  {
+    "table": "pbl3.p2_whatif_target",
+    "kind": "FK",
+    "name": "p2_whatif_target_session_id_fkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"p2_whatif_target\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.p2_whatif_target",
+    "kind": "PK",
+    "name": "p2_whatif_target_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"session_id\" FROM \"pbl3\".\"p2_whatif_target\" WHERE (true) AND (\"session_id\" IS NOT NULL) GROUP BY \"session_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "NOT NULL",
+    "name": "data_source",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE \"data_source\" IS NULL"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "NOT NULL",
+    "name": "observed_from",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE \"observed_from\" IS NULL"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "NOT NULL",
+    "name": "observed_through",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE \"observed_through\" IS NULL"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "NOT NULL",
+    "name": "evidence",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE \"evidence\" IS NULL"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "CHECK",
+    "name": "participation_coverage_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE ((observed_from <= observed_through)) IS FALSE"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "CHECK",
+    "name": "participation_coverage_data_source_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"participation_coverage\" WHERE ((data_source = 'pbl3'::text)) IS FALSE"
+  },
+  {
+    "table": "pbl3.participation_coverage",
+    "kind": "PK",
+    "name": "participation_coverage_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"data_source\" FROM \"pbl3\".\"participation_coverage\" WHERE (true) AND (\"data_source\" IS NOT NULL) GROUP BY \"data_source\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "NOT NULL",
+    "name": "program_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE \"program_type_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "NOT NULL",
+    "name": "program_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE \"program_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "NOT NULL",
+    "name": "program_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE \"program_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "NOT NULL",
+    "name": "series_key",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE \"series_key\" IS NULL"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "CHECK",
+    "name": "ck_p3_program_capacity",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" WHERE (((capacity IS NULL) OR (capacity > 0))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "FK",
+    "name": "fk_p3_program_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program\" s WHERE s.\"program_type_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_type\" p WHERE s.\"program_type_code\"=p.\"program_type_code\")"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "PK",
+    "name": "program_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\" FROM \"pbl3\".\"program\" WHERE (true) AND (\"program_id\" IS NOT NULL) GROUP BY \"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program",
+    "kind": "UNIQUE",
+    "name": "uq_p3_program_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_name\" FROM \"pbl3\".\"program\" WHERE (true) AND (\"program_name\" IS NOT NULL) GROUP BY \"program_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "NOT NULL",
+    "name": "attendance_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE \"attendance_status\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "NOT NULL",
+    "name": "registered_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE \"registered_at\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "CHECK",
+    "name": "ck_p3_participant_attended",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE ((((attendance_status)::text = 'ATTENDED'::text) = (attended_at IS NOT NULL))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "CHECK",
+    "name": "ck_p3_participant_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" WHERE (((attendance_status)::text = ANY ((ARRAY['REGISTERED'::character varying, 'ATTENDED'::character varying, 'NO_SHOW'::character varying, 'CANCELLED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "FK",
+    "name": "fk_p3_participant_session",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "FK",
+    "name": "fk_p3_participant_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_participant\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "pbl3.program_participant",
+    "kind": "PK",
+    "name": "pk_p3_participant",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"session_id\",\"student_no\" FROM \"pbl3\".\"program_participant\" WHERE (true) AND (\"session_id\" IS NOT NULL AND \"student_no\" IS NOT NULL) GROUP BY \"session_id\",\"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "session_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"session_no\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "session_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"session_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "start_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"start_time\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "end_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"end_time\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "location_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"location_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "delivery_mode",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"delivery_mode\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "NOT NULL",
+    "name": "session_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE \"session_status\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "CHECK",
+    "name": "ck_p3_session_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE ((((delivery_mode)::text = 'ONLINE'::text) = (campus_code IS NULL))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "CHECK",
+    "name": "ck_p3_session_mode",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE (((delivery_mode)::text = ANY ((ARRAY['OFFLINE'::character varying, 'ONLINE'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "CHECK",
+    "name": "ck_p3_session_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE ((session_no >= 1)) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "CHECK",
+    "name": "ck_p3_session_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE (((session_status)::text = ANY ((ARRAY['COMPLETED'::character varying, 'SCHEDULED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "CHECK",
+    "name": "ck_p3_session_time",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" WHERE ((end_time > start_time)) IS FALSE"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "FK",
+    "name": "fk_p3_session_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" s WHERE s.\"campus_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"campus\" p WHERE s.\"campus_code\"=p.\"campus_code\")"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "FK",
+    "name": "fk_p3_session_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_session\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "PK",
+    "name": "program_session_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"session_id\" FROM \"pbl3\".\"program_session\" WHERE (true) AND (\"session_id\" IS NOT NULL) GROUP BY \"session_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program_session",
+    "kind": "UNIQUE",
+    "name": "uq_p3_session",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\",\"session_no\" FROM \"pbl3\".\"program_session\" WHERE (true) AND (\"program_id\" IS NOT NULL AND \"session_no\" IS NOT NULL) GROUP BY \"program_id\",\"session_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.program_type",
+    "kind": "NOT NULL",
+    "name": "program_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_type\" WHERE \"program_type_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_type",
+    "kind": "NOT NULL",
+    "name": "program_type_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"program_type\" WHERE \"program_type_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.program_type",
+    "kind": "PK",
+    "name": "program_type_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_type_code\" FROM \"pbl3\".\"program_type\" WHERE (true) AND (\"program_type_code\" IS NOT NULL) GROUP BY \"program_type_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "dept_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"dept_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "enrollment_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"enrollment_status\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "admission_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"admission_type\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "admission_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"admission_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "NOT NULL",
+    "name": "sms_opt_in",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE \"sms_opt_in\" IS NULL"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "CHECK",
+    "name": "ck_p3_student_admission",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE (((admission_type)::text = ANY ((ARRAY['NEW'::character varying, 'TRANSFER'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "CHECK",
+    "name": "ck_p3_student_change_pair",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE (((status_change_type IS NULL) = (status_change_date IS NULL))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "CHECK",
+    "name": "ck_p3_student_grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE (((grade IS NULL) OR ((grade >= 1) AND (grade <= 4)))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "CHECK",
+    "name": "ck_p3_student_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" WHERE (((enrollment_status)::text = ANY ((ARRAY['ENROLLED'::character varying, 'ON_LEAVE'::character varying, 'GRADUATED'::character varying, 'WITHDRAWN'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "FK",
+    "name": "fk_p3_student_department",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student\" s WHERE s.\"dept_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"department\" p WHERE s.\"dept_code\"=p.\"dept_code\")"
+  },
+  {
+    "table": "pbl3.student",
+    "kind": "PK",
+    "name": "student_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\" FROM \"pbl3\".\"student\" WHERE (true) AND (\"student_no\" IS NOT NULL) GROUP BY \"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "request_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"request_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "field_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"field_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "new_value",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"new_value\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "requested_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"requested_at\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "CHECK",
+    "name": "ck_p3_sicr_field",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE (((field_name)::text = ANY ((ARRAY['phone_number'::character varying, 'email'::character varying, 'sms_opt_in'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "CHECK",
+    "name": "ck_p3_sicr_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "FK",
+    "name": "fk_p3_sicr_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"student_info_change_request\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "pbl3.student_info_change_request",
+    "kind": "PK",
+    "name": "student_info_change_request_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"request_id\" FROM \"pbl3\".\"student_info_change_request\" WHERE (true) AND (\"request_id\" IS NOT NULL) GROUP BY \"request_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "survey_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"survey_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "CHECK",
+    "name": "ck_p3_survey_period",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "CHECK",
+    "name": "ck_p3_survey_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" WHERE (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'OPEN'::character varying, 'CLOSED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "FK",
+    "name": "fk_p3_survey_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "FK",
+    "name": "fk_p3_survey_session",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey\" s WHERE s.\"session_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program_session\" p WHERE s.\"session_id\"=p.\"session_id\")"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "PK",
+    "name": "survey_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"survey_id\" FROM \"pbl3\".\"survey\" WHERE (true) AND (\"survey_id\" IS NOT NULL) GROUP BY \"survey_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey",
+    "kind": "UNIQUE",
+    "name": "uq_p3_survey_session",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"session_id\" FROM \"pbl3\".\"survey\" WHERE (true) AND (\"session_id\" IS NOT NULL) GROUP BY \"session_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "setting_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"setting_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "absolute_seconds",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"absolute_seconds\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "relative_fraction",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"relative_fraction\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "relative_percentile",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"relative_percentile\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "min_cohort",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"min_cohort\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "min_questions",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"min_questions\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "speed_mode",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"speed_mode\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "fast_penalty",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"fast_penalty\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "straight_penalty",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"straight_penalty\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "interaction_penalty",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"interaction_penalty\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "NOT NULL",
+    "name": "suspicious_below",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE \"suspicious_below\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_absolute_seconds_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((absolute_seconds > (0)::double precision) AND (absolute_seconds < (600)::double precision))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_fast_penalty_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((fast_penalty >= 0) AND (fast_penalty <= 100))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_interaction_penalty_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((interaction_penalty >= 0) AND (interaction_penalty <= 100))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_min_cohort_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE ((min_cohort >= 2)) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_min_questions_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE ((min_questions >= 2)) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_relative_fraction_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((relative_fraction > (0)::double precision) AND (relative_fraction < (1)::double precision))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_relative_percentile_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((relative_percentile > (0)::double precision) AND (relative_percentile < (1)::double precision))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_setting_id_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE ((setting_id = 1)) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_speed_mode_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE ((speed_mode = ANY (ARRAY['absolute'::text, 'relative'::text, 'either'::text, 'both'::text]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_straight_penalty_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((straight_penalty >= 0) AND (straight_penalty <= 100))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "CHECK",
+    "name": "survey_insight_setting_suspicious_below_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_insight_setting\" WHERE (((suspicious_below >= 0) AND (suspicious_below <= 100))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_insight_setting",
+    "kind": "PK",
+    "name": "survey_insight_setting_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"setting_id\" FROM \"pbl3\".\"survey_insight_setting\" WHERE (true) AND (\"setting_id\" IS NOT NULL) GROUP BY \"setting_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_participation_setting",
+    "kind": "NOT NULL",
+    "name": "setting_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_participation_setting\" WHERE \"setting_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_participation_setting",
+    "kind": "NOT NULL",
+    "name": "attendance_connected",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_participation_setting\" WHERE \"attendance_connected\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_participation_setting",
+    "kind": "NOT NULL",
+    "name": "opportunity_connected",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_participation_setting\" WHERE \"opportunity_connected\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_participation_setting",
+    "kind": "CHECK",
+    "name": "survey_participation_setting_setting_id_check",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_participation_setting\" WHERE ((setting_id = 1)) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_participation_setting",
+    "kind": "PK",
+    "name": "survey_participation_setting_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"setting_id\" FROM \"pbl3\".\"survey_participation_setting\" WHERE (true) AND (\"setting_id\" IS NOT NULL) GROUP BY \"setting_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"question_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "category_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"category_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "display_order",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"display_order\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_text",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"question_text\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE \"question_type\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "CHECK",
+    "name": "ck_p3_question_scale",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE (((((question_type)::text = 'SCALE'::text) AND (scale_max = 5)) OR (((question_type)::text = 'TEXT'::text) AND (scale_max IS NULL)))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "CHECK",
+    "name": "ck_p3_question_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" WHERE (((question_type)::text = ANY ((ARRAY['SCALE'::character varying, 'TEXT'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "FK",
+    "name": "fk_p3_question_category",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" s WHERE s.\"category_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"survey_question_category\" p WHERE s.\"category_code\"=p.\"category_code\")"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "FK",
+    "name": "fk_p3_question_survey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question\" s WHERE s.\"survey_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"survey\" p WHERE s.\"survey_id\"=p.\"survey_id\")"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "PK",
+    "name": "survey_question_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"question_id\" FROM \"pbl3\".\"survey_question\" WHERE (true) AND (\"question_id\" IS NOT NULL) GROUP BY \"question_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_question",
+    "kind": "UNIQUE",
+    "name": "uq_p3_question_order",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"survey_id\",\"display_order\" FROM \"pbl3\".\"survey_question\" WHERE (true) AND (\"survey_id\" IS NOT NULL AND \"display_order\" IS NOT NULL) GROUP BY \"survey_id\",\"display_order\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_question_category",
+    "kind": "NOT NULL",
+    "name": "category_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question_category\" WHERE \"category_code\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question_category",
+    "kind": "NOT NULL",
+    "name": "category_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_question_category\" WHERE \"category_name\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_question_category",
+    "kind": "PK",
+    "name": "survey_question_category_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"category_code\" FROM \"pbl3\".\"survey_question_category\" WHERE (true) AND (\"category_code\" IS NOT NULL) GROUP BY \"category_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "response_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"response_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "grade_at_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"grade_at_response\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "dept_code_at_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"dept_code_at_response\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "responded_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"responded_at\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "NOT NULL",
+    "name": "is_completed",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE \"is_completed\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "CHECK",
+    "name": "ck_p3_response_grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE (((grade_at_response >= 1) AND (grade_at_response <= 4))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "CHECK",
+    "name": "ck_p3_response_started",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" WHERE (((started_at IS NULL) OR (started_at < responded_at))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "FK",
+    "name": "fk_p3_response_dept",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" s WHERE s.\"dept_code_at_response\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"department\" p WHERE s.\"dept_code_at_response\"=p.\"dept_code\")"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "FK",
+    "name": "fk_p3_response_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "FK",
+    "name": "fk_p3_response_survey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response\" s WHERE s.\"survey_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"survey\" p WHERE s.\"survey_id\"=p.\"survey_id\")"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "PK",
+    "name": "survey_response_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"response_id\" FROM \"pbl3\".\"survey_response\" WHERE (true) AND (\"response_id\" IS NOT NULL) GROUP BY \"response_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_response",
+    "kind": "UNIQUE",
+    "name": "uq_p3_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"survey_id\",\"student_no\" FROM \"pbl3\".\"survey_response\" WHERE (true) AND (\"survey_id\" IS NOT NULL AND \"student_no\" IS NOT NULL) GROUP BY \"survey_id\",\"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "NOT NULL",
+    "name": "response_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" WHERE \"response_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "NOT NULL",
+    "name": "question_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" WHERE \"question_id\" IS NULL"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "CHECK",
+    "name": "ck_p3_detail_answer",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" WHERE ((((score IS NOT NULL) AND (text_answer IS NULL)) OR ((score IS NULL) AND (text_answer IS NOT NULL)))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "CHECK",
+    "name": "ck_p3_detail_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" WHERE (((score IS NULL) OR ((score >= 1) AND (score <= 5)))) IS FALSE"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "FK",
+    "name": "fk_p3_detail_question",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" s WHERE s.\"question_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"survey_question\" p WHERE s.\"question_id\"=p.\"question_id\")"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "FK",
+    "name": "fk_p3_detail_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3\".\"survey_response_detail\" s WHERE s.\"response_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"survey_response\" p WHERE s.\"response_id\"=p.\"response_id\")"
+  },
+  {
+    "table": "pbl3.survey_response_detail",
+    "kind": "PK",
+    "name": "pk_p3_detail",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"response_id\",\"question_id\" FROM \"pbl3\".\"survey_response_detail\" WHERE (true) AND (\"response_id\" IS NOT NULL AND \"question_id\" IS NOT NULL) GROUP BY \"response_id\",\"question_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "session_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"session_id\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "true_content",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"true_content\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "true_instructor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"true_instructor\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "true_operation",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"true_operation\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "true_facility",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"true_facility\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "true_schedule",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"true_schedule\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "is_straightliner",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"is_straightliner\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "NOT NULL",
+    "name": "is_speeder",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE \"is_speeder\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.attendee_satisfaction",
+    "kind": "PK",
+    "name": "pk_p3t_sat",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"session_id\",\"student_no\" FROM \"pbl3_truth\".\"attendee_satisfaction\" WHERE (true) AND (\"session_id\" IS NOT NULL AND \"student_no\" IS NOT NULL) GROUP BY \"session_id\",\"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_intercept",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_intercept\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_engagement",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_engagement\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_class_conflict",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_class_conflict\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_near_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_near_exam\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_vacation",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_vacation\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_session_fatigue",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_session_fatigue\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_prev_content",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_prev_content\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_returning",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_returning\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "ret_content",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"ret_content\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "ret_instructor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"ret_instructor\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "ret_operation",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"ret_operation\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_cross_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_cross_campus\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_online",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_online\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_friday",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_friday\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_saturday",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_saturday\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_evening",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_evening\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_mileage_per_pt",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_mileage_per_pt\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "reg_program_appeal",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"reg_program_appeal\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_intercept",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_intercept\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_engagement",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_engagement\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_class_conflict",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_class_conflict\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_near_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_near_exam\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_online",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_online\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_cross_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_cross_campus\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "att_evening",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"att_evening\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "cancel_rate",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"cancel_rate\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_mean_content",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_mean_content\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_mean_instructor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_mean_instructor\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_mean_operation",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_mean_operation\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_mean_facility",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_mean_facility\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_mean_schedule",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_mean_schedule\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_quality_content",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_quality_content\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_quality_instr",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_quality_instr\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_quality_oper",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_quality_oper\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_engagement",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_engagement\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_conflict_sched",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_conflict_sched\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "sat_noise_sd",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"sat_noise_sd\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "straightline_base",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"straightline_base\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "straightline_low_eng",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"straightline_low_eng\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "eng_transfer_dai",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"eng_transfer_dai\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "eng_fading_drop",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"eng_fading_drop\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.coef",
+    "kind": "NOT NULL",
+    "name": "fading_ratio",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"coef\" WHERE \"fading_ratio\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.program_latent",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"program_latent\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.program_latent",
+    "kind": "NOT NULL",
+    "name": "quality",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"program_latent\" WHERE \"quality\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.program_latent",
+    "kind": "NOT NULL",
+    "name": "appeal",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"program_latent\" WHERE \"appeal\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.program_latent",
+    "kind": "FK",
+    "name": "fk_p3t_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"program_latent\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "pbl3_truth.program_latent",
+    "kind": "PK",
+    "name": "program_latent_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\" FROM \"pbl3_truth\".\"program_latent\" WHERE (true) AND (\"program_id\" IS NOT NULL) GROUP BY \"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3_truth.student_latent",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"student_latent\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.student_latent",
+    "kind": "NOT NULL",
+    "name": "engagement",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"student_latent\" WHERE \"engagement\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.student_latent",
+    "kind": "NOT NULL",
+    "name": "is_fading",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"student_latent\" WHERE \"is_fading\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.student_latent",
+    "kind": "FK",
+    "name": "fk_p3t_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"student_latent\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"pbl3\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "pbl3_truth.student_latent",
+    "kind": "PK",
+    "name": "student_latent_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\" FROM \"pbl3_truth\".\"student_latent\" WHERE (true) AND (\"student_no\" IS NOT NULL) GROUP BY \"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "pbl3_truth.type_grade_affinity",
+    "kind": "NOT NULL",
+    "name": "program_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"type_grade_affinity\" WHERE \"program_type_code\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.type_grade_affinity",
+    "kind": "NOT NULL",
+    "name": "grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"type_grade_affinity\" WHERE \"grade\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.type_grade_affinity",
+    "kind": "NOT NULL",
+    "name": "value",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"pbl3_truth\".\"type_grade_affinity\" WHERE \"value\" IS NULL"
+  },
+  {
+    "table": "pbl3_truth.type_grade_affinity",
+    "kind": "PK",
+    "name": "pk_p3t_affinity",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_type_code\",\"grade\" FROM \"pbl3_truth\".\"type_grade_affinity\" WHERE (true) AND (\"program_type_code\" IS NOT NULL AND \"grade\" IS NOT NULL) GROUP BY \"program_type_code\",\"grade\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE \"term_id\" IS NULL"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_year",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE \"term_year\" IS NULL"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "NOT NULL",
+    "name": "term_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE \"term_code\" IS NULL"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "CHECK",
+    "name": "ck_academic_term_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE (((term_code)::text = ANY ((ARRAY['1'::character varying, 'S'::character varying, '2'::character varying, 'W'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "CHECK",
+    "name": "ck_academic_term_period",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"academic_term\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "PK",
+    "name": "academic_term_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"term_id\" FROM \"public\".\"academic_term\" WHERE (true) AND (\"term_id\" IS NOT NULL) GROUP BY \"term_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.academic_term",
+    "kind": "UNIQUE",
+    "name": "uq_academic_term_year_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"term_year\",\"term_code\" FROM \"public\".\"academic_term\" WHERE (true) AND (\"term_year\" IS NOT NULL AND \"term_code\" IS NOT NULL) GROUP BY \"term_year\",\"term_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.admin",
+    "kind": "NOT NULL",
+    "name": "staff_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"admin\" WHERE \"staff_no\" IS NULL"
+  },
+  {
+    "table": "public.admin",
+    "kind": "NOT NULL",
+    "name": "user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"admin\" WHERE \"user_type\" IS NULL"
+  },
+  {
+    "table": "public.admin",
+    "kind": "CHECK",
+    "name": "ck_admin_user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"admin\" WHERE (((user_type)::text = 'ADMIN'::text)) IS FALSE"
+  },
+  {
+    "table": "public.admin",
+    "kind": "FK",
+    "name": "fk_admin_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"admin\" s WHERE s.\"staff_no\" IS NOT NULL AND s.\"user_type\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"staff_no\"=p.\"user_id\" AND s.\"user_type\"=p.\"user_type\")"
+  },
+  {
+    "table": "public.admin",
+    "kind": "PK",
+    "name": "admin_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"staff_no\" FROM \"public\".\"admin\" WHERE (true) AND (\"staff_no\" IS NOT NULL) GROUP BY \"staff_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "user_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"user_id\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "login_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"login_id\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "password_hash",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"password_hash\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "user_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"user_name\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"user_type\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "NOT NULL",
+    "name": "created_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE \"created_at\" IS NULL"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "CHECK",
+    "name": "ck_app_user_user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"app_user\" WHERE (((user_type)::text = ANY ((ARRAY['STUDENT'::character varying, 'ADMIN'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "PK",
+    "name": "app_user_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"user_id\" FROM \"public\".\"app_user\" WHERE (true) AND (\"user_id\" IS NOT NULL) GROUP BY \"user_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "UNIQUE",
+    "name": "uq_app_user_id_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"user_id\",\"user_type\" FROM \"public\".\"app_user\" WHERE (true) AND (\"user_id\" IS NOT NULL AND \"user_type\" IS NOT NULL) GROUP BY \"user_id\",\"user_type\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.app_user",
+    "kind": "UNIQUE",
+    "name": "uq_app_user_login_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"login_id\" FROM \"public\".\"app_user\" WHERE (true) AND (\"login_id\" IS NOT NULL) GROUP BY \"login_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "NOT NULL",
+    "name": "attachment_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" WHERE \"attachment_id\" IS NULL"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "NOT NULL",
+    "name": "application_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" WHERE \"application_id\" IS NULL"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "NOT NULL",
+    "name": "file_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" WHERE \"file_name\" IS NULL"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "NOT NULL",
+    "name": "file_path",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" WHERE \"file_path\" IS NULL"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "NOT NULL",
+    "name": "uploaded_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" WHERE \"uploaded_at\" IS NULL"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "FK",
+    "name": "fk_attachment_mileage_application",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"attachment\" s WHERE s.\"application_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"mileage_application\" p WHERE s.\"application_id\"=p.\"application_id\")"
+  },
+  {
+    "table": "public.attachment",
+    "kind": "PK",
+    "name": "pk_attachment",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"attachment_id\" FROM \"public\".\"attachment\" WHERE (true) AND (\"attachment_id\" IS NOT NULL) GROUP BY \"attachment_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "NOT NULL",
+    "name": "budget_item_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_item\" WHERE \"budget_item_id\" IS NULL"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "NOT NULL",
+    "name": "item_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_item\" WHERE \"item_code\" IS NULL"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "NOT NULL",
+    "name": "item_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_item\" WHERE \"item_name\" IS NULL"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_item\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "PK",
+    "name": "budget_item_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"budget_item_id\" FROM \"public\".\"budget_item\" WHERE (true) AND (\"budget_item_id\" IS NOT NULL) GROUP BY \"budget_item_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.budget_item",
+    "kind": "UNIQUE",
+    "name": "uq_budget_item_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"item_code\" FROM \"public\".\"budget_item\" WHERE (true) AND (\"item_code\" IS NOT NULL) GROUP BY \"item_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "project_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"project_id\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "project_year",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"project_year\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "project_phase",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"project_phase\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "project_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"project_name\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "CHECK",
+    "name": "ck_budget_project_dates",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "CHECK",
+    "name": "ck_budget_project_phase",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE ((project_phase > 0)) IS FALSE"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "CHECK",
+    "name": "ck_budget_project_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE (((status)::text = ANY ((ARRAY['PLANNED'::character varying, 'ACTIVE'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "CHECK",
+    "name": "ck_budget_project_year",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"budget_project\" WHERE (((project_year >= 2000) AND (project_year <= 2100))) IS FALSE"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "PK",
+    "name": "pk_budget_project",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"project_id\" FROM \"public\".\"budget_project\" WHERE (true) AND (\"project_id\" IS NOT NULL) GROUP BY \"project_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.budget_project",
+    "kind": "UNIQUE",
+    "name": "uq_budget_project_year_phase",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"project_year\",\"project_phase\" FROM \"public\".\"budget_project\" WHERE (true) AND (\"project_year\" IS NOT NULL AND \"project_phase\" IS NOT NULL) GROUP BY \"project_year\",\"project_phase\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.campus",
+    "kind": "NOT NULL",
+    "name": "campus_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"campus\" WHERE \"campus_code\" IS NULL"
+  },
+  {
+    "table": "public.campus",
+    "kind": "NOT NULL",
+    "name": "campus_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"campus\" WHERE \"campus_name\" IS NULL"
+  },
+  {
+    "table": "public.campus",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"campus\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.campus",
+    "kind": "PK",
+    "name": "campus_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"campus_code\" FROM \"public\".\"campus\" WHERE (true) AND (\"campus_code\" IS NOT NULL) GROUP BY \"campus_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "log_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"log_id\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "target_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"target_type\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "target_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"target_id\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "action_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"action_type\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "processed_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"processed_by\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "NOT NULL",
+    "name": "processed_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE \"processed_at\" IS NULL"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "CHECK",
+    "name": "ck_change_log_action_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" WHERE (((action_type)::text = ANY ((ARRAY['CREATE'::character varying, 'UPDATE'::character varying, 'APPROVE'::character varying, 'REJECT'::character varying, 'CANCEL'::character varying, 'DELETE'::character varying, 'REVOKE'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "FK",
+    "name": "fk_change_log_processed_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"change_log\" s WHERE s.\"processed_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"processed_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.change_log",
+    "kind": "PK",
+    "name": "change_log_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"log_id\" FROM \"public\".\"change_log\" WHERE (true) AND (\"log_id\" IS NOT NULL) GROUP BY \"log_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.college",
+    "kind": "NOT NULL",
+    "name": "college_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"college\" WHERE \"college_code\" IS NULL"
+  },
+  {
+    "table": "public.college",
+    "kind": "NOT NULL",
+    "name": "college_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"college\" WHERE \"college_name\" IS NULL"
+  },
+  {
+    "table": "public.college",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"college\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.college",
+    "kind": "PK",
+    "name": "college_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"college_code\" FROM \"public\".\"college\" WHERE (true) AND (\"college_code\" IS NOT NULL) GROUP BY \"college_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "dept_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"dept_code\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "dept_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"dept_name\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "college_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"college_code\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "campus_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"campus_code\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "track_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"track_type\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.department",
+    "kind": "CHECK",
+    "name": "ck_department_track_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" WHERE ((track_type = ANY (ARRAY['ENG'::bpchar, 'DAI'::bpchar]))) IS FALSE"
+  },
+  {
+    "table": "public.department",
+    "kind": "FK",
+    "name": "fk_department_campus",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" s WHERE s.\"campus_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"campus\" p WHERE s.\"campus_code\"=p.\"campus_code\")"
+  },
+  {
+    "table": "public.department",
+    "kind": "FK",
+    "name": "fk_department_college",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"department\" s WHERE s.\"college_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"college\" p WHERE s.\"college_code\"=p.\"college_code\")"
+  },
+  {
+    "table": "public.department",
+    "kind": "PK",
+    "name": "department_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"dept_code\" FROM \"public\".\"department\" WHERE (true) AND (\"dept_code\" IS NOT NULL) GROUP BY \"dept_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "expenditure_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"expenditure_id\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "project_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"project_id\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "budget_item_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"budget_item_id\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "expenditure_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"expenditure_date\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "subject_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"subject_type_code\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "professor_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"professor_id\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"amount\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "description",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"description\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "created_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"created_by\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "NOT NULL",
+    "name": "created_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE \"created_at\" IS NULL"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "CHECK",
+    "name": "ck_expenditure_amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE ((amount > 0)) IS FALSE"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "CHECK",
+    "name": "ck_expenditure_description",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE ((btrim((description)::text) <> ''::text)) IS FALSE"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "CHECK",
+    "name": "ck_expenditure_processing",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE (((((status)::text = ANY ((ARRAY['PENDING'::character varying, 'CANCELLED'::character varying])::text[])) AND (approved_by IS NULL) AND (approved_at IS NULL)) OR (((status)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])) AND (approved_by IS NOT NULL) AND (approved_at IS NOT NULL)))) IS FALSE"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "CHECK",
+    "name": "ck_expenditure_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_approved_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"approved_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"approved_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_created_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"created_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"created_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_initial_budget",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"project_id\" IS NOT NULL AND s.\"budget_item_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"initial_budget\" p WHERE s.\"project_id\"=p.\"project_id\" AND s.\"budget_item_id\"=p.\"budget_item_id\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_professor",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"professor_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"professor\" p WHERE s.\"professor_id\"=p.\"professor_id\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "FK",
+    "name": "fk_expenditure_subject_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure\" s WHERE s.\"subject_type_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"expenditure_subject_type\" p WHERE s.\"subject_type_code\"=p.\"subject_type_code\")"
+  },
+  {
+    "table": "public.expenditure",
+    "kind": "PK",
+    "name": "pk_expenditure",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"expenditure_id\" FROM \"public\".\"expenditure\" WHERE (true) AND (\"expenditure_id\" IS NOT NULL) GROUP BY \"expenditure_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.expenditure_subject_type",
+    "kind": "NOT NULL",
+    "name": "subject_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure_subject_type\" WHERE \"subject_type_code\" IS NULL"
+  },
+  {
+    "table": "public.expenditure_subject_type",
+    "kind": "NOT NULL",
+    "name": "subject_type_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"expenditure_subject_type\" WHERE \"subject_type_name\" IS NULL"
+  },
+  {
+    "table": "public.expenditure_subject_type",
+    "kind": "PK",
+    "name": "expenditure_subject_type_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"subject_type_code\" FROM \"public\".\"expenditure_subject_type\" WHERE (true) AND (\"subject_type_code\" IS NOT NULL) GROUP BY \"subject_type_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "project_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"project_id\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "budget_item_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"budget_item_id\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "initial_amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"initial_amount\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "expenditure_limit",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"expenditure_limit\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "created_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"created_by\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "NOT NULL",
+    "name": "created_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE \"created_at\" IS NULL"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "CHECK",
+    "name": "ck_initial_budget_expenditure_limit",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE ((expenditure_limit >= 0)) IS FALSE"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "CHECK",
+    "name": "ck_initial_budget_initial_amount",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE ((initial_amount >= 0)) IS FALSE"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "CHECK",
+    "name": "ck_initial_budget_limit",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE ((expenditure_limit <= initial_amount)) IS FALSE"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "CHECK",
+    "name": "ck_initial_budget_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" WHERE (((status)::text = ANY ((ARRAY['UNCONFIRMED'::character varying, 'CONFIRMED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "FK",
+    "name": "fk_initial_budget_budget_item",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" s WHERE s.\"budget_item_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"budget_item\" p WHERE s.\"budget_item_id\"=p.\"budget_item_id\")"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "FK",
+    "name": "fk_initial_budget_created_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" s WHERE s.\"created_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"created_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "FK",
+    "name": "fk_initial_budget_project",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"initial_budget\" s WHERE s.\"project_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"budget_project\" p WHERE s.\"project_id\"=p.\"project_id\")"
+  },
+  {
+    "table": "public.initial_budget",
+    "kind": "PK",
+    "name": "pk_initial_budget",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"project_id\",\"budget_item_id\" FROM \"public\".\"initial_budget\" WHERE (true) AND (\"project_id\" IS NOT NULL AND \"budget_item_id\" IS NOT NULL) GROUP BY \"project_id\",\"budget_item_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "application_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"application_id\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "source_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"source_type\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "registration_path",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"registration_path\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "registered_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"registered_by\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "requested_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"requested_mileage\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "applied_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"applied_at\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_participation_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((participation_type IS NULL) OR ((participation_type)::text = ANY ((ARRAY['PARTICIPATION'::character varying, 'AWARD'::character varying])::text[])))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_processing",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((((status)::text = ANY ((ARRAY['PENDING'::character varying, 'CANCELLED'::character varying])::text[])) AND (approved_by IS NULL) AND (approved_at IS NULL)) OR (((status)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying, 'REVOKED'::character varying])::text[])) AND (approved_by IS NOT NULL) AND (approved_at IS NOT NULL)))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_registration_path",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((registration_path)::text = ANY ((ARRAY['STUDENT_REQUEST'::character varying, 'ADMIN_DIRECT'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_requested_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE ((requested_mileage > 0)) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_source_reference",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((((source_type)::text = 'PROGRAM'::text) AND (program_id IS NOT NULL) AND (topcit_score_id IS NULL) AND (participation_type IS NOT NULL)) OR (((source_type)::text = 'TOPCIT'::text) AND (program_id IS NULL) AND (topcit_score_id IS NOT NULL) AND (participation_type IS NULL)))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_source_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((source_type)::text = ANY ((ARRAY['PROGRAM'::character varying, 'TOPCIT'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying, 'REVOKED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "CHECK",
+    "name": "ck_mileage_application_student_registration",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" WHERE ((((registration_path)::text <> 'STUDENT_REQUEST'::text) OR ((registered_by)::text = (student_no)::text))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "FK",
+    "name": "fk_mileage_application_approved_by_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" s WHERE s.\"approved_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"approved_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "FK",
+    "name": "fk_mileage_application_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "FK",
+    "name": "fk_mileage_application_registered_by_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" s WHERE s.\"registered_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"registered_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "FK",
+    "name": "fk_mileage_application_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "FK",
+    "name": "fk_mileage_application_topcit_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_application\" s WHERE s.\"topcit_score_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"topcit_score\" p WHERE s.\"topcit_score_id\"=p.\"score_id\")"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "PK",
+    "name": "pk_mileage_application",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"application_id\" FROM \"public\".\"mileage_application\" WHERE (true) AND (\"application_id\" IS NOT NULL) GROUP BY \"application_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "UNIQUE",
+    "name": "uq_mileage_application_active_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\",\"program_id\" FROM \"public\".\"mileage_application\" WHERE ((((source_type)::text = 'PROGRAM'::text) AND ((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying])::text[])))) AND (\"student_no\" IS NOT NULL AND \"program_id\" IS NOT NULL) GROUP BY \"student_no\",\"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.mileage_application",
+    "kind": "UNIQUE",
+    "name": "uq_mileage_application_active_topcit",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"topcit_score_id\" FROM \"public\".\"mileage_application\" WHERE ((((source_type)::text = 'TOPCIT'::text) AND ((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying])::text[])))) AND (\"topcit_score_id\" IS NOT NULL) GROUP BY \"topcit_score_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_criteria\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_mileage_criteria_award_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_criteria\" WHERE (((award_mileage IS NULL) OR (award_mileage >= 0))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_mileage_criteria_participation_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_criteria\" WHERE (((participation_mileage IS NULL) OR (participation_mileage >= 0))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_mileage_criteria_value_required",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_criteria\" WHERE (((participation_mileage IS NOT NULL) OR (award_mileage IS NOT NULL))) IS FALSE"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "FK",
+    "name": "fk_mileage_criteria_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"mileage_criteria\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "public.mileage_criteria",
+    "kind": "PK",
+    "name": "pk_mileage_criteria",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\" FROM \"public\".\"mileage_criteria\" WHERE (true) AND (\"program_id\" IS NOT NULL) GROUP BY \"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.permission",
+    "kind": "NOT NULL",
+    "name": "permission_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"permission\" WHERE \"permission_id\" IS NULL"
+  },
+  {
+    "table": "public.permission",
+    "kind": "NOT NULL",
+    "name": "permission_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"permission\" WHERE \"permission_code\" IS NULL"
+  },
+  {
+    "table": "public.permission",
+    "kind": "NOT NULL",
+    "name": "permission_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"permission\" WHERE \"permission_name\" IS NULL"
+  },
+  {
+    "table": "public.permission",
+    "kind": "PK",
+    "name": "permission_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"permission_id\" FROM \"public\".\"permission\" WHERE (true) AND (\"permission_id\" IS NOT NULL) GROUP BY \"permission_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.permission",
+    "kind": "UNIQUE",
+    "name": "uq_permission_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"permission_code\" FROM \"public\".\"permission\" WHERE (true) AND (\"permission_code\" IS NOT NULL) GROUP BY \"permission_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.professor",
+    "kind": "NOT NULL",
+    "name": "professor_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"professor\" WHERE \"professor_id\" IS NULL"
+  },
+  {
+    "table": "public.professor",
+    "kind": "NOT NULL",
+    "name": "professor_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"professor\" WHERE \"professor_name\" IS NULL"
+  },
+  {
+    "table": "public.professor",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"professor\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.professor",
+    "kind": "PK",
+    "name": "professor_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"professor_id\" FROM \"public\".\"professor\" WHERE (true) AND (\"professor_id\" IS NOT NULL) GROUP BY \"professor_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.program",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "public.program",
+    "kind": "NOT NULL",
+    "name": "program_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" WHERE \"program_type_code\" IS NULL"
+  },
+  {
+    "table": "public.program",
+    "kind": "NOT NULL",
+    "name": "program_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" WHERE \"program_name\" IS NULL"
+  },
+  {
+    "table": "public.program",
+    "kind": "NOT NULL",
+    "name": "program_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" WHERE \"program_date\" IS NULL"
+  },
+  {
+    "table": "public.program",
+    "kind": "CHECK",
+    "name": "ck_program_capacity",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" WHERE (((capacity IS NULL) OR (capacity > 0))) IS FALSE"
+  },
+  {
+    "table": "public.program",
+    "kind": "FK",
+    "name": "fk_program_program_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program\" s WHERE s.\"program_type_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"program_type\" p WHERE s.\"program_type_code\"=p.\"program_type_code\")"
+  },
+  {
+    "table": "public.program",
+    "kind": "PK",
+    "name": "pk_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\" FROM \"public\".\"program\" WHERE (true) AND (\"program_id\" IS NOT NULL) GROUP BY \"program_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.program_type",
+    "kind": "NOT NULL",
+    "name": "program_type_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program_type\" WHERE \"program_type_code\" IS NULL"
+  },
+  {
+    "table": "public.program_type",
+    "kind": "NOT NULL",
+    "name": "program_type_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program_type\" WHERE \"program_type_name\" IS NULL"
+  },
+  {
+    "table": "public.program_type",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"program_type\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.program_type",
+    "kind": "PK",
+    "name": "program_type_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_type_code\" FROM \"public\".\"program_type\" WHERE (true) AND (\"program_type_code\" IS NOT NULL) GROUP BY \"program_type_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.role",
+    "kind": "NOT NULL",
+    "name": "role_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role\" WHERE \"role_id\" IS NULL"
+  },
+  {
+    "table": "public.role",
+    "kind": "NOT NULL",
+    "name": "role_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role\" WHERE \"role_name\" IS NULL"
+  },
+  {
+    "table": "public.role",
+    "kind": "PK",
+    "name": "role_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"role_id\" FROM \"public\".\"role\" WHERE (true) AND (\"role_id\" IS NOT NULL) GROUP BY \"role_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.role",
+    "kind": "UNIQUE",
+    "name": "uq_role_role_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"role_name\" FROM \"public\".\"role\" WHERE (true) AND (\"role_name\" IS NOT NULL) GROUP BY \"role_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.role_permission",
+    "kind": "NOT NULL",
+    "name": "role_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role_permission\" WHERE \"role_id\" IS NULL"
+  },
+  {
+    "table": "public.role_permission",
+    "kind": "NOT NULL",
+    "name": "permission_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role_permission\" WHERE \"permission_id\" IS NULL"
+  },
+  {
+    "table": "public.role_permission",
+    "kind": "FK",
+    "name": "fk_role_permission_permission",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role_permission\" s WHERE s.\"permission_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"permission\" p WHERE s.\"permission_id\"=p.\"permission_id\")"
+  },
+  {
+    "table": "public.role_permission",
+    "kind": "FK",
+    "name": "fk_role_permission_role",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"role_permission\" s WHERE s.\"role_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"role\" p WHERE s.\"role_id\"=p.\"role_id\")"
+  },
+  {
+    "table": "public.role_permission",
+    "kind": "PK",
+    "name": "pk_role_permission",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"role_id\",\"permission_id\" FROM \"public\".\"role_permission\" WHERE (true) AND (\"role_id\" IS NOT NULL AND \"permission_id\" IS NOT NULL) GROUP BY \"role_id\",\"permission_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"user_type\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "dept_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"dept_code\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"grade\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "enrollment_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"enrollment_status\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "admission_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"admission_type\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "admission_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"admission_date\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "sms_opt_in",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"sms_opt_in\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "NOT NULL",
+    "name": "cumulative_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE \"cumulative_mileage\" IS NULL"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_admission_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((admission_type)::text = ANY ((ARRAY['NEW'::character varying, 'TRANSFER'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_cumulative_mileage",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE ((cumulative_mileage >= 0)) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_email",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((email IS NULL) OR ((email)::text ~~ '%_@_%'::text))) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_enrollment_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((enrollment_status)::text = ANY ((ARRAY['ENROLLED'::character varying, 'ON_LEAVE'::character varying, 'GRADUATED'::character varying, 'WITHDRAWN'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((grade >= 1) AND (grade <= 4))) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_status_change_pair",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((status_change_type IS NULL) = (status_change_date IS NULL))) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "CHECK",
+    "name": "ck_student_user_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" WHERE (((user_type)::text = 'STUDENT'::text)) IS FALSE"
+  },
+  {
+    "table": "public.student",
+    "kind": "FK",
+    "name": "fk_student_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" s WHERE s.\"student_no\" IS NOT NULL AND s.\"user_type\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"student_no\"=p.\"user_id\" AND s.\"user_type\"=p.\"user_type\")"
+  },
+  {
+    "table": "public.student",
+    "kind": "FK",
+    "name": "fk_student_department",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student\" s WHERE s.\"dept_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"department\" p WHERE s.\"dept_code\"=p.\"dept_code\")"
+  },
+  {
+    "table": "public.student",
+    "kind": "PK",
+    "name": "student_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\" FROM \"public\".\"student\" WHERE (true) AND (\"student_no\" IS NOT NULL) GROUP BY \"student_no\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "request_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"request_id\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "field_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"field_name\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "new_value",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"new_value\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "requested_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"requested_at\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "CHECK",
+    "name": "ck_sicr_field_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE (((field_name)::text = ANY ((ARRAY['phone_number'::character varying, 'email'::character varying, 'sms_opt_in'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "CHECK",
+    "name": "ck_sicr_processed",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE (((((status)::text = 'PENDING'::text) AND (processed_by IS NULL) AND (processed_at IS NULL)) OR (((status)::text <> 'PENDING'::text) AND (processed_by IS NOT NULL) AND (processed_at IS NOT NULL)))) IS FALSE"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "CHECK",
+    "name": "ck_sicr_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" WHERE (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "FK",
+    "name": "fk_sicr_processed_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" s WHERE s.\"processed_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"processed_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "FK",
+    "name": "fk_sicr_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"student_info_change_request\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "PK",
+    "name": "student_info_change_request_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"request_id\" FROM \"public\".\"student_info_change_request\" WHERE (true) AND (\"request_id\" IS NOT NULL) GROUP BY \"request_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.student_info_change_request",
+    "kind": "UNIQUE",
+    "name": "uq_sicr_one_pending",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\",\"field_name\" FROM \"public\".\"student_info_change_request\" WHERE (((status)::text = 'PENDING'::text)) AND (\"student_no\" IS NOT NULL AND \"field_name\" IS NOT NULL) GROUP BY \"student_no\",\"field_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "program_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"program_id\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "survey_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"survey_name\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "start_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"start_date\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "end_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"end_date\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "NOT NULL",
+    "name": "status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE \"status\" IS NULL"
+  },
+  {
+    "table": "public.survey",
+    "kind": "CHECK",
+    "name": "ck_survey_period",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE ((end_date >= start_date)) IS FALSE"
+  },
+  {
+    "table": "public.survey",
+    "kind": "CHECK",
+    "name": "ck_survey_status",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" WHERE (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'OPEN'::character varying, 'CLOSED'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.survey",
+    "kind": "FK",
+    "name": "fk_survey_program",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey\" s WHERE s.\"program_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"program\" p WHERE s.\"program_id\"=p.\"program_id\")"
+  },
+  {
+    "table": "public.survey",
+    "kind": "PK",
+    "name": "pk_survey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"survey_id\" FROM \"public\".\"survey\" WHERE (true) AND (\"survey_id\" IS NOT NULL) GROUP BY \"survey_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey",
+    "kind": "UNIQUE",
+    "name": "uq_survey_program_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"program_id\",\"survey_name\" FROM \"public\".\"survey\" WHERE (true) AND (\"program_id\" IS NOT NULL AND \"survey_name\" IS NOT NULL) GROUP BY \"program_id\",\"survey_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"question_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "category_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"category_code\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "display_order",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"display_order\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_text",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"question_text\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "NOT NULL",
+    "name": "question_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE \"question_type\" IS NULL"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "CHECK",
+    "name": "ck_survey_question_display_order",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE ((display_order > 0)) IS FALSE"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "CHECK",
+    "name": "ck_survey_question_scale",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE (((((question_type)::text = 'SCALE'::text) AND (scale_max IS NOT NULL) AND (scale_max = 5)) OR (((question_type)::text = 'TEXT'::text) AND (scale_max IS NULL)))) IS FALSE"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "CHECK",
+    "name": "ck_survey_question_text",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE ((btrim((question_text)::text) <> ''::text)) IS FALSE"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "CHECK",
+    "name": "ck_survey_question_type",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" WHERE (((question_type)::text = ANY ((ARRAY['SCALE'::character varying, 'TEXT'::character varying])::text[]))) IS FALSE"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "FK",
+    "name": "fk_survey_question_category",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" s WHERE s.\"category_code\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"survey_question_category\" p WHERE s.\"category_code\"=p.\"category_code\")"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "FK",
+    "name": "fk_survey_question_survey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question\" s WHERE s.\"survey_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"survey\" p WHERE s.\"survey_id\"=p.\"survey_id\")"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "PK",
+    "name": "pk_survey_question",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"question_id\" FROM \"public\".\"survey_question\" WHERE (true) AND (\"question_id\" IS NOT NULL) GROUP BY \"question_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey_question",
+    "kind": "UNIQUE",
+    "name": "uq_survey_question_order",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"survey_id\",\"display_order\" FROM \"public\".\"survey_question\" WHERE (true) AND (\"survey_id\" IS NOT NULL AND \"display_order\" IS NOT NULL) GROUP BY \"survey_id\",\"display_order\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey_question_category",
+    "kind": "NOT NULL",
+    "name": "category_code",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question_category\" WHERE \"category_code\" IS NULL"
+  },
+  {
+    "table": "public.survey_question_category",
+    "kind": "NOT NULL",
+    "name": "category_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question_category\" WHERE \"category_name\" IS NULL"
+  },
+  {
+    "table": "public.survey_question_category",
+    "kind": "NOT NULL",
+    "name": "is_active",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_question_category\" WHERE \"is_active\" IS NULL"
+  },
+  {
+    "table": "public.survey_question_category",
+    "kind": "PK",
+    "name": "survey_question_category_pkey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"category_code\" FROM \"public\".\"survey_question_category\" WHERE (true) AND (\"category_code\" IS NOT NULL) GROUP BY \"category_code\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "response_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"response_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "survey_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"survey_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "grade_at_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"grade_at_response\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "dept_code_at_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"dept_code_at_response\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "responded_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"responded_at\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "NOT NULL",
+    "name": "is_completed",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE \"is_completed\" IS NULL"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "CHECK",
+    "name": "ck_survey_response_grade",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" WHERE (((grade_at_response >= 1) AND (grade_at_response <= 4))) IS FALSE"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "FK",
+    "name": "fk_survey_response_department",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" s WHERE s.\"dept_code_at_response\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"department\" p WHERE s.\"dept_code_at_response\"=p.\"dept_code\")"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "FK",
+    "name": "fk_survey_response_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "FK",
+    "name": "fk_survey_response_survey",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response\" s WHERE s.\"survey_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"survey\" p WHERE s.\"survey_id\"=p.\"survey_id\")"
+  },
+  {
+    "table": "public.survey_response",
+    "kind": "PK",
+    "name": "pk_survey_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"response_id\" FROM \"public\".\"survey_response\" WHERE (true) AND (\"response_id\" IS NOT NULL) GROUP BY \"response_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "NOT NULL",
+    "name": "response_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" WHERE \"response_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "NOT NULL",
+    "name": "question_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" WHERE \"question_id\" IS NULL"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "CHECK",
+    "name": "ck_survey_detail_answer",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" WHERE ((((score IS NOT NULL) AND (text_answer IS NULL)) OR ((score IS NULL) AND (text_answer IS NOT NULL) AND (btrim((text_answer)::text) <> ''::text)))) IS FALSE"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "CHECK",
+    "name": "ck_survey_detail_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" WHERE (((score IS NULL) OR ((score >= 1) AND (score <= 5)))) IS FALSE"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "FK",
+    "name": "fk_survey_detail_question",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" s WHERE s.\"question_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"survey_question\" p WHERE s.\"question_id\"=p.\"question_id\")"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "FK",
+    "name": "fk_survey_detail_response",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"survey_response_detail\" s WHERE s.\"response_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"survey_response\" p WHERE s.\"response_id\"=p.\"response_id\")"
+  },
+  {
+    "table": "public.survey_response_detail",
+    "kind": "PK",
+    "name": "pk_survey_response_detail",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"response_id\",\"question_id\" FROM \"public\".\"survey_response_detail\" WHERE (true) AND (\"response_id\" IS NOT NULL AND \"question_id\" IS NOT NULL) GROUP BY \"response_id\",\"question_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.topcit_exam_round",
+    "kind": "NOT NULL",
+    "name": "round_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_exam_round\" WHERE \"round_id\" IS NULL"
+  },
+  {
+    "table": "public.topcit_exam_round",
+    "kind": "NOT NULL",
+    "name": "round_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_exam_round\" WHERE \"round_name\" IS NULL"
+  },
+  {
+    "table": "public.topcit_exam_round",
+    "kind": "NOT NULL",
+    "name": "exam_date",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_exam_round\" WHERE \"exam_date\" IS NULL"
+  },
+  {
+    "table": "public.topcit_exam_round",
+    "kind": "PK",
+    "name": "pk_topcit_exam_round",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"round_id\" FROM \"public\".\"topcit_exam_round\" WHERE (true) AND (\"round_id\" IS NOT NULL) GROUP BY \"round_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.topcit_exam_round",
+    "kind": "UNIQUE",
+    "name": "uq_topcit_exam_round_name",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"round_name\" FROM \"public\".\"topcit_exam_round\" WHERE (true) AND (\"round_name\" IS NOT NULL) GROUP BY \"round_name\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "NOT NULL",
+    "name": "criteria_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_mileage_criteria\" WHERE \"criteria_id\" IS NULL"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "NOT NULL",
+    "name": "min_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_mileage_criteria\" WHERE \"min_score\" IS NULL"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "NOT NULL",
+    "name": "mileage_awarded",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_mileage_criteria\" WHERE \"mileage_awarded\" IS NULL"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_topcit_mileage_criteria_mileage_awarded",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_mileage_criteria\" WHERE ((mileage_awarded >= 0)) IS FALSE"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "CHECK",
+    "name": "ck_topcit_mileage_criteria_score_range",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_mileage_criteria\" WHERE ((((min_score >= 0) AND (min_score <= 1000)) AND ((max_score IS NULL) OR ((max_score <= 1000) AND (min_score < max_score))))) IS FALSE"
+  },
+  {
+    "table": "public.topcit_mileage_criteria",
+    "kind": "PK",
+    "name": "pk_topcit_mileage_criteria",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"criteria_id\" FROM \"public\".\"topcit_mileage_criteria\" WHERE (true) AND (\"criteria_id\" IS NOT NULL) GROUP BY \"criteria_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "score_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"score_id\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "student_no",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"student_no\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "round_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"round_id\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "total_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"total_score\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "grade_at_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"grade_at_exam\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "dept_code_at_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"dept_code_at_exam\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "created_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"created_by\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "NOT NULL",
+    "name": "created_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE \"created_at\" IS NULL"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "CHECK",
+    "name": "ck_topcit_score_grade_at_exam",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE (((grade_at_exam >= 1) AND (grade_at_exam <= 4))) IS FALSE"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "CHECK",
+    "name": "ck_topcit_score_total_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE (((total_score >= 0) AND (total_score <= 1000))) IS FALSE"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "CHECK",
+    "name": "ck_topcit_score_updated_pair",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" WHERE (((updated_by IS NULL) = (updated_at IS NULL))) IS FALSE"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "FK",
+    "name": "fk_topcit_score_created_by_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" s WHERE s.\"created_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"created_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "FK",
+    "name": "fk_topcit_score_department",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" s WHERE s.\"dept_code_at_exam\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"department\" p WHERE s.\"dept_code_at_exam\"=p.\"dept_code\")"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "FK",
+    "name": "fk_topcit_score_student",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" s WHERE s.\"student_no\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"student\" p WHERE s.\"student_no\"=p.\"student_no\")"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "FK",
+    "name": "fk_topcit_score_topcit_exam_round",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" s WHERE s.\"round_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"topcit_exam_round\" p WHERE s.\"round_id\"=p.\"round_id\")"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "FK",
+    "name": "fk_topcit_score_updated_by_app_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"topcit_score\" s WHERE s.\"updated_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"updated_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "PK",
+    "name": "pk_topcit_score",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"score_id\" FROM \"public\".\"topcit_score\" WHERE (true) AND (\"score_id\" IS NOT NULL) GROUP BY \"score_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.topcit_score",
+    "kind": "UNIQUE",
+    "name": "uq_topcit_score_student_round",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"student_no\",\"round_id\" FROM \"public\".\"topcit_score\" WHERE (true) AND (\"student_no\" IS NOT NULL AND \"round_id\" IS NOT NULL) GROUP BY \"student_no\",\"round_id\" HAVING count(*)>1) d"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "NOT NULL",
+    "name": "user_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" WHERE \"user_id\" IS NULL"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "NOT NULL",
+    "name": "role_id",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" WHERE \"role_id\" IS NULL"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "NOT NULL",
+    "name": "granted_at",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" WHERE \"granted_at\" IS NULL"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "FK",
+    "name": "fk_user_role_granted_by",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" s WHERE s.\"granted_by\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"granted_by\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "FK",
+    "name": "fk_user_role_role",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" s WHERE s.\"role_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"role\" p WHERE s.\"role_id\"=p.\"role_id\")"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "FK",
+    "name": "fk_user_role_user",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM \"public\".\"user_role\" s WHERE s.\"user_id\" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \"public\".\"app_user\" p WHERE s.\"user_id\"=p.\"user_id\")"
+  },
+  {
+    "table": "public.user_role",
+    "kind": "PK",
+    "name": "pk_user_role",
+    "violations": 0,
+    "status": "PASS",
+    "sql": "SELECT count(*) violations FROM (SELECT \"user_id\",\"role_id\" FROM \"public\".\"user_role\" WHERE (true) AND (\"user_id\" IS NOT NULL AND \"role_id\" IS NOT NULL) GROUP BY \"user_id\",\"role_id\" HAVING count(*)>1) d"
+  }
+]

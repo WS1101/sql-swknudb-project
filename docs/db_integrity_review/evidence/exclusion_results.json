@@ -1,0 +1,17 @@
+[
+  {
+    "id": "E01",
+    "target": "public.academic_term",
+    "violations": 0
+  },
+  {
+    "id": "E02",
+    "target": "pbl3.academic_term",
+    "violations": 0
+  },
+  {
+    "id": "E03",
+    "target": "public.topcit_mileage_criteria",
+    "violations": 0
+  }
+]

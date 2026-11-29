@@ -1,0 +1,33 @@
+{
+  "environment": "isolated reference-rebuild-model-populated PostgreSQL 16.15",
+  "production_database_verified": false,
+  "script": "tests/db_integrity/normalization_dependencies.sql",
+  "execution": {
+    "exit_code": 0,
+    "mode": "BEGIN TRANSACTION READ ONLY; ROLLBACK",
+    "evidence_source": "SQL execution results supplied by the parent audit agent",
+    "catalog_snapshot": "2026-11-25 01:51:37.911130+09:00",
+    "execution_timestamp": null,
+    "timestamp_note": "Exact execution timestamp was not retained; the catalogue snapshot is not the SQL execution time."
+  },
+  "interpretation": "No contradictory stored values were observed within the tested dependency groups. Repeated consistent values support the code-based FD analysis; they do not prove a universal business FD or make a denormalized design pass 2NF.",
+  "results": [
+    {"check_id":"NF-D01","table":"pbl3.p2_session_factor","groups_checked":184,"repeated_groups":184,"inconsistent_groups":0,"rows_checked":1288,"data_check_status":"PASS","structural_normalization_status":"FAIL","issue":"N-10"},
+    {"check_id":"NF-D02","table":"pbl3.p2_slot_forecast","groups_checked":50,"repeated_groups":50,"inconsistent_groups":0,"rows_checked":250,"data_check_status":"PASS","structural_normalization_status":"FAIL","issue":"N-11"},
+    {"check_id":"NF-D03","table":"pbl3.p2_slot_forecast","groups_checked":10,"repeated_groups":10,"inconsistent_groups":0,"rows_checked":250,"data_check_status":"PASS","structural_normalization_status":"FAIL","issue":"N-11"},
+    {"check_id":"NF-D04","table":"pbl3.p2_effect","groups_checked":17,"repeated_groups":0,"inconsistent_groups":0,"rows_checked":17,"data_check_status":"PASS","cross_run_label_policy_status":"NOT VERIFIED","issue":"N-09"},
+    {"check_id":"NF-D05","table":"pbl3.generation_meta","rows_checked":1,"singleton_enforced":false,"data_check_status":"PASS","structural_normalization_status":"WARN","issue":"N-06"},
+    {"check_id":"NF-D05","table":"pbl3_truth.coef","rows_checked":1,"singleton_enforced":false,"data_check_status":"PASS","structural_normalization_status":"WARN","issue":"N-06"},
+    {"check_id":"NF-D05","table":"pbl3.survey_insight_setting","rows_checked":1,"singleton_enforced":true,"data_check_status":"PASS","structural_normalization_status":"PASS"},
+    {"check_id":"NF-D05","table":"pbl3.participation_coverage","rows_checked":1,"singleton_enforced":true,"data_check_status":"PASS","structural_normalization_status":"PASS"},
+    {"check_id":"NF-D05","table":"pbl3.survey_participation_setting","rows_checked":1,"singleton_enforced":true,"data_check_status":"PASS","structural_normalization_status":"PASS"},
+    {"check_id":"NF-D06","table":"pbl3.survey","rows_checked":179,"inconsistent_rows":0,"data_check_status":"PASS","structural_normalization_status":"WARN","issue":"N-08"},
+    {"check_id":"NF-D06","table":"pbl3.expenditure","session_rows_checked":417,"inconsistent_rows":0,"data_check_status":"PASS","structural_normalization_status":"WARN","scope_note":"Only rows with non-null session_id are compared.","issue":"N-08"},
+    {"check_id":"NF-D07","table":"public.student","students_checked":32,"inconsistent_rows":0,"data_check_status":"PASS","structural_normalization_status":"WARN","issue":"N-03"},
+    {"check_id":"NF-D08","table":"public.survey_question","question_type":"SCALE","rows_checked":18,"scale_variants":1,"data_check_status":"PASS","issue":"N-05"},
+    {"check_id":"NF-D08","table":"public.survey_question","question_type":"TEXT","rows_checked":6,"scale_variants":1,"data_check_status":"PASS","issue":"N-05"},
+    {"check_id":"NF-D08","table":"pbl3.survey_question","question_type":"SCALE","rows_checked":895,"scale_variants":1,"data_check_status":"PASS","issue":"N-05"},
+    {"check_id":"NF-D08","table":"pbl3.survey_question","question_type":"TEXT","rows_checked":179,"scale_variants":1,"data_check_status":"PASS","issue":"N-05"},
+    {"check_id":"NF-D09","table":"pbl3.program","programs_checked":35,"different_rows":0,"data_check_status":"PASS","structural_normalization_status":"WARN","issue":"N-07"}
+  ]
+}

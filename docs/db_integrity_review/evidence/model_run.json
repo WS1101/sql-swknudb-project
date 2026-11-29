@@ -1,0 +1,11 @@
+[
+  {
+    "run_id": 1,
+    "train_until": "2026-09-01",
+    "n_train": 163786,
+    "n_test": 53536,
+    "test_auc": 0.873,
+    "test_session_mae": 13.2,
+    "test_session_mape": 0.455
+  }
+]

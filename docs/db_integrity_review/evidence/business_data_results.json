@@ -1,0 +1,152 @@
+[
+  {
+    "id": "D01",
+    "target": "public.student",
+    "violations": 0
+  },
+  {
+    "id": "D02",
+    "target": "public.mileage_application",
+    "violations": 0
+  },
+  {
+    "id": "D03",
+    "target": "public.mileage_application",
+    "violations": 0
+  },
+  {
+    "id": "D04",
+    "target": "public.student_info_change_request",
+    "violations": 0
+  },
+  {
+    "id": "D05",
+    "target": "public.expenditure",
+    "violations": 0
+  },
+  {
+    "id": "D06",
+    "target": "public.initial_budget",
+    "violations": 0
+  },
+  {
+    "id": "D07",
+    "target": "public.expenditure",
+    "violations": 0
+  },
+  {
+    "id": "D08",
+    "target": "public.survey_response_detail",
+    "violations": 0
+  },
+  {
+    "id": "D09",
+    "target": "public.survey_response_detail",
+    "violations": 0
+  },
+  {
+    "id": "D10",
+    "target": "public.survey_response",
+    "violations": 0
+  },
+  {
+    "id": "D11",
+    "target": "public.topcit_score",
+    "violations": 0
+  },
+  {
+    "id": "D12",
+    "target": "public.app_user",
+    "violations": 0
+  },
+  {
+    "id": "D13",
+    "target": "pbl3.survey",
+    "violations": 0
+  },
+  {
+    "id": "D14",
+    "target": "pbl3.expenditure",
+    "violations": 0
+  },
+  {
+    "id": "D15",
+    "target": "pbl3.survey_response_detail",
+    "violations": 0
+  },
+  {
+    "id": "D16",
+    "target": "pbl3.survey_response_detail",
+    "violations": 0
+  },
+  {
+    "id": "D17",
+    "target": "pbl3.survey_response",
+    "violations": 0
+  },
+  {
+    "id": "D18",
+    "target": "pbl3.survey_response",
+    "violations": 0
+  },
+  {
+    "id": "D19",
+    "target": "pbl3.program_participant",
+    "violations": 0
+  },
+  {
+    "id": "D20",
+    "target": "pbl3.program_participant",
+    "violations": 0
+  },
+  {
+    "id": "D21",
+    "target": "pbl3.program_session",
+    "violations": 0
+  },
+  {
+    "id": "D22",
+    "target": "pbl3.mileage_criteria",
+    "violations": 0
+  },
+  {
+    "id": "D23",
+    "target": "pbl3.student_info_change_request",
+    "violations": 0
+  },
+  {
+    "id": "D24",
+    "target": "pbl3.program_participant",
+    "violations": 0
+  },
+  {
+    "id": "D25",
+    "target": "pbl3.p2_model_run",
+    "violations": 0
+  },
+  {
+    "id": "D26",
+    "target": "pbl3.p2_slot_forecast",
+    "violations": 0
+  },
+  {
+    "id": "D27",
+    "target": "pbl3.p2_session_factor",
+    "violations": 0
+  },
+  {
+    "id": "D28",
+    "target": "pbl3.p2_slot_forecast",
+    "violations": 0
+  },
+  {
+    "id": "D29",
+    "target": "pbl3.generation_meta",
+    "violations": 0
+  },
+  {
+    "id": "D30",
+    "target": "pbl3_truth.coef",
+    "violations": 0
+  }
+]
