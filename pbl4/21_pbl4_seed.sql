@@ -157,11 +157,11 @@ INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amou
  (2026, 'RESEARCH_ALLOWANCE',15000000, 15000000, TRUE, now()),
  (2026, 'INDIRECT',         25000000,  25000000, TRUE, now());
 
--- 교수별 배정 예산 (개인 교육·연구성 지출용). 학과 규모와 무관한 시연용 설정값.
+-- 교수별 배정 예산 (개인 교육·연구성 지출용). 학과 규모와 무관한 시연용 설정값. 예산 요구사항에 맞게 
 INSERT INTO pbl4.prof_budget (account_id, fiscal_year, allocated_amount)
 SELECT account_id, 2026, 5000000 FROM pbl4.app_account WHERE role_code = 'PROFESSOR';
 
--- 지출 신청·승인 예시 (교수 지출 중심). 대부분 승인, 일부는 관리자 승인 대기(REQUESTED).
+-- 지출 신청·승인 예시 (교수 지출 중심). 대부분 승인, 일부는 관리자 승인 대기(REQUESTED). 
 WITH adm AS (SELECT account_id FROM pbl4.app_account WHERE login_id = 'admin'),
 raw(login, d, subj, item, amt, descr, st) AS (VALUES
   ('prof.aie', DATE '2026-03-14', '전임교원', 'EQUIPMENT',  2800000, '4족 보행 로봇(로봇개) 실습 교구', 'APPROVED'),
