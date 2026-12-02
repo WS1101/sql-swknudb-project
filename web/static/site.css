@@ -345,3 +345,46 @@ form { margin: 0; }
 .scale-hint { font-style: normal; color: var(--sub); font-size: 12px; margin-left: 8px; }
 .survey-form textarea { border: 1px solid #cdd2db; border-radius: 8px; padding: 10px 12px; font: inherit; resize: vertical; }
 .survey-actions { display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* 회원정보 수정 입력 필드 */
+.sms-form .field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; align-items: stretch; width: 100%; max-width: 420px; }
+.sms-form .field input { border: 1px solid #cdd2db; border-radius: 8px; padding: 10px 12px; font: inherit; font-weight: 400; }
+.sms-form .field input:focus { outline: 2px solid var(--link); border-color: transparent; }
+/* 감사 로그 */
+.audit-tbl code { font-size: 12.5px; background: #f1f4f8; }
+.audit-before { color: var(--sub); }
+.audit-after { color: var(--navy); font-weight: 600; }
+.badge-act { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; color: #fff; }
+.act-REQUEST { background: #8a93a3; } .act-APPROVE { background: #1f7f9f; } .act-REJECT { background: var(--warn); } .act-UPDATE { background: var(--navy); }
+
+/* 회원정보 수정 (실제 사이트형 탭·패널) */
+.mtabs { display: grid; grid-template-columns: 1fr 1fr; max-width: 560px; margin: 0 auto 0; border: 1px solid var(--navy); border-radius: 6px 6px 0 0; overflow: hidden; }
+.mtabs a { text-align: center; padding: 15px 0; font-weight: 700; font-size: 16px; color: var(--navy); background: #fff; border-left: 1px solid var(--navy); }
+.mtabs a:first-child { border-left: 0; }
+.mtabs a.on { background: var(--navy); color: #fff; }
+.mpanel { max-width: 560px; margin: 0 auto; border: 1px solid var(--line); border-top: 0; }
+.mpanel-head { background: var(--navy); color: #fff; font-weight: 700; text-align: center; padding: 12px; }
+.mpanel-body { background: #f6f7f9; padding: 26px 30px; }
+.mfield { margin-bottom: 18px; }
+.mfield label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 7px; }
+.mfield label em { color: var(--warn); font-style: normal; }
+.mfield input { width: 100%; border: 1px solid #cdd2db; border-radius: 6px; padding: 12px 14px; font: inherit; background: #fff; }
+.mfield input:focus { outline: 2px solid var(--link); border-color: transparent; }
+.mfield .ro { margin: 0; padding: 4px 2px; color: #39404e; }
+.mfield .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--warn); }
+.mbtn { display: block; width: 100%; background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: 14px; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 4px; }
+.mhistory { max-width: 560px; margin: 18px auto 0; }
+.mhistory h4 { margin: 0 0 8px; font-size: 14px; color: var(--sub); }
+.mhistory ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.mhistory li { padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+
+/* 프로그램 성과 (admin outcome) */
+.panel.outcome { border-left: 4px solid var(--line); }
+.panel.outcome.keep { border-left-color: #13866f; }
+.panel.outcome.review { border-left-color: var(--warn); }
+.outcome-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.outcome-head b { font-size: 16px; }
+.outcome .verdict { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.outcome .delta { font-size: 13px; font-weight: 700; color: var(--sub); }
+.outcome .delta.up { color: #13866f; }
+.outcome .delta.down { color: var(--warn); }

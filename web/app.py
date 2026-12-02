@@ -170,11 +170,20 @@ def my_apply(action, sid):
 @login_required
 def my_profile():
     if request.method == "POST":
-        sms = "true" if request.form.get("sms") == "on" else "false"
-        r = call("pbl4.fn_student_profile_request(:'token'::uuid, :'sms'::boolean)", sms=sms)
+        r = call("pbl4.fn_student_profile_update(:'token'::uuid, :'email')", email=request.form.get("email", ""))
         flash(r["msg"], "ok" if r["ok"] else "error")
         return redirect(url_for("my_profile"))
-    return render_template("profile.html", d=call("pbl4.fn_student_profile(:'token'::uuid)"))
+    return render_template("profile.html", d=call("pbl4.fn_student_profile(:'token'::uuid)"), tab="info")
+
+
+@app.route("/my/password", methods=["POST"])
+@login_required
+def my_password():
+    r = call("pbl4.fn_student_password_change(:'token'::uuid, :'cur', :'new', :'conf')",
+             cur=request.form.get("current", ""), new=request.form.get("new", ""),
+             conf=request.form.get("confirm", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return render_template("profile.html", d=call("pbl4.fn_student_profile(:'token'::uuid)"), tab="password")
 
 
 @app.route("/my/surveys")
@@ -211,9 +220,9 @@ def prof_page():
 # LNB 그룹: (그룹명, [(탭키, 라벨), ...])
 ADMIN_GROUPS = [
     ("운영 분석", [("overview", "운영 현황"), ("satisfaction", "만족도 진단"),
-                 ("schedule", "회차 일정 점검"), ("budget", "예산 효율"), ("finance", "예산 관리")]),
+                 ("schedule", "회차 일정 점검"), ("outcome", "프로그램 성과"), ("finance", "예산 관리")]),
     ("운영 관리", [("register", "프로그램 등록")]),
-    ("학생 관리", [("student", "학생 조회"), ("changes", "회원정보 변경 승인")]),
+    ("학생 관리", [("student", "학생 조회"), ("changes", "회원정보 변경 내역")]),
 ]
 ADMIN_TABS = [t for _, ts in ADMIN_GROUPS for t in ts]
 PROGRAM_TYPES = [("LECTURE", "특강"), ("STUDY", "스터디"), ("CAMP", "캠프"),
@@ -239,17 +248,6 @@ def admin_page():
     return render_template("admin.html", tab=tab, groups=ADMIN_GROUPS, tabs=ADMIN_TABS, d=d, no=no,
                            ptypes=PROGRAM_TYPES, bitems=BUDGET_ITEMS, subjects=SUBJECT_TYPES,
                            today=date.today().isoformat())
-
-
-@app.route("/admin/change/<int:rid>/<decision>", methods=["POST"])
-@login_required
-def admin_change_decide(rid, decision):
-    if decision not in ("approve", "reject"):
-        abort(404)
-    r = call("pbl4.fn_admin_change_decide(:'token'::uuid, :'id'::bigint, :'ok'::boolean, :'note')",
-             id=rid, ok="true" if decision == "approve" else "false", note=request.form.get("note", ""))
-    flash(r["msg"], "ok" if r["ok"] else "error")
-    return redirect(url_for("admin_page", tab="changes") + "#pending")
 
 
 @app.route("/admin/register", methods=["POST"])

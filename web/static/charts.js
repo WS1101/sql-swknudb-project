@@ -1,6 +1,7 @@
 // 아주 작은 SVG 차트 (외부 라이브러리 없음)
-// <div class="chart" data-chart='{"labels":[..], "unit":"회", "right":false,
+// <div class="chart" data-chart='{"labels":[..], "unit":"회", "right":false, "min":0, "max":100,
 //   "series":[{"name":"나","kind":"bar"|"line","values":[..],"color":"#..","dash":true,"axis":"right"}]}'></div>
+//   min/max 를 주면 왼쪽 축 범위를 고정한다(없으면 데이터에서 자동 계산).
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const PALETTE = ['#1f4ea3', '#3bb0a0', '#9aa6b8', '#4f8fe8'];
@@ -27,7 +28,7 @@
     const left = spec.series.filter((s) => s.axis !== 'right');
     const right = spec.series.filter((s) => s.axis === 'right');
     const maxOf = (ss) => Math.max(0, ...ss.flatMap((s) => s.values.filter((v) => v != null)));
-    const lmax = nice(maxOf(left) * 1.1), rmax = right.length ? nice(maxOf(right) * 1.1) : 1;
+    const lmax = spec.max != null ? spec.max : nice(maxOf(left) * 1.1), rmax = right.length ? nice(maxOf(right) * 1.1) : 1;
     const lmin = spec.min != null ? spec.min : 0;
     const y = (v, ax) => m.t + ih - ((v - (ax === 'right' ? 0 : lmin)) / ((ax === 'right' ? rmax : lmax) - (ax === 'right' ? 0 : lmin))) * ih;
     const band = iw / n;

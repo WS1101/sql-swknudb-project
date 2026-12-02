@@ -166,3 +166,65 @@ SELECT 2026, r.d, r.subj, r.item,
        CASE WHEN r.st = 'APPROVED' THEN adm.account_id END,
        CASE WHEN r.st = 'APPROVED' THEN r.d + TIME '15:00' END
   FROM raw r CROSS JOIN adm;
+
+-- ---------------------------------------------------------------------------
+-- 학생 연락처 (md5 고정값). 이메일/전화도 회원정보 수정 대상.
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl4.student_contact (student_no, email, phone_number)
+SELECT s.student_no,
+       's' || substr(s.student_no, 3) || '@swknu.ac.kr',
+       '010-' || lpad(((('x' || substr(md5(s.student_no || 'p1'), 1, 4))::BIT(16)::INT % 9000) + 1000)::TEXT, 4, '0')
+              || '-' || lpad(((('x' || substr(md5(s.student_no || 'p2'), 1, 4))::BIT(16)::INT % 9000) + 1000)::TEXT, 4, '0')
+  FROM pbl3.student s
+ WHERE s.enrollment_status IN ('ENROLLED', 'ON_LEAVE');
+
+-- ---------------------------------------------------------------------------
+-- 프로그램 성적 시험 (교육형 프로그램 5개, 1차/2차/최종)
+--   시험일은 프로그램 운영 기간에서 1차~20%, 2차~60%, 최종=마지막 회차일로 배치.
+--   점수 = base + effect·(단계-1) + 11·(학생 역량) + 5·(단계 잡음), 0~100 으로 자름.
+--     - 학생 역량 항은 단계 간 고정 → 학생별 상대 수준이 유지된다(표준편차의 원천).
+--     - effect 가 단계별 평균 추세를 만든다: +면 향상, 0 근처면 미미, −면 하향.
+--   프로그램별 설정(자문 결과를 반영한 시연용 값):
+--     18 파이썬 기초(+9, 향상)·28 클라우드 입문(+6, 향상)·34 오픈소스 스터디(+4, 향상)
+--     30 생성형 AI(+1, 변화 미미)·27 알고리즘 특강(−3, 하향)
+-- ---------------------------------------------------------------------------
+WITH cfg(program_id, base, effect) AS (
+    VALUES (18, 62.0, 9.0), (28, 66.0, 6.0), (34, 70.0, 4.0),
+           (30, 68.0, 1.0), (27, 64.0, -3.0)
+), per AS (
+    SELECT c.program_id, min(ps.session_date) AS s, max(ps.session_date) AS e
+      FROM cfg c JOIN pbl3.program_session ps USING (program_id)
+     GROUP BY c.program_id
+)
+INSERT INTO pbl4.program_exam (program_id, stage, exam_name, exam_date)
+SELECT p.program_id, v.stage, v.nm,
+       CASE v.stage
+         WHEN 1 THEN p.s + (round((p.e - p.s) * 0.2))::INT
+         WHEN 2 THEN p.s + (round((p.e - p.s) * 0.6))::INT
+         ELSE p.e
+       END
+  FROM per p
+ CROSS JOIN (VALUES (1::SMALLINT, '1차 시험'),
+                    (2::SMALLINT, '2차 시험'),
+                    (3::SMALLINT, '최종 시험')) AS v(stage, nm);
+
+WITH cfg(program_id, base, effect) AS (
+    VALUES (18, 62.0, 9.0), (28, 66.0, 6.0), (34, 70.0, 4.0),
+           (30, 68.0, 1.0), (27, 64.0, -3.0)
+), attendees AS (
+    SELECT DISTINCT c.program_id, c.base, c.effect, pp.student_no
+      FROM cfg c
+      JOIN pbl3.program_session ps USING (program_id)
+      JOIN pbl3.program_participant pp USING (session_id)
+     WHERE pp.attendance_status = 'ATTENDED'
+)
+INSERT INTO pbl4.program_exam_score (exam_id, student_no, score)
+SELECT e.exam_id, a.student_no,
+       GREATEST(0, LEAST(100, round((
+             a.base
+           + a.effect * (e.stage - 1)
+           + 11 * pbl4.fn_z(a.student_no || '|pex|' || a.program_id)
+           + 5  * pbl4.fn_z(a.student_no || '|pex|' || a.program_id || '|' || e.stage)
+       )::numeric, 1)))
+  FROM attendees a
+  JOIN pbl4.program_exam e ON e.program_id = a.program_id;

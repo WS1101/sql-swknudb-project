@@ -5,46 +5,60 @@
 <div class="wrap sub">
   {% with active = 'profile' %}{% include "_student_lnb.html" %}{% endwith %}
   <div class="content">
-    <div class="page-head"><h2>회원정보 수정</h2>
-      <p class="muted">학적 정보는 학사 기준이라 조회만 됩니다. 변경 가능한 항목은 요청하면 관리자 승인 후 반영됩니다.</p></div>
+    <div class="mtabs">
+      <a href="{{ url_for('my_profile') }}" class="{% if tab != 'password' %}on{% endif %}">회원정보 수정</a>
+      <a href="{{ url_for('my_profile') }}#pw" class="{% if tab == 'password' %}on{% endif %}" id="pwtab">비밀번호 변경</a>
+    </div>
 
-    <section class="block">
-      <h3 class="h3">내 정보</h3>
-      <table class="tbl info-tbl">
-        <tr><th>학번</th><td>{{ d.info.no }}</td><th>학과</th><td>{{ d.info.dept }}</td></tr>
-        <tr><th>학년</th><td>{{ d.info.grade }}</td><th>학적</th><td>{{ d.info.status }}</td></tr>
-      </table>
-    </section>
+    <div class="mpanel" id="info" {% if tab == 'password' %}hidden{% endif %}>
+      <div class="mpanel-head">대학생</div>
+      <div class="mpanel-body">
+        <div class="mfield"><label>아이디</label><p class="ro">{{ d.info.login }}</p></div>
+        <div class="mfield"><label>재학여부</label><p class="ro">{{ d.info.status }}</p></div>
+        <div class="mfield"><label>학번</label><p class="ro">{{ d.info.no }}</p></div>
+        <div class="mfield"><label>학과</label><p class="ro">{{ d.info.dept }} · {{ d.info.grade }}</p></div>
+        <div class="mfield"><label>구분</label><p class="ro">{{ d.info.adm }}</p></div>
+        <form method="post" action="{{ url_for('my_profile') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="mfield"><label>이메일 <em>*</em></label>
+            <input type="email" name="email" value="{{ d.info.email or '' }}" required placeholder="example@swknu.ac.kr"></div>
+          <button class="mbtn" type="submit">수정</button>
+        </form>
+      </div>
+      {% if d.history %}
+      <div class="mhistory">
+        <h4>이메일 변경 이력</h4>
+        <ul>{% for h in d.history %}<li><span class="muted">{{ h.at }}</span> {{ h.old }} → <b>{{ h.new }}</b></li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+    </div>
 
-    <section class="block">
-      <h3 class="h3">SMS 수신 동의 <small>변경 요청 → 관리자 승인 후 반영</small></h3>
-      <form class="panel sms-form" method="post" action="{{ url_for('my_profile') }}">
-        <input type="hidden" name="csrf" value="{{ csrf }}">
-        <label class="switch">
-          <input type="checkbox" name="sms" {% if d.info.sms %}checked{% endif %}>
-          <span>프로그램 안내·마일리지 SMS 수신에 동의합니다</span>
-        </label>
-        <p class="muted small">현재 상태: <b>{{ '수신 동의' if d.info.sms else '수신 거부' }}</b>.
-          토글을 바꾸고 저장하면 변경 요청이 접수됩니다.</p>
-        <button class="btn" type="submit">변경 요청</button>
-      </form>
-    </section>
-
-    <section class="block">
-      <h3 class="h3">내 변경 요청 내역</h3>
-      {% if d.requests %}
-      <table class="tbl">
-        <thead><tr><th>항목</th><th>변경 내용</th><th>요청 시각</th><th>상태</th></tr></thead>
-        <tbody>
-        {% for c in d.requests %}
-          <tr><td>{{ c.field }}</td><td><span class="muted">{{ c.old }}</span> → <b>{{ c.new }}</b></td>
-              <td class="muted">{{ c.at }}</td>
-              <td><span class="tag {% if c.status == 'APPROVED' %}ok{% elif c.status == 'REJECTED' %}warn{% endif %}">{{ {'APPROVED':'승인','PENDING':'승인 대기','REJECTED':'거절'}[c.status] }}</span></td></tr>
-        {% endfor %}
-        </tbody>
-      </table>
-      {% else %}<p class="muted">변경 요청 내역이 없습니다.</p>{% endif %}
-    </section>
+    <div class="mpanel" id="pw" {% if tab != 'password' %}hidden{% endif %}>
+      <div class="mpanel-head">비밀번호 변경</div>
+      <div class="mpanel-body">
+        <form method="post" action="{{ url_for('my_password') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <div class="mfield"><label>현재 비밀번호</label><input type="password" name="current" required placeholder="현재 비밀번호"></div>
+          <div class="mfield"><label>새 비밀번호</label><input type="password" name="new" required placeholder="새 비밀번호">
+            <p class="hint">* 8자 이상 20자 이하로 입력해 주세요.</p></div>
+          <div class="mfield"><label>새 비밀번호 확인</label><input type="password" name="confirm" required placeholder="새 비밀번호 확인"></div>
+          <button class="mbtn" type="submit">수정</button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.mtabs a'), info = document.getElementById('info'), pw = document.getElementById('pw');
+  function show(which) {
+    var isPw = which === 'pw';
+    info.hidden = isPw; pw.hidden = !isPw;
+    tabs[0].classList.toggle('on', !isPw); tabs[1].classList.toggle('on', isPw);
+  }
+  tabs[0].addEventListener('click', function (e) { e.preventDefault(); show('info'); });
+  tabs[1].addEventListener('click', function (e) { e.preventDefault(); show('pw'); });
+  if (location.hash === '#pw') show('pw');
+})();
+</script>
 {% endblock %}

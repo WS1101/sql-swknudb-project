@@ -241,6 +241,18 @@ CREATE TABLE pbl4.program_registration (
 );
 
 -- ---------------------------------------------------------------------------
+-- 학생 연락처 (pbl3.student 에는 이메일·전화가 없어 pbl4 에 둔다. 회원정보 수정 대상)
+--   정규화·결합 시 pbl3.student(또는 public.student)의 email·phone_number 컬럼으로 합친다.
+-- ---------------------------------------------------------------------------
+CREATE TABLE pbl4.student_contact (
+    student_no    VARCHAR(20)  NOT NULL,
+    email         VARCHAR(100),
+    phone_number  VARCHAR(20),
+    CONSTRAINT pk_student_contact PRIMARY KEY (student_no),
+    CONSTRAINT fk_student_contact_student FOREIGN KEY (student_no) REFERENCES pbl3.student (student_no) ON DELETE CASCADE
+);
+
+-- ---------------------------------------------------------------------------
 -- 웹이 pbl3 테이블(설문 응답·회원정보 변경요청)에 넣은 행을 추적
 --   회원정보 수정·만족도 설문은 기존 pbl3 테이블(student_info_change_request, survey_response)을
 --   그대로 쓴다(그 테이블을 실제로 활용함을 보이기 위함). reset_pbl4 가 이 추적 기록으로
@@ -297,3 +309,33 @@ CREATE TABLE pbl4.topcit_score (
     CONSTRAINT fk_topcit_score_round FOREIGN KEY (round_id) REFERENCES pbl4.topcit_exam_round (round_id),
     CONSTRAINT fk_topcit_score_dept FOREIGN KEY (dept_code_at_exam) REFERENCES pbl3.department (dept_code)
 );
+
+-- ---------------------------------------------------------------------------
+-- 프로그램 성적 시험 (일정 기간 운영되는 교육형 프로그램의 성과 측정)
+--   1차/2차/최종 시험으로 나눠 수강생 성적을 기록한다. 관리자는 단계별 평균·표준편차의
+--   변화를 보고 프로그램 유지 여부(유지/검토)를 판단한다.
+--   pbl3.program 에는 성적 개념이 없어(만족도·TOPCIT만 존재) pbl4 에 둔다.
+--   정규화·결합 시 program 하위의 성과 테이블로 합친다.
+-- ---------------------------------------------------------------------------
+CREATE TABLE pbl4.program_exam (
+    exam_id    INT          GENERATED ALWAYS AS IDENTITY,
+    program_id INT          NOT NULL,
+    stage      SMALLINT     NOT NULL,              -- 1=1차, 2=2차, 3=최종
+    exam_name  VARCHAR(30)  NOT NULL,
+    exam_date  DATE         NOT NULL,
+    CONSTRAINT pk_program_exam PRIMARY KEY (exam_id),
+    CONSTRAINT uq_program_exam_stage UNIQUE (program_id, stage),
+    CONSTRAINT ck_program_exam_stage CHECK (stage BETWEEN 1 AND 3),
+    CONSTRAINT fk_program_exam_program FOREIGN KEY (program_id) REFERENCES pbl3.program (program_id)
+);
+
+CREATE TABLE pbl4.program_exam_score (
+    exam_id    INT          NOT NULL,
+    student_no VARCHAR(20)  NOT NULL,
+    score      NUMERIC(5,1) NOT NULL,              -- 0.0 ~ 100.0
+    CONSTRAINT pk_program_exam_score PRIMARY KEY (exam_id, student_no),
+    CONSTRAINT ck_program_exam_score CHECK (score BETWEEN 0 AND 100),
+    CONSTRAINT fk_program_exam_score_exam FOREIGN KEY (exam_id) REFERENCES pbl4.program_exam (exam_id),
+    CONSTRAINT fk_program_exam_score_student FOREIGN KEY (student_no) REFERENCES pbl3.student (student_no)
+);
+CREATE INDEX ix_program_exam_score_exam ON pbl4.program_exam_score (exam_id);

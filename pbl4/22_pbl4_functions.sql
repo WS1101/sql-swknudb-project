@@ -4,7 +4,7 @@
 --   공개      fn_home, fn_login, fn_logout
 --   학생      fn_student_home, fn_student_apply, fn_student_cancel
 --   교수      fn_prof_budget (내 배정 예산·집행·지출 내역)
---   관리자    fn_admin_overview, fn_admin_satisfaction, fn_admin_schedule, fn_admin_budget,
+--   관리자    fn_admin_overview, fn_admin_satisfaction, fn_admin_schedule, fn_admin_outcome,
 --             fn_admin_programs, fn_admin_create_program,
 --             fn_admin_finance, fn_admin_budget_set, fn_admin_expense_create/decide,
 --             fn_admin_student, fn_admin_refresh
@@ -371,25 +371,53 @@ BEGIN
     );
 END $$;
 
-CREATE FUNCTION pbl4.fn_admin_budget(p_token UUID) RETURNS JSON
+-- 프로그램 성과: 교육형 프로그램의 1차/2차/최종 시험 평균·표준편차 변화와 유지 검토 판정.
+--   판정: 최종 평균 − 1차 평균(delta) 기준. delta>=+4 유지(향상), delta<=-2 검토(하향),
+--         그 사이는 검토(변화 미미). 검토가 필요한 프로그램이 위로 오도록 delta 오름차순.
+CREATE FUNCTION pbl4.fn_admin_outcome(p_token UUID) RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
 DECLARE a pbl4.app_account;
 BEGIN
     a := pbl4._auth(p_token, 'ADMIN');
     RETURN json_build_object(
-      'types', (SELECT json_agg(json_build_object('type', t.type_name, 'cost', t.cost, 'sat', t.sat,
-                                'per_sat', round(t.cost / nullif(t.sat, 0))) ORDER BY t.cost DESC)
-                  FROM (SELECT pt.program_type_name AS type_name, sum(v.approved_cost) AS cost, sum(v.satisfied_attendees) AS sat
-                          FROM pbl3.v_program_cost v JOIN pbl3.program_type pt USING (program_type_code)
-                         GROUP BY 1) t),
-      'programs', (SELECT json_agg(json_build_object(
-                       'name', v.program_name, 'type', pt.program_type_name, 'cost', v.approved_cost,
-                       'people', v.unique_attendees, 'sat', v.satisfied_attendees,
-                       'avg', round(v.avg_satisfaction, 2),
-                       'per_person', round(v.cost_per_unique_attendee), 'per_sat', round(v.cost_per_satisfied))
-                       ORDER BY v.cost_per_satisfied DESC NULLS LAST)
-                     FROM pbl3.v_program_cost v JOIN pbl3.program_type pt USING (program_type_code)
-                    WHERE v.approved_cost > 0)
+      'programs', (
+        WITH st AS (
+            SELECT e.program_id, e.stage, e.exam_name, e.exam_date,
+                   count(*)                              AS n,
+                   round(avg(s.score), 1)                AS mean,
+                   round(coalesce(stddev_samp(s.score), 0), 1) AS sd
+              FROM pbl4.program_exam e
+              JOIN pbl4.program_exam_score s USING (exam_id)
+             GROUP BY e.program_id, e.stage, e.exam_name, e.exam_date
+        ), prog AS (
+            SELECT st.program_id,
+                   max(st.n)    FILTER (WHERE st.stage = 1) AS n1,
+                   max(st.mean) FILTER (WHERE st.stage = 1) AS m1,
+                   max(st.mean) FILTER (WHERE st.stage = 3) AS m3,
+                   json_agg(json_build_object(
+                       'stage', st.stage, 'name', st.exam_name,
+                       'date', to_char(st.exam_date, 'YYYY-MM-DD'),
+                       'mean', st.mean, 'sd', st.sd,
+                       'hi', round(least(100, st.mean + st.sd), 1),
+                       'lo', round(greatest(0, st.mean - st.sd), 1)) ORDER BY st.stage) AS stages
+              FROM st GROUP BY st.program_id
+        )
+        SELECT coalesce(json_agg(json_build_object(
+                   'program_id', pr.program_id,
+                   'name',       p.program_name,
+                   'type',       pt.program_type_name,
+                   'n',          pr.n1,
+                   'stages',     pr.stages,
+                   'delta',      round(pr.m3 - pr.m1, 1),
+                   'verdict',    CASE WHEN pr.m3 - pr.m1 >= 4 THEN '유지' ELSE '검토' END,
+                   'reason',     CASE WHEN pr.m3 - pr.m1 >= 4  THEN '성적 향상'
+                                      WHEN pr.m3 - pr.m1 <= -2 THEN '성적 하향'
+                                      ELSE '변화 미미' END)
+                   ORDER BY pr.m3 - pr.m1 ASC), '[]')
+          FROM prog pr
+          JOIN pbl3.program p USING (program_id)
+          JOIN pbl3.program_type pt USING (program_type_code)
+      )
     );
 END $$;
 
@@ -595,7 +623,7 @@ GRANT EXECUTE ON FUNCTION pbl4.fn_student_home(UUID), pbl4.fn_student_apply(UUID
                           pbl4.fn_student_cancel(UUID, INT) TO web_student;
 GRANT EXECUTE ON FUNCTION pbl4.fn_prof_budget(UUID) TO web_professor;
 GRANT EXECUTE ON FUNCTION pbl4.fn_admin_overview(UUID), pbl4.fn_admin_satisfaction(UUID),
-                          pbl4.fn_admin_schedule(UUID), pbl4.fn_admin_budget(UUID),
+                          pbl4.fn_admin_schedule(UUID), pbl4.fn_admin_outcome(UUID),
                           pbl4.fn_admin_student(UUID, TEXT), pbl4.fn_admin_refresh(UUID),
                           pbl4.fn_admin_programs(UUID),
                           pbl4.fn_admin_create_program(UUID, TEXT, TEXT, INT, TEXT),

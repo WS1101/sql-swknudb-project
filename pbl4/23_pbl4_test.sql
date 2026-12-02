@@ -41,7 +41,7 @@ END $$;
 
 -- T3 학생 역할은 관리자 함수를 실행할 수 없다 (DB 권한)
 DO $$ BEGIN
-    PERFORM pbl4.fn_admin_budget((SELECT token FROM t_tok WHERE role_code = 'ADMIN'));
+    PERFORM pbl4.fn_admin_outcome((SELECT token FROM t_tok WHERE role_code = 'ADMIN'));
     RAISE EXCEPTION 'T3 실패: 학생 역할이 관리자 함수 실행';
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T3 통과: 학생 역할 → 관리자 함수 실행 차단';
 END $$;
@@ -123,21 +123,38 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r J
     RAISE NOTICE 'T7c 통과: 지출 등록·승인·집행 반영 (% → %)', used0, used0 + 500000;
 END $$;
 
--- T7d 회원정보 변경요청 → 관리자 승인 → pbl3.student 반영 + web 행 추적
-DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT');
-      ta UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON; rid BIGINT; cur BOOLEAN; BEGIN
-    SELECT sms_opt_in INTO cur FROM pbl3.student WHERE student_no = 'P3202408015';
-    r := pbl4.fn_student_profile_request(ts, cur);           -- 같은 값
-    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 동일 값 요청 허용'; END IF;
-    r := pbl4.fn_student_profile_request(ts, NOT cur);
-    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 요청 %', r->>'msg'; END IF;
-    rid := (pbl4.fn_admin_changes(ta)->'pending'->0->>'id')::BIGINT;
-    PERFORM pbl4.fn_admin_change_decide(ta, rid, TRUE, 'ok');
-    IF (SELECT sms_opt_in FROM pbl3.student WHERE student_no = 'P3202408015') <> (NOT cur) THEN
-        RAISE EXCEPTION 'T7d 실패: 승인 후 student 미반영'; END IF;
-    IF NOT EXISTS (SELECT 1 FROM pbl4.web_pbl3_row WHERE kind = 'change' AND row_id = rid) THEN
-        RAISE EXCEPTION 'T7d 실패: web 행 미추적'; END IF;
-    RAISE NOTICE 'T7d 통과: 회원정보 변경 요청·승인·반영';
+-- T7d 이메일 수정(바로 반영) + 형식 검증 + 변경 내역 기록
+DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; BEGIN
+    r := pbl4.fn_student_profile_update(ts, '나쁜이메일');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 잘못된 이메일 허용'; END IF;
+    r := pbl4.fn_student_profile_update(ts, (SELECT email FROM pbl4.student_contact WHERE student_no='P3202408015'));
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 동일 이메일 허용'; END IF;
+    r := pbl4.fn_student_profile_update(ts, 'new.addr@swknu.ac.kr');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 수정 %', r->>'msg'; END IF;
+    IF (SELECT email FROM pbl4.student_contact WHERE student_no = 'P3202408015') <> 'new.addr@swknu.ac.kr' THEN
+        RAISE EXCEPTION 'T7d 실패: 이메일 미반영'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pbl3.student_info_change_request c
+                    WHERE c.student_no = 'P3202408015' AND c.field_name = 'email' AND c.status = 'APPROVED'
+                      AND c.new_value = 'new.addr@swknu.ac.kr') THEN
+        RAISE EXCEPTION 'T7d 실패: 변경 내역 미기록'; END IF;
+    RAISE NOTICE 'T7d 통과: 이메일 수정·형식검증·반영·내역기록';
+END $$;
+
+-- T7f 비밀번호 변경: 현재 비밀번호 확인·길이·일치 검사 후 바로 반영
+DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; BEGIN
+    r := pbl4.fn_student_password_change(ts, 'wrong', 'newpass123', 'newpass123');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7f 실패: 틀린 현재 비밀번호 허용'; END IF;
+    r := pbl4.fn_student_password_change(ts, 'demo1234', 'short', 'short');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7f 실패: 짧은 비밀번호 허용'; END IF;
+    r := pbl4.fn_student_password_change(ts, 'demo1234', 'newpass123', 'different');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7f 실패: 불일치 허용'; END IF;
+    r := pbl4.fn_student_password_change(ts, 'demo1234', 'newpass123', 'newpass123');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7f 실패: 변경 %', r->>'msg'; END IF;
+    IF NOT (pbl4.fn_login('202408015', 'newpass123')->>'ok')::BOOLEAN THEN
+        RAISE EXCEPTION 'T7f 실패: 새 비밀번호로 로그인 불가'; END IF;
+    IF (pbl4.fn_login('202408015', 'demo1234')->>'ok')::BOOLEAN THEN
+        RAISE EXCEPTION 'T7f 실패: 옛 비밀번호가 여전히 유효'; END IF;
+    RAISE NOTICE 'T7f 통과: 비밀번호 변경·검증·로그인 반영';
 END $$;
 
 -- T7e 만족도 설문 제출 → survey_response 생성, 중복 제출 거부, web 행 추적
@@ -153,6 +170,26 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r
     IF (SELECT count(*) FROM pbl4.web_pbl3_row WHERE kind = 'survey') < 1 THEN
         RAISE EXCEPTION 'T7e 실패: web 행 미추적'; END IF;
     RAISE NOTICE 'T7e 통과: 설문 제출·중복 거부·추적';
+END $$;
+
+-- T7g 관리자 프로그램 성과: 프로그램마다 1·2·최종 3단계, 판정(유지/검토)이 delta와 일치한다
+DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN');
+       r JSON; p JSON; keep INT := 0; review INT := 0; d NUMERIC; v TEXT; BEGIN
+    r := pbl4.fn_admin_outcome(t);
+    IF json_array_length(r->'programs') < 1 THEN RAISE EXCEPTION 'T7g 실패: 성과 프로그램이 없음'; END IF;
+    FOR p IN SELECT value FROM json_array_elements(r->'programs') LOOP
+        IF json_array_length(p->'stages') <> 3 THEN
+            RAISE EXCEPTION 'T7g 실패: % 단계 수 %', p->>'name', json_array_length(p->'stages');
+        END IF;
+        d := (p->>'delta')::NUMERIC; v := p->>'verdict';
+        IF d >= 4 AND v <> '유지' THEN RAISE EXCEPTION 'T7g 실패: delta=% 인데 판정=%', d, v; END IF;
+        IF d < 4  AND v <> '검토' THEN RAISE EXCEPTION 'T7g 실패: delta=% 인데 판정=%', d, v; END IF;
+        IF v = '유지' THEN keep := keep + 1; ELSE review := review + 1; END IF;
+    END LOOP;
+    IF keep = 0 OR review = 0 THEN
+        RAISE EXCEPTION 'T7g 실패: 유지·검토 사례가 모두 있어야 함 (유지 % · 검토 %)', keep, review;
+    END IF;
+    RAISE NOTICE 'T7g 통과: 프로그램 성과 (유지 % · 검토 % · 단계별 평균·표준편차)', keep, review;
 END $$;
 
 -- T8 정원 초과 신청은 DB가 막는다 (정원을 현재 신청 인원으로 임시 축소)
@@ -183,5 +220,5 @@ DO $$ BEGIN
     RAISE NOTICE 'T10 통과: 신청은 pbl4.session_registration 에만 기록';
 END $$;
 
-\echo '===== pbl4 접근 제어 검사 T0~T10 모두 통과 (T7d·T7e 포함) (ROLLBACK) ====='
+\echo '===== pbl4 접근 제어 검사 T0~T10 모두 통과 (T7d·T7e·T7f·T7g 포함) (ROLLBACK) ====='
 ROLLBACK;
