@@ -229,6 +229,10 @@ PROGRAM_TYPES = [("LECTURE", "특강"), ("STUDY", "스터디"), ("CAMP", "캠프
                  ("CONTEST", "경진대회"), ("MENTORING", "멘토링"), ("CAREER", "취업·진로")]
 BUDGET_ITEMS = [("INSTRUCTOR_FEE", "강사료"), ("CATERING", "다과·식비"), ("VENUE", "장소 대관"),
                 ("MATERIAL", "재료·교재비"), ("PRIZE", "시상금"), ("PLATFORM", "온라인 플랫폼")]
+# 전임교원(교수) 지출은 국가 R&D 비목 체계를 쓴다. 그 외(사업단·외부기관)는 BUDGET_ITEMS.
+PROF_ITEMS = [("SALARY", "인건비"), ("STUDENT_SALARY", "학생인건비"), ("EQUIPMENT", "연구장비·시설비"),
+              ("RESEARCH_ACTIVITY", "연구활동비"), ("RESEARCH_MATERIAL", "연구재료비"),
+              ("RESEARCH_ALLOWANCE", "연구수당"), ("INDIRECT", "간접비")]
 SUBJECT_TYPES = ["전임교원", "사업단", "외부기관"]
 
 
@@ -246,7 +250,7 @@ def admin_page():
     else:
         d = call(f"pbl4.fn_admin_{tab}(:'token'::uuid)")
     return render_template("admin.html", tab=tab, groups=ADMIN_GROUPS, tabs=ADMIN_TABS, d=d, no=no,
-                           ptypes=PROGRAM_TYPES, bitems=BUDGET_ITEMS, subjects=SUBJECT_TYPES,
+                           ptypes=PROGRAM_TYPES, bitems=BUDGET_ITEMS, pitems=PROF_ITEMS, subjects=SUBJECT_TYPES,
                            today=date.today().isoformat())
 
 

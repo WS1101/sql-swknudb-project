@@ -124,6 +124,21 @@ SELECT session_id, student_no,
  WHERE n <= capacity * 0.6;
 
 -- ---------------------------------------------------------------------------
+-- 전임교원(연구비) 세목: 국가 R&D 비목 체계. 사업단 운영 세목(위 6개)과 별도로 교수 지출에 쓴다.
+--   expense_request.item_code 가 pbl3.budget_item 을 참조하므로 카탈로그에 먼저 등록한다.
+--   (pbl3 원본 검증은 budget_item 행 수를 보지 않으므로 안전. 이미 있으면 건너뛴다.)
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl3.budget_item (item_code, item_name) VALUES
+ ('SALARY',             '인건비'),
+ ('STUDENT_SALARY',     '학생인건비'),
+ ('EQUIPMENT',          '연구장비·시설비'),
+ ('RESEARCH_ACTIVITY',  '연구활동비'),
+ ('RESEARCH_MATERIAL',  '연구재료비'),
+ ('RESEARCH_ALLOWANCE', '연구수당'),
+ ('INDIRECT',           '간접비')
+ON CONFLICT (item_code) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
 -- 세목별 편성·한도 (관리자 확정 상태로 시작). 한도는 pbl3 승인 지출 + 교수 지출을 담도록 넉넉히.
 -- ---------------------------------------------------------------------------
 INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amount, confirmed, confirmed_at) VALUES
@@ -132,7 +147,15 @@ INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amou
  (2026, 'VENUE',           20000000,  20000000, TRUE, now()),
  (2026, 'MATERIAL',        30000000,  30000000, TRUE, now()),
  (2026, 'PRIZE',           15000000,  15000000, TRUE, now()),
- (2026, 'PLATFORM',         5000000,   5000000, TRUE, now());
+ (2026, 'PLATFORM',         5000000,   5000000, TRUE, now()),
+ -- 전임교원 연구비 세목 (한도는 시연용 설정값)
+ (2026, 'SALARY',           60000000,  60000000, TRUE, now()),
+ (2026, 'STUDENT_SALARY',   40000000,  40000000, TRUE, now()),
+ (2026, 'EQUIPMENT',        50000000,  50000000, TRUE, now()),
+ (2026, 'RESEARCH_ACTIVITY',30000000,  30000000, TRUE, now()),
+ (2026, 'RESEARCH_MATERIAL',20000000,  20000000, TRUE, now()),
+ (2026, 'RESEARCH_ALLOWANCE',15000000, 15000000, TRUE, now()),
+ (2026, 'INDIRECT',         25000000,  25000000, TRUE, now());
 
 -- 교수별 배정 예산 (개인 교육·연구성 지출용). 학과 규모와 무관한 시연용 설정값.
 INSERT INTO pbl4.prof_budget (account_id, fiscal_year, allocated_amount)

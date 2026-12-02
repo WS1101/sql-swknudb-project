@@ -184,7 +184,10 @@
         <div class="exp-grid">
           <label>지출일자<input name="date" type="date" value="{{ today }}" max="{{ today }}" required></label>
           <label>주체 구분<select name="subject" id="subject" required>{% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
-          <label>세목<select name="item" required>{% for code, label in bitems %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+          <label>세목<select name="item" id="item" required>
+            {% for code, label in bitems %}<option value="{{ code }}" data-g="org">{{ label }}</option>{% endfor %}
+            {% for code, label in pitems %}<option value="{{ code }}" data-g="prof" hidden>{{ label }}</option>{% endfor %}
+          </select></label>
           <label id="proflabel">지출교수<select name="prof"><option value="">— 선택 —</option>{% for p in d.profs %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
           <label>지출 금액<input name="amount" type="number" min="1" step="1000" placeholder="원" required></label>
           <label class="exp-desc">적요<input name="desc" placeholder="예: 4족 보행 로봇 실습 교구"></label>
@@ -238,8 +241,19 @@
     </section>
     <script>
     (function () {
-      var s = document.getElementById('subject'), pl = document.getElementById('proflabel');
-      function sync() { pl.style.opacity = (s.value === '전임교원') ? '1' : '0.45'; }
+      var s = document.getElementById('subject'), pl = document.getElementById('proflabel'),
+          it = document.getElementById('item');
+      function sync() {
+        var prof = (s.value === '전임교원');
+        pl.style.opacity = prof ? '1' : '0.45';
+        // 주체가 전임교원이면 연구비 세목만, 아니면 사업단 운영 세목만 보인다
+        var want = prof ? 'prof' : 'org', first = null;
+        Array.prototype.forEach.call(it.options, function (o) {
+          var show = (o.dataset.g === want); o.hidden = !show;
+          if (show && first === null) first = o;
+        });
+        if (it.selectedOptions[0] && it.selectedOptions[0].hidden && first) it.value = first.value;
+      }
       if (s) { s.addEventListener('change', sync); sync(); }
     })();
     </script>
