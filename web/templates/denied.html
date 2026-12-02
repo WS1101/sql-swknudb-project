@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default('접근 권한 없음') }}{% endblock %}
+{% block body %}
+{% set page_title = title|default('접근 권한 없음') %}{% include "_subvisual.html" %}
+<div class="wrap empty-page">
+  <p class="empty-ic warn">!</p>
+  <h2>{{ title|default('이 화면을 볼 권한이 없습니다') }}</h2>
+  {% if user %}<p>현재 <b>{{ role_name[user.role] }}</b> 계정({{ user.login_id }})으로 로그인되어 있습니다.</p>{% endif %}
+  <p class="muted">아래는 웹이 아니라 DB가 돌려준 거부 메시지입니다.</p>
+  <pre class="db-msg">{{ detail }}</pre>
+  {% if user %}<a class="btn" href="{{ url_for(role_home[user.role]) }}">내 화면으로 돌아가기</a>{% endif %}
+</div>
+{% endblock %}

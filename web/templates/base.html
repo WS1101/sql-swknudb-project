@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SW중심대학사업단{% endblock %} · PBL 시연</title>
+<link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+<div class="util">
+  <div class="wrap util-in">
+    <span class="demo-tag">PBL 시연 · 가상 데이터</span>
+    <nav class="util-links">
+      {% if user %}
+        <span class="who"><b>{{ user.name }}</b> <em>{{ role_name[user.role] }}</em></span>
+        <a class="strong" href="{{ url_for(role_home[user.role]) }}">
+          {% if user.role == 'STUDENT' %}마이페이지{% elif user.role == 'ADMIN' %}관리자 페이지{% else %}학과 학생 현황{% endif %}
+        </a>
+        <a href="{{ url_for('logout') }}">로그아웃</a>
+      {% else %}
+        <a class="strong" href="{{ url_for('login', next='/my') }}"><i class="ic ic-coin"></i>SW마일리지</a>
+        <a href="{{ url_for('login') }}"><i class="ic ic-lock"></i>로그인</a>
+        <a href="{{ url_for('login') }}#accounts"><i class="ic ic-user"></i>시연 계정</a>
+      {% endif %}
+      <a href="{{ url_for('menu_page', slug='about') }}"><i class="ic ic-map"></i>사이트맵</a>
+    </nav>
+  </div>
+</div>
+<header class="gnb">
+  <div class="wrap gnb-in">
+    <a class="brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="64" height="64">
+      <span><b>SW중심대학사업단</b><small>프로그램 운영 데이터 시연</small></span>
+    </a>
+    <nav class="menu">
+      {% for slug, label in menu %}
+        <a href="{{ url_for('menu_page', slug=slug) }}" {% if request.path.endswith('/' ~ slug) %}class="on"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="wrap flash-box">
+    {% for cat, m in msgs %}<p class="flash {{ cat }}">{{ m }}</p>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block body %}{% endblock %}</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-links"><a href="https://github.com/WS1101/sql-swknudb-project">프로젝트 저장소</a> <span>|</span> 개인정보 처리 안내(시연)</p>
+      <p>데이터베이스 프로그래밍 PBL 팀1 · SW중심대학사업단 업무 DB 시연 사이트</p>
+      <p>모든 학생·프로그램·예산 데이터는 생성기로 만든 가상 데이터이며 실제 기관과 관계가 없습니다.</p>
+    </div>
+    <p class="foot-db">DB: PostgreSQL 16 · pbl3 / pbl4 스키마 · 접속 드라이버 {{ driver }}</p>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

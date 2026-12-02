@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}마이페이지{% endblock %}
+{% block body %}
+{% set page_title = "마이페이지" %}{% set crumb = "SW마일리지 › 마이페이지" %}{% include "_subvisual.html" %}
+<div class="wrap sub">
+  <aside class="lnb">
+    <h2>마이페이지</h2>
+    <a href="#info">기본 정보</a>
+    <a href="#activity">참여·마일리지</a>
+    <a href="#topcit">TOPCIT 점수</a>
+    <a href="#apply">프로그램 신청</a>
+    <a href="#programs">참여한 프로그램</a>
+  </aside>
+  <div class="content">
+    <div class="page-head">
+      <h2>{{ d.info.no }} 님의 활동</h2>
+      <p class="muted">본인 정보만 표시됩니다. 로그인 토큰으로 DB가 학번을 정하므로 다른 학생 정보는 조회할 수 없습니다.</p>
+    </div>
+    {% with s = d, can_apply = true %}{% include "_student_view.html" %}{% endwith %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+\encoding UTF8
+\set ON_ERROR_STOP on
+-- 21_pbl4_seed.sql : 계정, 공지, TOPCIT 점수 생성
+--   md5 기반이라 어느 PC에서 실행해도 TOPCIT 점수가 같다 (비밀번호 salt만 매번 다름).
+--   시연 비밀번호는 모든 계정 공통 'demo1234'.
+
+CREATE FUNCTION pbl4.fn_hash(p_salt TEXT, p_pw TEXT) RETURNS TEXT
+LANGUAGE sql IMMUTABLE AS
+$$ SELECT encode(sha256(convert_to(p_salt || p_pw, 'UTF8')), 'hex') $$;
+
+-- md5 → [0,1) 균등 난수
+CREATE FUNCTION pbl4.fn_u(p_key TEXT) RETURNS DOUBLE PRECISION
+LANGUAGE sql IMMUTABLE AS
+$$ SELECT ('x' || substr(md5(p_key), 1, 8))::BIT(32)::BIGINT / 4294967296.0 $$;
+
+-- md5 → 대략 표준정규 (균등 난수 4개 합)
+CREATE FUNCTION pbl4.fn_z(p_key TEXT) RETURNS DOUBLE PRECISION
+LANGUAGE sql IMMUTABLE AS
+$$ SELECT (pbl4.fn_u(p_key || ':a') + pbl4.fn_u(p_key || ':b')
+         + pbl4.fn_u(p_key || ':c') + pbl4.fn_u(p_key || ':d') - 2.0) * sqrt(3.0) $$;
+
+-- ---------------------------------------------------------------------------
+-- 계정: 재학·휴학 학생 전원(아이디 = 9자리 학번), 학과별 교수 1명, 관리자 1명
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl4.app_account (login_id, pw_salt, pw_hash, role_code, display_name, student_no)
+SELECT substr(s.student_no, 3), x.salt, pbl4.fn_hash(x.salt, 'demo1234'), 'STUDENT',
+       d.dept_name || ' ' || s.grade || '학년', s.student_no
+  FROM pbl3.student s
+  JOIN pbl3.department d USING (dept_code)
+ CROSS JOIN LATERAL (SELECT md5(random()::TEXT || s.student_no) AS salt) x
+ WHERE s.enrollment_status IN ('ENROLLED', 'ON_LEAVE')
+ ORDER BY s.student_no;
+
+INSERT INTO pbl4.app_account (login_id, pw_salt, pw_hash, role_code, display_name, dept_code)
+SELECT 'prof.' || lower(substr(d.dept_code, 4)), x.salt, pbl4.fn_hash(x.salt, 'demo1234'), 'PROFESSOR',
+       d.dept_name || ' 교수', d.dept_code
+  FROM pbl3.department d
+ CROSS JOIN LATERAL (SELECT md5(random()::TEXT || d.dept_code) AS salt) x
+ ORDER BY d.dept_code;
+
+INSERT INTO pbl4.app_account (login_id, pw_salt, pw_hash, role_code, display_name)
+SELECT 'admin', x.salt, pbl4.fn_hash(x.salt, 'demo1234'), 'ADMIN', '사업단 관리자'
+  FROM (SELECT md5(random()::TEXT || 'admin') AS salt) x;
+
+-- ---------------------------------------------------------------------------
+-- 공지사항: 예정 회차 모집 공지는 회차 데이터에서 만들고, 나머지는 일반 안내
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl4.notice (category, title, body, posted_on, session_id)
+SELECT '모집',
+       p.program_name || ' ' || ps.session_no || '회차 참여 신청 안내 ('
+         || to_char(ps.session_date, 'MM.DD') || ' ' || to_char(ps.start_time, 'HH24:MI') || ', '
+         || ps.location_name || ')',
+       '로그인 후 마이페이지 > 신청 가능한 프로그램에서 신청할 수 있습니다. 정원 ' || p.capacity || '명.',
+       LEAST(ps.session_date - 9, m.as_of_date - (ps.session_id % 4)),
+       ps.session_id
+  FROM pbl3.program_session ps
+  JOIN pbl3.program p USING (program_id)
+ CROSS JOIN pbl3.generation_meta m
+ WHERE ps.session_status = 'SCHEDULED';
+
+INSERT INTO pbl4.notice (category, title, body, posted_on, is_closed) VALUES
+ ('안내', '2026년 2학기 SW마일리지 신청 기간 안내 (~12. 12.)', '마이페이지에서 학기별 예상 마일리지를 확인할 수 있습니다.', '2026-11-20', FALSE),
+ ('공지', '2026년 2회 TOPCIT 정기평가 결과 확인 안내', '마이페이지 > TOPCIT 점수에서 회차별 점수와 학과 평균을 확인하세요.', '2026-11-18', FALSE),
+ ('홍보', '겨울방학 SW 캠프 수요조사 참여 요청', '희망 주제와 일정을 조사합니다.', '2026-11-12', FALSE),
+ ('안내', '프로그램 만족도 조사 성실 응답 안내', '빠르게 같은 점수로 응답한 설문은 분석에서 제외될 수 있습니다.', '2026-11-05', FALSE),
+ ('마감', '2026 SW 해커톤 참가 신청 마감', NULL, '2026-10-30', TRUE),
+ ('안내', '2026년 2학기 전공 연계 특강 일정 변경 안내', NULL, '2026-10-21', FALSE);
+
+-- ---------------------------------------------------------------------------
+-- TOPCIT: 연 2회, 2학년 이상이 응시. 응시 확률 28% (시연 학생 202408015는 매 회차 응시)
+--   점수 = 350 + 110·(학생 역량) + 30·(응시 차수-1) + 35·(회차 잡음), 0~1000으로 자름
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl4.topcit_exam_round (round_name, exam_date) VALUES
+ ('2025년 1회', '2025-05-24'), ('2025년 2회', '2025-11-22'),
+ ('2026년 1회', '2026-05-23'), ('2026년 2회', '2026-11-14');
+
+WITH elig AS (
+    SELECT s.student_no, s.dept_code, r.round_id, r.exam_date,
+           pbl3.fn_grade_at(s.admission_date, s.admission_type, r.exam_date) AS g
+      FROM pbl3.student s
+     CROSS JOIN pbl4.topcit_exam_round r
+     WHERE s.admission_date < r.exam_date
+       AND NOT (s.enrollment_status IN ('GRADUATED', 'WITHDRAWN') AND s.status_change_date < r.exam_date)
+), took AS (
+    SELECT e.*, row_number() OVER (PARTITION BY e.student_no ORDER BY e.exam_date) AS attempt
+      FROM elig e
+     WHERE e.g BETWEEN 2 AND 4
+       AND (pbl4.fn_u(e.student_no || '|topcit|' || e.round_id) < 0.28 OR e.student_no = 'P3202408015')
+)
+INSERT INTO pbl4.topcit_score (student_no, round_id, total_score, grade_at_exam, dept_code_at_exam)
+SELECT student_no, round_id,
+       GREATEST(0, LEAST(1000, round(350 + 110 * pbl4.fn_z(student_no || '|ability')
+                                         + 30 * (attempt - 1)
+                                         + 35 * pbl4.fn_z(student_no || '|r' || round_id))))::INT,
+       g, dept_code
+  FROM took;
+
+-- ---------------------------------------------------------------------------
+-- 예정 회차 사전 신청 (기준일 현재 신청이 진행 중인 상태를 만든다)
+--   과거 참여 경험이 있으면 신청 확률이 높고, 수업과 겹치면 낮다. 정원의 60%를 넘지 않는다.
+--   시연 학생(202408015)은 직접 신청해 보도록 비워 둔다.
+--   reset_pbl4.sql 을 다시 돌리면 웹에서 신청·취소한 기록도 처음 상태로 돌아간다.
+-- ---------------------------------------------------------------------------
+-- 이전 버전(신청을 pbl3.program_participant에 넣던 것)이 남긴 예정 회차 행 정리.
+-- pbl3 생성기는 예정 회차에 행을 만들지 않으므로 지워도 pbl3 원본과 같아진다 (13_pbl3_verify 통과 조건).
+DELETE FROM pbl3.program_participant
+ WHERE session_id IN (SELECT session_id FROM pbl3.program_session WHERE session_status = 'SCHEDULED');
+
+WITH c AS (
+    SELECT c.session_id, c.student_no, p.capacity,
+           row_number() OVER (PARTITION BY c.session_id
+                              ORDER BY pbl4.fn_u(c.student_no || '|pre|' || c.session_id)) AS rk,
+           pbl4.fn_u(c.student_no || '|pre|' || c.session_id)
+             < (0.015 + 0.05 * (c.past_attended > 0)::INT) * (CASE WHEN c.class_conflict THEN 0.4 ELSE 1 END) AS pick
+      FROM pbl3.mv_candidate c
+      JOIN pbl3.program_session ps USING (session_id)
+      JOIN pbl3.program p ON p.program_id = ps.program_id
+     WHERE ps.session_status = 'SCHEDULED' AND c.student_no <> 'P3202408015'
+)
+INSERT INTO pbl4.session_registration (session_id, student_no, registered_at)
+SELECT session_id, student_no,
+       (SELECT as_of_date FROM pbl3.generation_meta) - (rk % 7) * INTERVAL '1 day' + INTERVAL '10 hours'
+  FROM (SELECT c.*, row_number() OVER (PARTITION BY session_id ORDER BY rk) AS n FROM c WHERE pick) x
+ WHERE n <= capacity * 0.6;

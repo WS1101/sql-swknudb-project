@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+{% set page_title = title %}{% include "_subvisual.html" %}
+<div class="wrap empty-page">
+  <p class="empty-ic">i</p>
+  <h2>{{ title }}</h2>
+  <p>이 메뉴는 실제 사업단 홈페이지와 같은 위치에 두었지만, PBL 시연 범위에는 포함하지 않았습니다.</p>
+  <p class="muted">시연 기능: 로그인 후 학생 마이페이지 · 교수 학과 학생 현황 · 관리자 운영 분석</p>
+  <a class="btn" href="{{ url_for('login') }}">로그인하러 가기</a>
+</div>
+{% endblock %}

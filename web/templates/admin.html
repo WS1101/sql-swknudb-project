@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}관리자 · {{ dict(tabs)[tab] }}{% endblock %}
+{% macro won(v) %}{% if v is none %}-{% else %}{{ "{:,}".format(v|int) }}원{% endif %}{% endmacro %}
+{% block body %}
+{% set page_title = "관리자 페이지" %}{% set crumb = "관리자 › " ~ dict(tabs)[tab] %}{% include "_subvisual.html" %}
+<div class="wrap sub">
+  <aside class="lnb">
+    <h2>운영 분석</h2>
+    {% for key, label in tabs %}
+      <a href="{{ url_for('admin_page', tab=key) }}" {% if key == tab %}class="on"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </aside>
+  <div class="content">
+
+{% if tab == 'overview' %}
+    <div class="page-head"><h2>운영 현황</h2>
+      <p class="muted">계정·로그인·변경 기록은 pbl4 스키마, 분석 수치는 pbl3 뷰에서 읽습니다.</p></div>
+    <div class="kpis">
+      <div class="kpi"><span>웹 계정</span><b>{{ "{:,}".format(d.accounts.STUDENT + d.accounts.PROFESSOR + d.accounts.ADMIN) }}<small>개</small></b>
+        <em>학생 {{ "{:,}".format(d.accounts.STUDENT) }} · 교수 {{ d.accounts.PROFESSOR }} · 관리자 {{ d.accounts.ADMIN }}</em></div>
+      <div class="kpi"><span>오늘 로그인</span><b>{{ d.logins_today }}<small>회</small></b><em>실패 {{ d.login_fail_today }}회</em></div>
+      <div class="kpi"><span>승인 지출 합계</span><b>{{ "{:,}".format((d.cost / 10000)|round|int) }}<small>만원</small></b><em>35개 프로그램</em></div>
+      <div class="kpi accent"><span>의심 응답 비율</span><b>{{ d.suspicious }}<small>%</small></b><em>빠른 응답·동일 점수</em></div>
+    </div>
+    <div class="cards3">
+      <a class="card-link" href="?tab=satisfaction"><b>만족도 진단</b><span>만족도 4점, 믿을 만한가? 의심 응답을 빼고 다시 봅니다.</span></a>
+      <a class="card-link" href="?tab=schedule"><b>회차 일정 점검</b><span>예정 회차가 수업과 겹치는지, 언제 하면 더 올지 봅니다.</span></a>
+      <a class="card-link" href="?tab=budget"><b>예산 효율</b><span>만족한 참여자 1명에 얼마를 썼는지 비교합니다.</span></a>
+    </div>
+    <div class="panel">
+      <h3 class="h3">최근 변경·열람 기록 <small>activity_log</small></h3>
+      {% if d.log %}
+      <table class="tbl">
+        <thead><tr><th>시각</th><th>계정</th><th>역할</th><th>작업</th><th>대상</th><th>비고</th></tr></thead>
+        <tbody>{% for l in d.log %}
+          <tr><td>{{ l.at }}</td><td>{{ l.who }}</td><td>{{ role_name[l.role] }}</td>
+              <td><span class="tag {% if l.action == 'DENIED' %}warn{% endif %}">{{ {'APPLY':'신청','CANCEL':'취소','VIEW_STUDENT':'학생 열람','REFRESH':'분석 갱신','DENIED':'거부'}.get(l.action, l.action) }}</span></td>
+              <td>{{ l.target }}</td><td class="muted">{{ l.detail or '' }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      {% else %}<p class="muted">아직 기록이 없습니다. 학생 계정으로 프로그램을 신청해 보세요.</p>{% endif %}
+    </div>
+
+{% elif tab == 'satisfaction' %}
+    <div class="page-head flex"><div><h2>만족도 진단</h2>
+      <p class="muted">너무 빠르게 응답했거나 모든 문항에 같은 점수를 준 응답을 의심 응답으로 보고 빼서 다시 계산합니다.</p></div>
+      <form method="post" action="{{ url_for('admin_refresh') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn line sm">다시 계산</button></form></div>
+    <div class="kpis">
+      <div class="kpi"><span>유효 응답</span><b>{{ "{:,}".format(d.total.responses) }}<small>건</small></b></div>
+      <div class="kpi"><span>원본 평균</span><b>{{ d.total.raw }}<small>/ 5</small></b></div>
+      <div class="kpi accent"><span>의심 응답 제외 평균</span><b>{{ d.total.filtered }}<small>/ 5</small></b></div>
+      <div class="kpi"><span>의심 응답</span><b>{{ d.total.suspicious }}<small>건</small></b>
+        <em>{{ (100 * d.total.suspicious / d.total.responses)|round(1) }}%</em></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3 class="h3">문항 분류별 평균</h3>
+        {% for c in d.category %}
+          <div class="hbar"><span class="lbl">{{ c.name }}</span><div class="bar"><i style="width: {{ (c.avg / 5 * 100)|round }}%"></i></div><b>{{ c.avg }}</b></div>
+        {% endfor %}
+        <p class="note">운영 점수가 가장 낮습니다. 다만 재참여와의 관계는 원인이 아닐 수 있습니다(적극적인 학생이 점수를 다르게 줌).</p>
+      </div>
+      <div class="panel">
+        <h3 class="h3">읽는 법</h3>
+        <ul class="plain">
+          <li>빠른 응답: 문항당 2초 미만, 또는 같은 설문에서 하위 10%이면서 중앙값의 25% 미만</li>
+          <li>동일 점수: 모든 문항에 같은 점수</li>
+          <li>품질 점수 70 미만을 의심 응답으로 보고 평균에서 뺍니다</li>
+          <li>의심 응답 비율이 높은 프로그램은 설문 방식(현장 일괄 응답 등)을 점검합니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 class="h3">프로그램별 <small>의심 응답 제외 평균 높은 순 · 막대는 3.0~4.5 구간을 확대</small></h3>
+      <table class="tbl">
+        <thead><tr><th>프로그램</th><th class="r">응답</th><th class="r">원본</th><th>의심 제외 평균</th><th class="r">의심 비율</th></tr></thead>
+        <tbody>{% for p in d.programs %}
+          <tr><td>{{ p.name }}</td><td class="r">{{ p.n }}</td><td class="r">{{ p.raw }}</td>
+            <td><div class="hbar in"><div class="bar"><i style="width: {{ [[((p.filtered - 3) / 1.5 * 100)|round, 2]|max, 100]|min }}%"></i></div><b>{{ p.filtered }}</b></div></td>
+            <td class="r {% if p.sus >= 12 %}hot{% endif %}">{{ p.sus }}%</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+
+{% elif tab == 'schedule' %}
+    <div class="page-head"><h2>회차 일정 점검</h2>
+      <p class="muted">예정 회차마다 대상 학생 중 몇 %가 그 시간에 전공 수업 중인지, 같은 주 다른 시간이면 예상 출석이 어떻게 달라지는지 봅니다.</p></div>
+    {% for s in d %}
+    <div class="sched">
+      <div class="sched-head">
+        <div><b>{{ s.name }} · {{ s.no }}회차</b>
+          <span class="muted">{{ s.day }} {{ s.time }} · {{ s.place }}</span></div>
+        <span class="tag {% if s.conflict >= 50 %}warn{% elif s.conflict >= 20 %}mid{% else %}ok{% endif %}">수업 충돌 {{ s.conflict }}%</span>
+      </div>
+      <div class="sched-body">
+        <div class="slot now"><span>현재 일정</span><b>{{ s.day }} {{ s.time }}</b>
+          <p>예상 출석 <strong>{{ s.pred_now if s.pred_now is not none else '-' }}</strong>명</p>
+          <p class="small">신청 {{ s.reg }} / {{ s.cap }}명 (실시간)</p></div>
+        <div class="arrow">→</div>
+        <div class="slot best"><span>추천 일정</span><b>{% if s.best_time %}{{ s.best_day }} {{ s.best_time }}{% else %}모델 결과 없음{% endif %}</b>
+          <p>예상 출석 <strong>{{ s.pred_best if s.pred_best is not none else '-' }}</strong>명
+            {% if s.gain %}<span class="gain">+{{ s.gain }}</span>{% endif %}</p>
+          <p class="small">수업 충돌 {{ s.best_conflict if s.best_conflict is not none else '-' }}%</p></div>
+        <div class="factors">
+          <span class="small muted">현재 일정에서 신청을 줄이는 요인</span>
+          {% for f in s.factors or [] %}
+            <div class="hbar sm"><span class="lbl">{{ f.label }}</span>
+              <div class="bar"><i class="{% if f.lost < 0 %}plus{% endif %}" style="width: {{ [(f.lost|abs) * 1.6, 100]|min }}%"></i></div>
+              <b>{% if f.lost > 0 %}−{{ f.lost }}{% else %}+{{ f.lost|abs }}{% endif %}명</b></div>
+          {% endfor %}
+          {% if not s.factors %}<p class="small muted">bash pbl3/p2/run_participation.sh 실행 후 표시됩니다.</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <p class="note">예측은 2026-09 이전 회차로 학습한 모델이 이후 회차 신청 인원을 평균 13명 차이로 맞힌 결과에 기반합니다. 18:30 추천은 가상 시간표에 저녁 수업이 없기 때문이며, 실제 운영 시에는 실제 시간표로 다시 학습해야 합니다.</p>
+
+{% elif tab == 'budget' %}
+    <div class="page-head"><h2>예산 효율</h2>
+      <p class="muted">승인된 지출을 참여 학생 수와 '만족한 참여자'(의심 응답 제외 후 교육 내용 평균 4점 이상) 수로 나눕니다. 같은 유형끼리 비교하세요.</p></div>
+    {% set maxp = d.types|map(attribute='per_sat')|max %}
+    <div class="panel">
+      <h3 class="h3">유형별 만족한 참여자 1명당 비용</h3>
+      {% for t in d.types %}
+        <div class="hbar"><span class="lbl">{{ t.type }}</span><div class="bar"><i style="width: {{ (t.per_sat / maxp * 100)|round }}%"></i></div>
+          <b>{{ won(t.per_sat) }}</b><span class="muted small">총 {{ "{:,}".format((t.cost/10000)|round|int) }}만원</span></div>
+      {% endfor %}
+    </div>
+    <div class="panel">
+      <h3 class="h3">프로그램별 <small>만족 1명당 비용 높은 순</small></h3>
+      <table class="tbl">
+        <thead><tr><th>프로그램</th><th>유형</th><th class="r">승인 지출</th><th class="r">참여 학생</th><th class="r">만족 참여자</th><th class="r">참여 1명당</th><th class="r">만족 1명당</th></tr></thead>
+        <tbody>{% for p in d.programs %}
+          <tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td class="r">{{ won(p.cost) }}</td>
+              <td class="r">{{ p.people }}</td><td class="r">{{ p.sat }}</td>
+              <td class="r">{{ won(p.per_person) }}</td><td class="r {% if loop.index <= 3 %}hot{% endif %}"><b>{{ won(p.per_sat) }}</b></td></tr>
+        {% endfor %}</tbody>
+      </table>
+      <p class="note">만족 1명당 비용이 높다고 바로 줄일 대상은 아닙니다. 캠프처럼 원래 비용이 큰 유형이 있고, 만족 응답 수가 적으면 값이 크게 흔들립니다.</p>
+    </div>
+
+{% elif tab == 'student' %}
+    <div class="page-head flex"><div><h2>학생 활동 조회</h2>
+      <p class="muted">학번으로 학기별 참여·마일리지·TOPCIT를 봅니다. 조회 기록이 남습니다.</p></div>
+      <form method="get" class="search"><input type="hidden" name="tab" value="student">
+        <input name="no" value="{{ no }}" placeholder="학번 9자리 (예: 202408015)" inputmode="numeric"><button class="btn sm">조회</button></form></div>
+    {% if not no %}<p class="muted">예시 학번: 202408015 (활동 많음), 202401013 (인공지능학과, 활동 많음), 202508017</p>
+    {% elif d.error %}<p class="flash error">{{ d.error }}</p>
+    {% else %}{% with s = d, can_apply = false %}{% include "_student_view.html" %}{% endwith %}{% endif %}
+{% endif %}
+
+  </div>
+</div>
+{% endblock %}

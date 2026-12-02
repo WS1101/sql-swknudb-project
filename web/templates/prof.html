@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}학과 학생 현황{% endblock %}
+{% block body %}
+{% set page_title = "학과 학생 현황" %}{% set crumb = "교수 › 학과 학생 현황" %}{% include "_subvisual.html" %}
+<div class="wrap sub">
+  <aside class="lnb">
+    <h2>교수</h2>
+    <a href="{{ url_for('prof_page') }}" {% if not no %}class="on"{% endif %}>학과 학생 현황</a>
+    <a href="#lookup" {% if no %}class="on"{% endif %}>학생 조회</a>
+  </aside>
+  <div class="content">
+    <div class="page-head">
+      <h2>{{ d.dept }}</h2>
+      <p class="muted">소속 학과 재학·휴학생만 보입니다. 학생 상세 조회는 열람 기록이 DB에 남습니다.</p>
+    </div>
+
+    {% if no %}
+    <section class="block" id="lookup">
+      <div class="lookup-head">
+        <h3 class="h3">학생 조회 · {{ no }}</h3>
+        <a class="btn line sm" href="{{ url_for('prof_page') }}">목록으로</a>
+      </div>
+      {% if stu.error %}<p class="flash error">{{ stu.error }}</p>
+      {% else %}{% with s = stu, can_apply = false %}{% include "_student_view.html" %}{% endwith %}{% endif %}
+    </section>
+    {% else %}
+    <div class="kpis">
+      <div class="kpi"><span>재학·휴학생</span><b>{{ d.summary.students }}<small>명</small></b></div>
+      <div class="kpi"><span>프로그램 참여 경험</span><b>{{ d.summary.active }}<small>명</small></b>
+        <em>{{ (100 * d.summary.active / d.summary.students)|round|int }}%</em></div>
+      <div class="kpi"><span>1인 평균 참여</span><b>{{ d.summary.avg_att }}<small>회</small></b></div>
+      <div class="kpi accent"><span>TOPCIT 최근 평균</span><b>{{ d.summary.avg_topcit or '-' }}<small>점</small></b></div>
+    </div>
+    <div class="panel">
+      <h3 class="h3">학년별 1인 평균 참여</h3>
+      <div class="chart short" data-chart='{{ {"labels": d.by_grade|map(attribute="grade")|list, "unit": "회",
+          "series": [{"name": "평균 참여", "kind": "bar", "values": d.by_grade|map(attribute="avg")|list}]}|tojson }}'></div>
+    </div>
+    <section class="block" id="lookup">
+      <div class="lookup-head">
+        <h3 class="h3">학생 목록 <small>참여 많은 순</small></h3>
+        <form method="get" class="search"><input name="no" placeholder="학번 9자리" inputmode="numeric"><button class="btn sm">조회</button></form>
+      </div>
+      <div class="scroll">
+      <table class="tbl hover">
+        <thead><tr><th>학번</th><th>학년</th><th>학적</th><th class="r">참여</th><th class="r">마일리지</th><th class="r">TOPCIT</th><th>최근 참여</th></tr></thead>
+        <tbody>
+        {% for st in d.students %}
+          <tr onclick="location.href='?no={{ st.no }}'">
+            <td><a href="?no={{ st.no }}">{{ st.no }}</a>{% if st.transfer %} <span class="tag">편입</span>{% endif %}</td>
+            <td>{{ st.grade }}</td><td>{{ st.status }}</td>
+            <td class="r">{{ st.att }}</td><td class="r">{{ st.mil }}</td>
+            <td class="r">{{ st.topcit or '-' }}</td><td>{{ st.last or '-' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

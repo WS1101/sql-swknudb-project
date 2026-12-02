@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}로그인{% endblock %}
+{% block body %}
+{% set page_title = "로그인" %}{% include "_subvisual.html" %}
+<div class="wrap login-wrap">
+  <form class="login-box" method="post" action="{{ url_for('login') }}">
+    <h2>통합 로그인</h2>
+    <p class="muted">학생은 학번, 교수·관리자는 발급된 아이디로 로그인합니다.</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <label>아이디<input name="login_id" value="{{ login_id }}" autocomplete="username" required autofocus></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">로그인</button>
+    <p class="muted small">비밀번호는 DB에 salt를 붙인 해시로만 저장되고, 10분 안에 5번 틀리면 잠깁니다.</p>
+  </form>
+  <div class="login-side" id="accounts">
+    <h3>시연 계정 <small>비밀번호 공통 demo1234</small></h3>
+    <table class="tbl">
+      <thead><tr><th>역할</th><th>아이디</th><th>볼 수 있는 것</th></tr></thead>
+      <tbody>
+        <tr><td><span class="role r-st">학생</span></td><td><code>202408015</code></td><td>내 정보·참여·마일리지·TOPCIT, 프로그램 신청</td></tr>
+        <tr><td><span class="role r-pr">교수</span></td><td><code>prof.swe</code></td><td>소속 학과(소프트웨어학과) 학생 현황만</td></tr>
+        <tr><td><span class="role r-ad">관리자</span></td><td><code>admin</code></td><td>만족도·회차 일정·예산 분석, 학생 조회</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">재학·휴학생 1,246명 모두 학번으로 로그인할 수 있습니다. 교수 아이디는 학과별로
+      prof.cse · prof.swe · prof.ice · prof.eee · prof.ime · prof.aie · prof.dsc · prof.cyb 입니다.</p>
+  </div>
+</div>
+{% endblock %}
