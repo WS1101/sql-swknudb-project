@@ -74,16 +74,86 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); s
 END $$;
 RESET ROLE;
 
--- T7 교수는 소속 학과 학생만 조회
+-- T7 교수는 예산 현황만 볼 수 있고, 관리자 함수(학생 조회 등)는 거부된다
 SET ROLE web_professor;
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'PROFESSOR'); r JSON; BEGIN
-    r := pbl4.fn_prof_student(t, '202408015');           -- 소프트웨어학과
-    IF r->>'error' IS NOT NULL THEN RAISE EXCEPTION 'T7 실패: 같은 학과 %', r->>'error'; END IF;
-    r := pbl4.fn_prof_student(t, '202401013');           -- 인공지능학과
-    IF r->>'error' IS NULL THEN RAISE EXCEPTION 'T7 실패: 다른 학과 학생이 조회됨'; END IF;
-    RAISE NOTICE 'T7 통과: 교수 → 다른 학과 학생 조회 거부';
+    r := pbl4.fn_prof_budget(t);
+    IF (r->'total'->>'alloc')::BIGINT <= 0 THEN RAISE EXCEPTION 'T7 실패: 배정 예산 없음'; END IF;
+    IF (r->'total'->>'used')::BIGINT
+         <> (r->'total'->>'alloc')::BIGINT - (r->'total'->>'remain')::BIGINT THEN
+        RAISE EXCEPTION 'T7 실패: 배정-집행=잔액 불일치';
+    END IF;
+    RAISE NOTICE 'T7 통과: 교수 내 예산 (배정 % · 집행 % · 잔액 %)',
+        r->'total'->>'alloc', r->'total'->>'used', r->'total'->>'remain';
+END $$;
+DO $$ BEGIN
+    PERFORM pbl4.fn_admin_student((SELECT token FROM t_tok WHERE role_code = 'ADMIN'), '202408015');
+    RAISE EXCEPTION 'T7 실패: 교수 역할이 관리자 학생 조회 실행';
+EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T7 통과: 교수 → 관리자 학생 조회 함수 차단';
 END $$;
 RESET ROLE;
+
+-- T7b 관리자는 프로그램을 등록할 수 있고 pbl3.program 에 반영된다
+DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON; n0 INT; BEGIN
+    SELECT count(*) INTO n0 FROM pbl3.program;
+    r := pbl4.fn_admin_create_program(t, '테스트 등록 특강', 'LECTURE', 40, 'SW중심대학사업단');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7b 실패: %', r->>'msg'; END IF;
+    IF (SELECT count(*) FROM pbl3.program) <> n0 + 1 THEN RAISE EXCEPTION 'T7b 실패: program 미반영'; END IF;
+    r := pbl4.fn_admin_create_program(t, '  ', 'LECTURE', 40, NULL);
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7b 실패: 빈 이름 허용'; END IF;
+    RAISE NOTICE 'T7b 통과: 관리자 프로그램 등록·검증';
+END $$;
+
+-- T7c 지출 등록 → 승인 시 세목 집행액이 늘고, 전임교원은 지출교수가 필수
+DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON;
+      used0 BIGINT; used1 BIGINT; pid INT; aid INT; BEGIN
+    aid := (SELECT account_id FROM pbl4.app_account WHERE login_id = 'prof.swe');
+    used0 := pbl4._item_used('MATERIAL', 2026);
+    r := pbl4.fn_admin_expense_create(t, current_date, '전임교원', 'MATERIAL', NULL, 500000, '지출교수 없음');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7c 실패: 전임교원 지출교수 없이 허용'; END IF;
+    r := pbl4.fn_admin_expense_create(t, current_date, '전임교원', 'MATERIAL', aid, 500000, '테스트 교구');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7c 실패: 등록 %', r->>'msg'; END IF;
+    pid := (SELECT max(request_id) FROM pbl4.expense_request);
+    IF pbl4._item_used('MATERIAL', 2026) <> used0 THEN RAISE EXCEPTION 'T7c 실패: 승인 전 집행 반영됨'; END IF;
+    r := pbl4.fn_admin_expense_decide(t, pid, TRUE, '확인');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7c 실패: 승인 %', r->>'msg'; END IF;
+    IF pbl4._item_used('MATERIAL', 2026) <> used0 + 500000 THEN RAISE EXCEPTION 'T7c 실패: 승인 후 집행 미반영'; END IF;
+    r := pbl4.fn_admin_expense_decide(t, pid, FALSE, '중복');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7c 실패: 이미 처리된 지출 재처리 허용'; END IF;
+    RAISE NOTICE 'T7c 통과: 지출 등록·승인·집행 반영 (% → %)', used0, used0 + 500000;
+END $$;
+
+-- T7d 회원정보 변경요청 → 관리자 승인 → pbl3.student 반영 + web 행 추적
+DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT');
+      ta UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON; rid BIGINT; cur BOOLEAN; BEGIN
+    SELECT sms_opt_in INTO cur FROM pbl3.student WHERE student_no = 'P3202408015';
+    r := pbl4.fn_student_profile_request(ts, cur);           -- 같은 값
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 동일 값 요청 허용'; END IF;
+    r := pbl4.fn_student_profile_request(ts, NOT cur);
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 요청 %', r->>'msg'; END IF;
+    rid := (pbl4.fn_admin_changes(ta)->'pending'->0->>'id')::BIGINT;
+    PERFORM pbl4.fn_admin_change_decide(ta, rid, TRUE, 'ok');
+    IF (SELECT sms_opt_in FROM pbl3.student WHERE student_no = 'P3202408015') <> (NOT cur) THEN
+        RAISE EXCEPTION 'T7d 실패: 승인 후 student 미반영'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM pbl4.web_pbl3_row WHERE kind = 'change' AND row_id = rid) THEN
+        RAISE EXCEPTION 'T7d 실패: web 행 미추적'; END IF;
+    RAISE NOTICE 'T7d 통과: 회원정보 변경 요청·승인·반영';
+END $$;
+
+-- T7e 만족도 설문 제출 → survey_response 생성, 중복 제출 거부, web 행 추적
+DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; sid INT; sc JSONB; BEGIN
+    sid := (pbl4.fn_student_surveys(t)->'pending'->0->>'sid')::INT;
+    SELECT jsonb_object_agg(question_id::TEXT, 4) INTO sc
+      FROM pbl3.survey_question q JOIN pbl3.survey sv USING (survey_id)
+     WHERE sv.session_id = sid AND q.question_type = 'SCALE';
+    r := pbl4.fn_student_survey_submit(t, sid, sc, '좋았습니다');
+    IF NOT (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7e 실패: 제출 %', r->>'msg'; END IF;
+    r := pbl4.fn_student_survey_submit(t, sid, sc, '다시');
+    IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7e 실패: 중복 제출 허용'; END IF;
+    IF (SELECT count(*) FROM pbl4.web_pbl3_row WHERE kind = 'survey') < 1 THEN
+        RAISE EXCEPTION 'T7e 실패: web 행 미추적'; END IF;
+    RAISE NOTICE 'T7e 통과: 설문 제출·중복 거부·추적';
+END $$;
 
 -- T8 정원 초과 신청은 DB가 막는다 (정원을 현재 신청 인원으로 임시 축소)
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); sid INT; r JSON; BEGIN
@@ -113,5 +183,5 @@ DO $$ BEGIN
     RAISE NOTICE 'T10 통과: 신청은 pbl4.session_registration 에만 기록';
 END $$;
 
-\echo '===== pbl4 접근 제어 검사 T0~T10 모두 통과 (ROLLBACK) ====='
+\echo '===== pbl4 접근 제어 검사 T0~T10 모두 통과 (T7d·T7e 포함) (ROLLBACK) ====='
 ROLLBACK;

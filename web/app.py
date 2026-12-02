@@ -6,8 +6,10 @@ Render 배포: render.yaml (gunicorn --chdir web app:app), 안내는 web/DEPLOY_
 웹은 화면만 그린다. 로그인 확인, 역할별 접근 제한, 신청 정원 확인은 모두 DB(pbl4 함수와 DB 역할)가 한다.
 그래서 학생으로 로그인한 채 /admin 에 들어가도 웹이 막는 게 아니라 DB가 'permission denied'로 거부한다.
 """
+import json
 import os
 import secrets
+from datetime import date
 from functools import wraps
 
 from flask import (Flask, abort, flash, redirect, render_template, request,
@@ -164,28 +166,61 @@ def my_apply(action, sid):
     return redirect(url_for("my_page") + "#apply")
 
 
+@app.route("/my/profile", methods=["GET", "POST"])
+@login_required
+def my_profile():
+    if request.method == "POST":
+        sms = "true" if request.form.get("sms") == "on" else "false"
+        r = call("pbl4.fn_student_profile_request(:'token'::uuid, :'sms'::boolean)", sms=sms)
+        flash(r["msg"], "ok" if r["ok"] else "error")
+        return redirect(url_for("my_profile"))
+    return render_template("profile.html", d=call("pbl4.fn_student_profile(:'token'::uuid)"))
+
+
+@app.route("/my/surveys")
+@login_required
+def my_surveys():
+    d = call("pbl4.fn_student_surveys(:'token'::uuid)")
+    sid = request.args.get("session", "").strip()
+    form = call("pbl4.fn_student_survey_form(:'token'::uuid, :'sid'::int)", sid=sid) if sid else None
+    return render_template("surveys.html", d=d, form=form)
+
+
+@app.route("/my/surveys/submit/<int:sid>", methods=["POST"])
+@login_required
+def my_survey_submit(sid):
+    scores = {k[2:]: v for k, v in request.form.items() if k.startswith("q_") and v}
+    r = call("pbl4.fn_student_survey_submit(:'token'::uuid, :'sid'::int, :'scores'::jsonb, :'c')",
+             sid=sid, scores=json.dumps(scores), c=request.form.get("comment", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("my_surveys"))
+
+
 # ---------------------------------------------------------------------------
-# 교수
+# 교수 (예산 집행 현황)
 # ---------------------------------------------------------------------------
 @app.route("/prof")
 @login_required
 def prof_page():
-    d = call("pbl4.fn_prof_home(:'token'::uuid)")
-    no = request.args.get("no", "").strip()
-    stu = call("pbl4.fn_prof_student(:'token'::uuid, :'no')", no=no) if no else None
-    return render_template("prof.html", d=d, no=no, stu=stu)
+    return render_template("prof.html", d=call("pbl4.fn_prof_budget(:'token'::uuid)"))
 
 
 # ---------------------------------------------------------------------------
 # 관리자
 # ---------------------------------------------------------------------------
-ADMIN_TABS = [
-    ("overview", "운영 현황"),
-    ("satisfaction", "만족도 진단"),
-    ("schedule", "회차 일정 점검"),
-    ("budget", "예산 효율"),
-    ("student", "학생 활동 조회"),
+# LNB 그룹: (그룹명, [(탭키, 라벨), ...])
+ADMIN_GROUPS = [
+    ("운영 분석", [("overview", "운영 현황"), ("satisfaction", "만족도 진단"),
+                 ("schedule", "회차 일정 점검"), ("budget", "예산 효율"), ("finance", "예산 관리")]),
+    ("운영 관리", [("register", "프로그램 등록")]),
+    ("학생 관리", [("student", "학생 조회"), ("changes", "회원정보 변경 승인")]),
 ]
+ADMIN_TABS = [t for _, ts in ADMIN_GROUPS for t in ts]
+PROGRAM_TYPES = [("LECTURE", "특강"), ("STUDY", "스터디"), ("CAMP", "캠프"),
+                 ("CONTEST", "경진대회"), ("MENTORING", "멘토링"), ("CAREER", "취업·진로")]
+BUDGET_ITEMS = [("INSTRUCTOR_FEE", "강사료"), ("CATERING", "다과·식비"), ("VENUE", "장소 대관"),
+                ("MATERIAL", "재료·교재비"), ("PRIZE", "시상금"), ("PLATFORM", "온라인 플랫폼")]
+SUBJECT_TYPES = ["전임교원", "사업단", "외부기관"]
 
 
 @app.route("/admin")
@@ -197,9 +232,67 @@ def admin_page():
     no = request.args.get("no", "").strip()
     if tab == "student":
         d = call("pbl4.fn_admin_student(:'token'::uuid, :'no')", no=no) if no else None
+    elif tab == "register":
+        d = call("pbl4.fn_admin_programs(:'token'::uuid)")
     else:
         d = call(f"pbl4.fn_admin_{tab}(:'token'::uuid)")
-    return render_template("admin.html", tab=tab, tabs=ADMIN_TABS, d=d, no=no)
+    return render_template("admin.html", tab=tab, groups=ADMIN_GROUPS, tabs=ADMIN_TABS, d=d, no=no,
+                           ptypes=PROGRAM_TYPES, bitems=BUDGET_ITEMS, subjects=SUBJECT_TYPES,
+                           today=date.today().isoformat())
+
+
+@app.route("/admin/change/<int:rid>/<decision>", methods=["POST"])
+@login_required
+def admin_change_decide(rid, decision):
+    if decision not in ("approve", "reject"):
+        abort(404)
+    r = call("pbl4.fn_admin_change_decide(:'token'::uuid, :'id'::bigint, :'ok'::boolean, :'note')",
+             id=rid, ok="true" if decision == "approve" else "false", note=request.form.get("note", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("admin_page", tab="changes") + "#pending")
+
+
+@app.route("/admin/register", methods=["POST"])
+@login_required
+def admin_register():
+    r = call("pbl4.fn_admin_create_program(:'token'::uuid, :'name', :'type', :'cap'::int, :'org')",
+             name=request.form.get("name", ""), type=request.form.get("type", ""),
+             cap=request.form.get("capacity", "0"), org=request.form.get("organizer", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("admin_page", tab="register"))
+
+
+@app.route("/admin/budget-set", methods=["POST"])
+@login_required
+def admin_budget_set():
+    r = call("pbl4.fn_admin_budget_set(:'token'::uuid, :'item', :'ini'::bigint, :'lim'::bigint)",
+             item=request.form.get("item", ""), ini=request.form.get("initial", "0"),
+             lim=request.form.get("limit", "0"))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("admin_page", tab="finance") + "#plan")
+
+
+@app.route("/admin/expense", methods=["POST"])
+@login_required
+def admin_expense():
+    r = call("pbl4.fn_admin_expense_create(:'token'::uuid, :'d'::date, :'subj', :'item', "
+             ":'prof'::int, :'amt'::bigint, :'desc')",
+             d=request.form.get("date", ""), subj=request.form.get("subject", ""),
+             item=request.form.get("item", ""), prof=request.form.get("prof") or None,
+             amt=request.form.get("amount", "0"), desc=request.form.get("desc", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("admin_page", tab="finance") + "#pending")
+
+
+@app.route("/admin/expense/<int:rid>/<decision>", methods=["POST"])
+@login_required
+def admin_expense_decide(rid, decision):
+    if decision not in ("approve", "reject"):
+        abort(404)
+    r = call("pbl4.fn_admin_expense_decide(:'token'::uuid, :'id'::int, :'ok'::boolean, :'note')",
+             id=rid, ok="true" if decision == "approve" else "false", note=request.form.get("note", ""))
+    flash(r["msg"], "ok" if r["ok"] else "error")
+    return redirect(url_for("admin_page", tab="finance") + "#pending")
 
 
 @app.route("/admin/refresh", methods=["POST"])

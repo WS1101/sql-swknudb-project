@@ -18,7 +18,7 @@
       {% if user %}
         <span class="who"><b>{{ user.name }}</b> <em>{{ role_name[user.role] }}</em></span>
         <a class="strong" href="{{ url_for(role_home[user.role]) }}">
-          {% if user.role == 'STUDENT' %}마이페이지{% elif user.role == 'ADMIN' %}관리자 페이지{% else %}학과 학생 현황{% endif %}
+          {% if user.role == 'STUDENT' %}마이페이지{% elif user.role == 'ADMIN' %}관리자 페이지{% else %}예산 현황{% endif %}
         </a>
         <a href="{{ url_for('logout') }}">로그아웃</a>
       {% else %}
@@ -61,7 +61,7 @@
       <p>데이터베이스 프로그래밍 PBL 팀1 · SW중심대학사업단 업무 DB 시연 사이트</p>
       <p>모든 학생·프로그램·예산 데이터는 생성기로 만든 가상 데이터이며 실제 기관과 관계가 없습니다.</p>
     </div>
-    <p class="foot-db">DB: PostgreSQL 16 · pbl3 / pbl4 스키마 · 접속 드라이버 {{ driver }}</p>
+    <p class="foot-db">프로그램 운영 데이터베이스 기반 시연</p>
   </div>
 </footer>
 <script src="{{ url_for('static', filename='charts.js') }}"></script>

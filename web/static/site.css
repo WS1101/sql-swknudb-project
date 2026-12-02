@@ -264,3 +264,84 @@ form { margin: 0; }
   .sched-body { grid-template-columns: 1fr; }
   .arrow { display: none; }
 }
+
+/* 운영 현황 3칸 KPI */
+.kpis.k3 { grid-template-columns: repeat(3, 1fr); }
+
+/* 로그인 페이지 (실제 사업단 로그인 구성과 같은 배치) */
+.login2 { max-width: 760px; margin: 0 auto; padding: 8px 0 90px; }
+.login2-lead { text-align: center; font-size: 17px; font-weight: 600; color: #2a3346; margin: 0 0 30px; }
+.login2-tabs { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 560px; margin: 0 auto; border: 1px solid var(--navy); border-radius: 6px; overflow: hidden; }
+.login2-tabs button { font: inherit; font-size: 18px; font-weight: 700; padding: 16px 0; background: #fff; color: var(--navy); border: 0; border-left: 1px solid var(--navy); cursor: pointer; }
+.login2-tabs button:first-child { border-left: 0; }
+.login2-tabs button.on { background: var(--navy); color: #fff; }
+.login2-box { max-width: 560px; margin: 0 auto; background: #f6f7f9; border: 1px solid var(--line); border-top: 0; padding: 34px 36px 30px; display: flex; flex-direction: column; }
+.login2-box input[name="login_id"], .login2-box input[name="password"] { border: 1px solid #d3d8e0; background: #fff; border-radius: 4px; padding: 15px 16px; font: inherit; font-size: 16px; margin-bottom: 12px; }
+.login2-box input:focus { outline: 2px solid var(--link); border-color: transparent; }
+.login2-submit { background: var(--navy); color: #fff; border: 0; border-radius: 4px; padding: 16px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.login2-save { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #39404e; margin: 16px 2px 0; }
+.login2-find { display: flex; justify-content: center; gap: 14px; margin: 18px 0 0; font-size: 15px; color: var(--navy); }
+.login2-find a { cursor: pointer; }
+.login2-find span { color: #c6ccd6; }
+.login2-join { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+.login2-join a { display: block; text-align: center; border: 1px solid var(--navy); border-radius: 4px; padding: 15px; font-size: 16px; font-weight: 700; color: var(--navy); cursor: pointer; }
+.login2-tabmsg { max-width: 560px; margin: 12px auto 0; background: #eef3fd; color: var(--navy); border-radius: 8px; padding: 12px 16px; text-align: center; font-size: 14px; }
+.login2-demo { max-width: 760px; margin: 40px auto 0; border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; }
+.login2-demo h3 { margin: 0 0 14px; font-size: 19px; }
+.login2-demo h3 small { font-size: 14px; color: var(--sub); font-weight: 500; margin-left: 6px; }
+@media (max-width: 620px) {
+  .login2-tabs button { font-size: 15px; padding: 13px 0; }
+  .login2-box { padding: 24px 18px; }
+}
+
+/* 예산 집행률 게이지 */
+.gauge { height: 16px; background: #eef1f6; border-radius: 8px; overflow: hidden; margin: 6px 0 10px; }
+.gauge i { display: block; height: 100%; background: linear-gradient(90deg, #2bb3a0, #1f4ea3); border-radius: 8px; }
+
+/* 프로그램 등록 */
+.two.reg { grid-template-columns: 1fr 1.2fr; align-items: start; }
+.reg-form { display: flex; flex-direction: column; gap: 14px; }
+.reg-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.reg-form input, .reg-form select { border: 1px solid #cdd2db; border-radius: 8px; padding: 11px 13px; font: inherit; }
+.reg-form input:focus, .reg-form select:focus { outline: 2px solid var(--link); border-color: transparent; }
+.reg-row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+.reg-form .btn { margin-top: 4px; }
+@media (max-width: 1100px) { .two.reg { grid-template-columns: 1fr; } }
+
+/* 예산 관리: 인라인 편성 수정 폼 */
+.inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.inline-form select, .inline-form input { border: 1px solid #cdd2db; border-radius: 8px; padding: 8px 11px; font: inherit; font-size: 14px; }
+.inline-form input { width: 150px; }
+/* 지출 등록 폼 */
+.exp-form { display: block; }
+.exp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+.exp-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.exp-form input, .exp-form select { border: 1px solid #cdd2db; border-radius: 8px; padding: 10px 12px; font: inherit; }
+.exp-form input:focus, .exp-form select:focus { outline: 2px solid var(--link); border-color: transparent; }
+.exp-desc { grid-column: span 2; }
+#proflabel { transition: opacity .15s; }
+.nowrap { white-space: nowrap; }
+.nowrap form + form { margin-left: 6px; }
+@media (max-width: 1100px) { .exp-grid { grid-template-columns: 1fr 1fr; } .exp-desc { grid-column: span 2; } }
+
+/* LNB 그룹 소제목 */
+.lnb-group { margin: 0; padding: 14px 22px 6px; font-size: 12px; font-weight: 700; color: var(--sub); letter-spacing: .02em; border-top: 1px solid var(--line); background: #fafbfd; }
+.lnb-group:first-of-type { border-top: 0; }
+
+/* 회원정보 수정: SMS 토글 */
+.sms-form { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.switch { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; }
+.switch input { width: 20px; height: 20px; accent-color: var(--navy); }
+
+/* 설문 작성 */
+.survey-form { display: block; }
+.survey-form .sq { border-top: 1px solid var(--line); margin: 0; padding: 18px 0 6px; }
+.survey-form .sq:first-child { border-top: 0; padding-top: 0; }
+.survey-form .sq-title { font-weight: 600; font-size: 15px; margin: 0 0 12px; }
+.scale { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.scale label { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.scale label input { width: 20px; height: 20px; accent-color: var(--navy); }
+.scale label span { font-size: 13px; color: var(--sub); }
+.scale-hint { font-style: normal; color: var(--sub); font-size: 12px; margin-left: 8px; }
+.survey-form textarea { border: 1px solid #cdd2db; border-radius: 8px; padding: 10px 12px; font: inherit; resize: vertical; }
+.survey-actions { display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 16px; }

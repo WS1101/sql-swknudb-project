@@ -5,30 +5,27 @@
 {% set page_title = "관리자 페이지" %}{% set crumb = "관리자 › " ~ dict(tabs)[tab] %}{% include "_subvisual.html" %}
 <div class="wrap sub">
   <aside class="lnb">
-    <h2>운영 분석</h2>
-    {% for key, label in tabs %}
-      <a href="{{ url_for('admin_page', tab=key) }}" {% if key == tab %}class="on"{% endif %}>{{ label }}</a>
+    <h2>관리자</h2>
+    {% for gname, gtabs in groups %}
+      <p class="lnb-group">{{ gname }}</p>
+      {% for key, label in gtabs %}
+        <a href="{{ url_for('admin_page', tab=key) }}" {% if key == tab %}class="on"{% endif %}>{{ label }}</a>
+      {% endfor %}
     {% endfor %}
   </aside>
   <div class="content">
 
 {% if tab == 'overview' %}
     <div class="page-head"><h2>운영 현황</h2>
-      <p class="muted">계정·로그인·변경 기록은 pbl4 스키마, 분석 수치는 pbl3 뷰에서 읽습니다.</p></div>
-    <div class="kpis">
-      <div class="kpi"><span>웹 계정</span><b>{{ "{:,}".format(d.accounts.STUDENT + d.accounts.PROFESSOR + d.accounts.ADMIN) }}<small>개</small></b>
+      <p class="muted">계정 현황과 오늘의 활동을 한눈에 봅니다. 왼쪽 메뉴에서 각 분석으로 들어갈 수 있습니다.</p></div>
+    <div class="kpis k3">
+      <div class="kpi"><span>가입 계정</span><b>{{ "{:,}".format(d.accounts.STUDENT + d.accounts.PROFESSOR + d.accounts.ADMIN) }}<small>개</small></b>
         <em>학생 {{ "{:,}".format(d.accounts.STUDENT) }} · 교수 {{ d.accounts.PROFESSOR }} · 관리자 {{ d.accounts.ADMIN }}</em></div>
       <div class="kpi"><span>오늘 로그인</span><b>{{ d.logins_today }}<small>회</small></b><em>실패 {{ d.login_fail_today }}회</em></div>
-      <div class="kpi"><span>승인 지출 합계</span><b>{{ "{:,}".format((d.cost / 10000)|round|int) }}<small>만원</small></b><em>35개 프로그램</em></div>
-      <div class="kpi accent"><span>의심 응답 비율</span><b>{{ d.suspicious }}<small>%</small></b><em>빠른 응답·동일 점수</em></div>
-    </div>
-    <div class="cards3">
-      <a class="card-link" href="?tab=satisfaction"><b>만족도 진단</b><span>만족도 4점, 믿을 만한가? 의심 응답을 빼고 다시 봅니다.</span></a>
-      <a class="card-link" href="?tab=schedule"><b>회차 일정 점검</b><span>예정 회차가 수업과 겹치는지, 언제 하면 더 올지 봅니다.</span></a>
-      <a class="card-link" href="?tab=budget"><b>예산 효율</b><span>만족한 참여자 1명에 얼마를 썼는지 비교합니다.</span></a>
+      <div class="kpi accent"><span>승인 지출 합계</span><b>{{ "{:,}".format((d.cost / 10000)|round|int) }}<small>만원</small></b><em>35개 프로그램</em></div>
     </div>
     <div class="panel">
-      <h3 class="h3">최근 변경·열람 기록 <small>activity_log</small></h3>
+      <h3 class="h3">최근 신청·조회 기록</h3>
       {% if d.log %}
       <table class="tbl">
         <thead><tr><th>시각</th><th>계정</th><th>역할</th><th>작업</th><th>대상</th><th>비고</th></tr></thead>
@@ -109,7 +106,7 @@
               <div class="bar"><i class="{% if f.lost < 0 %}plus{% endif %}" style="width: {{ [(f.lost|abs) * 1.6, 100]|min }}%"></i></div>
               <b>{% if f.lost > 0 %}−{{ f.lost }}{% else %}+{{ f.lost|abs }}{% endif %}명</b></div>
           {% endfor %}
-          {% if not s.factors %}<p class="small muted">bash pbl3/p2/run_participation.sh 실행 후 표시됩니다.</p>{% endif %}
+          {% if not s.factors %}<p class="small muted">분석 결과를 준비 중입니다.</p>{% endif %}
         </div>
       </div>
     </div>
@@ -140,6 +137,103 @@
       <p class="note">만족 1명당 비용이 높다고 바로 줄일 대상은 아닙니다. 캠프처럼 원래 비용이 큰 유형이 있고, 만족 응답 수가 적으면 값이 크게 흔들립니다.</p>
     </div>
 
+{% elif tab == 'finance' %}
+    <div class="page-head"><h2>예산 관리</h2>
+      <p class="muted">세목별 편성·한도를 확정하고, 지출을 등록해 한도 안에서 승인·반려합니다.</p></div>
+
+    <section class="block" id="plan">
+      <h3 class="h3">① 세목별 편성·집행 <small>{{ d.year }}년 · 집행 = 프로그램 지출 + 교수 지출</small></h3>
+      <table class="tbl">
+        <thead><tr><th>세목</th><th class="r">최초 예산</th><th class="r">지출 한도</th><th class="r">집행</th><th>집행률</th><th class="r">잔액</th><th>상태</th></tr></thead>
+        <tbody>
+        {% for it in d['items'] %}
+          <tr>
+            <td>{{ it.name }}</td><td class="r">{{ won(it.initial) }}</td><td class="r">{{ won(it['limit']) }}</td>
+            <td class="r">{{ won(it.used) }}</td>
+            <td><div class="hbar in"><div class="bar"><i class="{% if it.rate > 100 %}plus{% endif %}" style="width: {{ [it.rate, 100]|min }}%"></i></div><b>{{ it.rate }}%</b></div></td>
+            <td class="r {% if it.remain < 0 %}hot{% endif %}">{{ won(it.remain) }}</td>
+            <td><span class="tag {% if it.confirmed %}ok{% endif %}">{{ '확정' if it.confirmed else '미확정' }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <form class="inline-form" method="post" action="{{ url_for('admin_budget_set') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <span class="muted small">편성 수정·확정:</span>
+        <select name="item" required>{% for code, label in bitems %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+        <input name="initial" type="number" min="0" step="100000" placeholder="최초 예산" required>
+        <input name="limit" type="number" min="0" step="100000" placeholder="지출 한도" required>
+        <button class="btn sm">확정</button>
+      </form>
+    </section>
+
+    <section class="block" id="new">
+      <h3 class="h3">② 지출 등록</h3>
+      <form class="panel exp-form" method="post" action="{{ url_for('admin_expense') }}" id="expform">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="exp-grid">
+          <label>지출일자<input name="date" type="date" value="{{ today }}" max="{{ today }}" required></label>
+          <label>주체 구분<select name="subject" id="subject" required>{% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
+          <label>세목<select name="item" required>{% for code, label in bitems %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+          <label id="proflabel">지출교수<select name="prof"><option value="">— 선택 —</option>{% for p in d.profs %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+          <label>지출 금액<input name="amount" type="number" min="1" step="1000" placeholder="원" required></label>
+          <label class="exp-desc">적요<input name="desc" placeholder="예: 4족 보행 로봇 실습 교구"></label>
+        </div>
+        <button class="btn" type="submit">지출 등록</button>
+        <p class="small muted">등록하면 아래 승인 대기에 들어갑니다. 전임교원 지출은 지출교수를 선택하세요.</p>
+      </form>
+    </section>
+
+    <section class="block" id="pending">
+      <h3 class="h3">③ 승인 대기 <small>{{ d.pending|length }}건 · 세목 한도 확인 후 승인/반려</small></h3>
+      {% if d.pending %}
+      <table class="tbl">
+        <thead><tr><th>지출일</th><th>주체</th><th>세목</th><th>지출교수</th><th>적요</th><th class="r">금액</th><th>한도 확인</th><th></th></tr></thead>
+        <tbody>
+        {% for e in d.pending %}
+          <tr>
+            <td>{{ e.date }}</td><td>{{ e.subject }}</td><td>{{ e.item }}</td><td>{{ e.prof or '-' }}</td>
+            <td>{{ e.desc }}</td><td class="r">{{ won(e.amount) }}</td>
+            <td class="small">
+              {% if e.over %}<span class="tag warn">한도 초과</span>{% else %}<span class="tag ok">한도 내</span>{% endif %}
+              <span class="muted">집행 {{ "{:,}".format(e.used|int) }} / 한도 {{ "{:,}".format(e['limit']|int) }}</span>
+            </td>
+            <td class="r nowrap">
+              <form method="post" action="{{ url_for('admin_expense_decide', rid=e.id, decision='approve') }}" style="display:inline">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm">승인</button></form>
+              <form method="post" action="{{ url_for('admin_expense_decide', rid=e.id, decision='reject') }}" style="display:inline">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn line sm">반려</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">승인 대기 중인 지출이 없습니다.</p>{% endif %}
+    </section>
+
+    <section class="block" id="recent">
+      <h3 class="h3">최근 처리 내역</h3>
+      {% if d.recent %}
+      <table class="tbl">
+        <thead><tr><th>지출일</th><th>주체</th><th>세목</th><th>지출교수</th><th>적요</th><th class="r">금액</th><th>결과</th></tr></thead>
+        <tbody>
+        {% for e in d.recent %}
+          <tr><td>{{ e.date }}</td><td>{{ e.subject }}</td><td>{{ e.item }}</td><td>{{ e.prof or '-' }}</td>
+              <td>{{ e.desc }}</td><td class="r">{{ won(e.amount) }}</td>
+              <td><span class="tag {% if e.status == 'APPROVED' %}ok{% else %}warn{% endif %}">{{ '승인' if e.status == 'APPROVED' else '반려' }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">아직 처리한 지출이 없습니다.</p>{% endif %}
+    </section>
+    <script>
+    (function () {
+      var s = document.getElementById('subject'), pl = document.getElementById('proflabel');
+      function sync() { pl.style.opacity = (s.value === '전임교원') ? '1' : '0.45'; }
+      if (s) { s.addEventListener('change', sync); sync(); }
+    })();
+    </script>
+
 {% elif tab == 'student' %}
     <div class="page-head flex"><div><h2>학생 활동 조회</h2>
       <p class="muted">학번으로 학기별 참여·마일리지·TOPCIT를 봅니다. 조회 기록이 남습니다.</p></div>
@@ -148,6 +242,94 @@
     {% if not no %}<p class="muted">예시 학번: 202408015 (활동 많음), 202401013 (인공지능학과, 활동 많음), 202508017</p>
     {% elif d.error %}<p class="flash error">{{ d.error }}</p>
     {% else %}{% with s = d, can_apply = false %}{% include "_student_view.html" %}{% endwith %}{% endif %}
+
+{% elif tab == 'changes' %}
+    <div class="page-head"><h2>회원정보 변경 승인</h2>
+      <p class="muted">학생이 요청한 회원정보 변경을 승인·거절합니다. 처리하면 학생 정보에 반영되고 기록이 남습니다.</p></div>
+
+    <section class="block" id="pending">
+      <h3 class="h3">승인 대기 <small>{{ d.pending|length }}건</small></h3>
+      {% if d.pending %}
+      <table class="tbl">
+        <thead><tr><th>학번</th><th>항목</th><th>변경 내용</th><th>요청 시각</th><th></th></tr></thead>
+        <tbody>
+        {% for c in d.pending %}
+          <tr>
+            <td>{{ c.no }}</td><td>{{ c.field }}</td>
+            <td><span class="muted">{{ c.old }}</span> → <b>{{ c.new }}</b></td>
+            <td class="muted">{{ c.at }}</td>
+            <td class="r nowrap">
+              <form method="post" action="{{ url_for('admin_change_decide', rid=c.id, decision='approve') }}" style="display:inline">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm">승인</button></form>
+              <form method="post" action="{{ url_for('admin_change_decide', rid=c.id, decision='reject') }}" style="display:inline">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn line sm">거절</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">승인 대기 중인 변경 요청이 없습니다. 학생 마이페이지 &gt; 회원정보 수정에서 요청하면 여기에 나타납니다.</p>{% endif %}
+    </section>
+
+    <div class="two">
+      <div class="panel">
+        <h3 class="h3">최근 처리 내역</h3>
+        {% if d.recent %}
+        <table class="tbl">
+          <thead><tr><th>학번</th><th>항목</th><th>변경</th><th>결과</th><th>처리</th></tr></thead>
+          <tbody>{% for c in d.recent %}
+            <tr><td>{{ c.no }}</td><td>{{ c.field }}</td><td class="small"><span class="muted">{{ c.old }}</span>→<b>{{ c.new }}</b></td>
+                <td><span class="tag {% if c.status == 'APPROVED' %}ok{% else %}warn{% endif %}">{{ '승인' if c.status == 'APPROVED' else '거절' }}</span></td>
+                <td class="muted small">{{ c.at }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+        {% else %}<p class="muted">처리 내역이 없습니다.</p>{% endif %}
+      </div>
+      <div class="panel">
+        <h3 class="h3">학생 관련 활동 로그</h3>
+        {% if d.log %}
+        <table class="tbl">
+          <thead><tr><th>시각</th><th>계정</th><th>작업</th><th>대상</th></tr></thead>
+          <tbody>{% for l in d.log %}
+            <tr><td class="muted">{{ l.at }}</td><td>{{ l.who }}</td>
+                <td><span class="tag">{{ {'PROFILE_REQ':'변경 요청','CHANGE_OK':'변경 승인','CHANGE_NO':'변경 거절','VIEW_STUDENT':'학생 열람','SURVEY':'설문 제출'}.get(l.action, l.action) }}</span></td>
+                <td>{{ l.target }}{% if l.detail %} <span class="muted small">{{ l.detail }}</span>{% endif %}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+        {% else %}<p class="muted">아직 기록이 없습니다.</p>{% endif %}
+      </div>
+    </div>
+
+{% elif tab == 'register' %}
+    <div class="page-head"><h2>프로그램 등록</h2>
+      <p class="muted">새 프로그램을 등록합니다. 등록하면 프로그램 목록과 예산 집계에 바로 반영됩니다.</p></div>
+    <div class="two reg">
+      <form class="panel reg-form" method="post" action="{{ url_for('admin_register') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>프로그램 이름<input name="name" required placeholder="예: 생성형 AI 실습 특강 2026"></label>
+        <label>유형
+          <select name="type" required>
+            {% for code, label in ptypes %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select></label>
+        <div class="reg-row">
+          <label>정원<input name="capacity" type="number" min="1" max="1000" value="40" required></label>
+          <label>주관<input name="organizer" placeholder="예: SW중심대학사업단"></label>
+        </div>
+        <button class="btn" type="submit">등록</button>
+        <p class="small muted">등록 즉시 운영 현황 기록에 남고, 예산 효율·프로그램 목록에 집계됩니다.</p>
+      </form>
+      <div class="panel">
+        <h3 class="h3">최근 등록한 프로그램 <small>전체 {{ d.total }}개</small></h3>
+        {% if d.registered %}
+        <table class="tbl">
+          <thead><tr><th>이름</th><th>유형</th><th class="r">정원</th><th>등록</th></tr></thead>
+          <tbody>{% for p in d.registered %}
+            <tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td class="r">{{ p.cap }}</td><td class="muted">{{ p.at }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+        {% else %}<p class="muted">아직 웹에서 등록한 프로그램이 없습니다. 왼쪽 양식으로 등록해 보세요.</p>{% endif %}
+      </div>
+    </div>
 {% endif %}
 
   </div>

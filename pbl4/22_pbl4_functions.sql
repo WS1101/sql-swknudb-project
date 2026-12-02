@@ -3,8 +3,10 @@
 -- 22_pbl4_functions.sql : 웹 화면이 호출하는 함수 (모두 JSON 하나를 돌려준다)
 --   공개      fn_home, fn_login, fn_logout
 --   학생      fn_student_home, fn_student_apply, fn_student_cancel
---   교수      fn_prof_home, fn_prof_student
+--   교수      fn_prof_budget (내 배정 예산·집행·지출 내역)
 --   관리자    fn_admin_overview, fn_admin_satisfaction, fn_admin_schedule, fn_admin_budget,
+--             fn_admin_programs, fn_admin_create_program,
+--             fn_admin_finance, fn_admin_budget_set, fn_admin_expense_create/decide,
 --             fn_admin_student, fn_admin_refresh
 --   SECURITY DEFINER 함수라서 웹 역할은 pbl3 테이블 권한 없이도 이 함수들로 필요한 만큼만 본다.
 
@@ -260,57 +262,39 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
--- 교수: 소속 학과 학생만
+-- 교수: 내 예산 현황 (배정 - 내 승인 지출 = 잔액) + 내 지출 내역
+--   지출교수로 내 앞으로 등록된 pbl4.expense_request 가 집행으로 잡힌다.
 -- ---------------------------------------------------------------------------
-CREATE FUNCTION pbl4.fn_prof_home(p_token UUID) RETURNS JSON
+CREATE FUNCTION pbl4.fn_prof_budget(p_token UUID) RETURNS JSON
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
-DECLARE a pbl4.app_account; r JSON;
+DECLARE a pbl4.app_account; v_alloc BIGINT; v_used BIGINT; v_pending BIGINT;
 BEGIN
     a := pbl4._auth(p_token, 'PROFESSOR');
-    WITH s AS (
-        SELECT st.student_no, st.grade, st.enrollment_status, st.admission_type,
-               coalesce(sum(v.attended_sessions), 0) AS att, coalesce(sum(v.mileage_est), 0) AS mil,
-               (SELECT x.total_score FROM pbl4.topcit_score x JOIN pbl4.topcit_exam_round rr USING (round_id)
-                 WHERE x.student_no = st.student_no ORDER BY rr.exam_date DESC LIMIT 1) AS topcit,
-               (SELECT max(ps.session_date) FROM pbl3.program_participant pp JOIN pbl3.program_session ps USING (session_id)
-                 WHERE pp.student_no = st.student_no AND pp.attendance_status = 'ATTENDED') AS last_att
-          FROM pbl3.student st
-          LEFT JOIN pbl3.v_student_term_activity v USING (student_no)
-         WHERE st.dept_code = a.dept_code AND st.enrollment_status IN ('ENROLLED', 'ON_LEAVE')
-         GROUP BY st.student_no, st.grade, st.enrollment_status, st.admission_type
-    )
-    SELECT json_build_object(
-        'dept', (SELECT d.dept_name || ' (' || c.campus_name || ')' FROM pbl3.department d
-                  JOIN pbl3.campus c USING (campus_code) WHERE d.dept_code = a.dept_code),
-        'summary', json_build_object(
-            'students', count(*), 'active', count(*) FILTER (WHERE att > 0),
-            'avg_att', round(avg(att), 1), 'avg_topcit', round(avg(topcit))),
-        'by_grade', (SELECT json_agg(json_build_object('grade', g.grade || '학년', 'n', g.n, 'avg', g.avg_att) ORDER BY g.grade)
-                       FROM (SELECT grade, count(*) AS n, round(avg(att), 1) AS avg_att FROM s GROUP BY grade) g),
-        'students', json_agg(json_build_object(
-            'no', substr(student_no, 3), 'grade', grade || '학년',
-            'status', CASE enrollment_status WHEN 'ON_LEAVE' THEN '휴학' ELSE '재학' END,
-            'transfer', admission_type = 'TRANSFER',
-            'att', att, 'mil', mil, 'topcit', topcit, 'last', to_char(last_att, 'YYYY.MM.DD'))
-            ORDER BY att DESC, student_no))
-      INTO r FROM s;
-    RETURN r;
-END $$;
-
-CREATE FUNCTION pbl4.fn_prof_student(p_token UUID, p_student_no TEXT) RETURNS JSON
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
-DECLARE a pbl4.app_account; v_dept TEXT;
-BEGIN
-    a := pbl4._auth(p_token, 'PROFESSOR');
-    SELECT dept_code INTO v_dept FROM pbl3.student WHERE student_no = 'P3' || btrim(p_student_no);
-    IF NOT FOUND THEN RETURN json_build_object('error', '없는 학번입니다.'); END IF;
-    IF v_dept <> a.dept_code THEN
-        INSERT INTO pbl4.activity_log (account_id, action, target, detail)
-        VALUES (a.account_id, 'DENIED', p_student_no, '다른 학과 학생 조회 시도');
-        RETURN json_build_object('error', '소속 학과 학생만 조회할 수 있습니다.');
-    END IF;
-    INSERT INTO pbl4.activity_log (account_id, action, target) VALUES (a.account_id, 'VIEW_STUDENT', p_student_no);
-    RETURN pbl4._student_payload('P3' || btrim(p_student_no));
+    SELECT allocated_amount INTO v_alloc FROM pbl4.prof_budget
+     WHERE account_id = a.account_id AND fiscal_year = 2026;
+    v_alloc := coalesce(v_alloc, 0);
+    SELECT coalesce(sum(amount) FILTER (WHERE status = 'APPROVED'), 0),
+           coalesce(sum(amount) FILTER (WHERE status = 'REQUESTED'), 0)
+      INTO v_used, v_pending
+      FROM pbl4.expense_request WHERE prof_account_id = a.account_id AND fiscal_year = 2026;
+    RETURN json_build_object(
+      'year', 2026,
+      'name', a.display_name,
+      'total', json_build_object('alloc', v_alloc, 'used', v_used, 'pending', v_pending,
+                                 'remain', v_alloc - v_used,
+                                 'rate', CASE WHEN v_alloc > 0 THEN round(100.0 * v_used / v_alloc) ELSE 0 END),
+      'items', (SELECT coalesce(json_agg(json_build_object('name', bi.item_name, 'used', x.used) ORDER BY x.used DESC), '[]')
+                  FROM (SELECT item_code, sum(amount) AS used FROM pbl4.expense_request
+                         WHERE prof_account_id = a.account_id AND fiscal_year = 2026 AND status = 'APPROVED'
+                         GROUP BY item_code) x
+                  JOIN pbl3.budget_item bi ON bi.item_code = x.item_code),
+      'expenses', (SELECT coalesce(json_agg(json_build_object(
+                       'date', to_char(er.expense_date, 'YYYY.MM.DD'), 'item', bi.item_name,
+                       'desc', er.description, 'amount', er.amount,
+                       'status', er.status) ORDER BY er.expense_date DESC), '[]')
+                     FROM pbl4.expense_request er JOIN pbl3.budget_item bi ON bi.item_code = er.item_code
+                    WHERE er.prof_account_id = a.account_id AND er.fiscal_year = 2026)
+    );
 END $$;
 
 -- ---------------------------------------------------------------------------
@@ -431,6 +415,173 @@ BEGIN
     RETURN json_build_object('ok', TRUE, 'msg', '만족도 요약을 다시 계산했습니다.');
 END $$;
 
+-- 프로그램 등록 화면: 웹에서 등록한 프로그램 목록 + 유형 목록
+CREATE FUNCTION pbl4.fn_admin_programs(p_token UUID) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    RETURN json_build_object(
+      'total', (SELECT count(*) FROM pbl3.program),
+      'registered', (SELECT coalesce(json_agg(json_build_object(
+                         'name', p.program_name, 'type', t.program_type_name, 'cap', p.capacity,
+                         'org', p.organizer, 'at', to_char(r.registered_at, 'MM/DD HH24:MI'),
+                         'by', acc.login_id) ORDER BY r.registered_at DESC), '[]')
+                       FROM pbl4.program_registration r
+                       JOIN pbl3.program p USING (program_id)
+                       JOIN pbl3.program_type t USING (program_type_code)
+                       JOIN pbl4.app_account acc ON acc.account_id = r.registered_by)
+    );
+END $$;
+
+-- 프로그램 등록: pbl3.program 에 넣고 pbl4.program_registration 에 기록
+CREATE FUNCTION pbl4.fn_admin_create_program(p_token UUID, p_name TEXT, p_type TEXT,
+                                             p_capacity INT, p_organizer TEXT) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account; v_id INT; v_name TEXT := btrim(coalesce(p_name, ''));
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    IF v_name = '' THEN RETURN json_build_object('ok', FALSE, 'msg', '프로그램 이름을 입력하세요.'); END IF;
+    IF NOT EXISTS (SELECT 1 FROM pbl3.program_type WHERE program_type_code = p_type) THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '프로그램 유형을 선택하세요.');
+    END IF;
+    IF coalesce(p_capacity, 0) <= 0 OR p_capacity > 1000 THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '정원을 1~1000 사이로 입력하세요.');
+    END IF;
+
+    INSERT INTO pbl3.program (program_type_code, program_name, program_date, organizer, capacity, series_key)
+    VALUES (p_type, v_name, current_date, nullif(btrim(coalesce(p_organizer, '')), ''), p_capacity,
+            'WEB_' || to_char(now(), 'YYYYMMDDHH24MISSMS'))
+    RETURNING program_id INTO v_id;
+
+    INSERT INTO pbl4.program_registration (program_id, registered_by) VALUES (v_id, a.account_id);
+    INSERT INTO pbl4.activity_log (account_id, action, target) VALUES (a.account_id, 'CREATE_PROGRAM', v_name);
+    RETURN json_build_object('ok', TRUE, 'msg', '"' || v_name || '" 프로그램을 등록했습니다.');
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- 관리자: 예산 관리 (세목 편성·한도, 지출 등록·승인)
+--   세목 집행 = pbl3.expenditure(승인) + pbl4.expense_request(승인)
+-- ---------------------------------------------------------------------------
+-- 세목별 집행액(원천 2개 합산)을 돌려주는 내부 헬퍼
+CREATE FUNCTION pbl4._item_used(p_item TEXT, p_year INT) RETURNS BIGINT
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+    SELECT coalesce((SELECT sum(amount) FROM pbl3.expenditure
+                      WHERE budget_item_code = p_item AND status = 'APPROVED'), 0)
+         + coalesce((SELECT sum(amount) FROM pbl4.expense_request
+                      WHERE item_code = p_item AND fiscal_year = p_year AND status = 'APPROVED'), 0)
+$$;
+
+CREATE FUNCTION pbl4.fn_admin_finance(p_token UUID) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    RETURN json_build_object(
+      'year', 2026,
+      'items', (SELECT coalesce(json_agg(json_build_object(
+                    'code', bp.item_code, 'name', bi.item_name,
+                    'initial', bp.initial_amount, 'limit', bp.limit_amount, 'confirmed', bp.confirmed,
+                    'used', pbl4._item_used(bp.item_code, 2026),
+                    'remain', bp.limit_amount - pbl4._item_used(bp.item_code, 2026),
+                    'rate', CASE WHEN bp.limit_amount > 0
+                                 THEN round(100.0 * pbl4._item_used(bp.item_code, 2026) / bp.limit_amount) ELSE 0 END)
+                    ORDER BY bp.limit_amount DESC), '[]')
+                  FROM pbl4.budget_plan bp JOIN pbl3.budget_item bi USING (item_code)
+                 WHERE bp.fiscal_year = 2026),
+      'pending', (SELECT coalesce(json_agg(json_build_object(
+                     'id', er.request_id, 'date', to_char(er.expense_date, 'YYYY.MM.DD'),
+                     'subject', er.subject_type, 'item', bi.item_name, 'item_code', er.item_code,
+                     'prof', acc.display_name, 'amount', er.amount, 'desc', er.description,
+                     'limit', bp.limit_amount, 'used', pbl4._item_used(er.item_code, 2026),
+                     'over', pbl4._item_used(er.item_code, 2026) + er.amount > bp.limit_amount)
+                     ORDER BY er.expense_date), '[]')
+                   FROM pbl4.expense_request er
+                   JOIN pbl3.budget_item bi USING (item_code)
+                   JOIN pbl4.budget_plan bp ON bp.item_code = er.item_code AND bp.fiscal_year = er.fiscal_year
+                   LEFT JOIN pbl4.app_account acc ON acc.account_id = er.prof_account_id
+                  WHERE er.status = 'REQUESTED' AND er.fiscal_year = 2026),
+      'recent', (SELECT coalesce(json_agg(json_build_object(
+                     'date', to_char(er.expense_date, 'YYYY.MM.DD'), 'subject', er.subject_type,
+                     'item', bi.item_name, 'prof', acc.display_name, 'amount', er.amount,
+                     'desc', er.description, 'status', er.status) ORDER BY er.reviewed_at DESC NULLS LAST, er.request_id DESC), '[]')
+                   FROM (SELECT * FROM pbl4.expense_request WHERE status <> 'REQUESTED' AND fiscal_year = 2026
+                          ORDER BY reviewed_at DESC NULLS LAST, request_id DESC LIMIT 10) er
+                   JOIN pbl3.budget_item bi USING (item_code)
+                   LEFT JOIN pbl4.app_account acc ON acc.account_id = er.prof_account_id),
+      'profs', (SELECT json_agg(json_build_object('id', account_id, 'name', display_name) ORDER BY login_id)
+                  FROM pbl4.app_account WHERE role_code = 'PROFESSOR')
+    );
+END $$;
+
+CREATE FUNCTION pbl4.fn_admin_budget_set(p_token UUID, p_item TEXT, p_initial BIGINT, p_limit BIGINT) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account; v_name TEXT;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    SELECT item_name INTO v_name FROM pbl3.budget_item WHERE item_code = p_item;
+    IF NOT FOUND THEN RETURN json_build_object('ok', FALSE, 'msg', '없는 세목입니다.'); END IF;
+    IF coalesce(p_initial, -1) < 0 OR coalesce(p_limit, -1) < 0 THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '금액은 0 이상이어야 합니다.');
+    END IF;
+    INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amount, confirmed, confirmed_at)
+    VALUES (2026, p_item, p_initial, p_limit, TRUE, now())
+    ON CONFLICT (fiscal_year, item_code)
+    DO UPDATE SET initial_amount = p_initial, limit_amount = p_limit, confirmed = TRUE, confirmed_at = now();
+    INSERT INTO pbl4.activity_log (account_id, action, target, detail)
+    VALUES (a.account_id, 'BUDGET_SET', v_name, '한도 ' || to_char(p_limit, 'FM999,999,999') || '원');
+    RETURN json_build_object('ok', TRUE, 'msg', v_name || ' 편성을 확정했습니다.');
+END $$;
+
+CREATE FUNCTION pbl4.fn_admin_expense_create(p_token UUID, p_date DATE, p_subject TEXT, p_item TEXT,
+                                             p_prof INT, p_amount BIGINT, p_desc TEXT) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account; v_prof INT := p_prof;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    IF p_subject NOT IN ('전임교원', '사업단', '외부기관') THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '주체 구분을 선택하세요.'); END IF;
+    IF NOT EXISTS (SELECT 1 FROM pbl3.budget_item WHERE item_code = p_item) THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '세목을 선택하세요.'); END IF;
+    IF coalesce(p_amount, 0) <= 0 THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '지출 금액을 입력하세요.'); END IF;
+    IF p_subject = '전임교원' THEN
+        IF v_prof IS NULL OR NOT EXISTS (SELECT 1 FROM pbl4.app_account WHERE account_id = v_prof AND role_code = 'PROFESSOR') THEN
+            RETURN json_build_object('ok', FALSE, 'msg', '전임교원 지출은 지출교수를 선택하세요.'); END IF;
+    ELSE
+        v_prof := NULL;   -- 교원이 아니면 지출교수는 비움
+    END IF;
+    IF p_date IS NULL OR p_date > current_date THEN
+        RETURN json_build_object('ok', FALSE, 'msg', '지출일자가 올바르지 않습니다.'); END IF;
+
+    INSERT INTO pbl4.expense_request
+        (fiscal_year, expense_date, subject_type, item_code, prof_account_id, amount, description, requested_by)
+    VALUES (2026, p_date, p_subject, p_item, v_prof, p_amount, nullif(btrim(coalesce(p_desc, '')), ''), a.account_id);
+    INSERT INTO pbl4.activity_log (account_id, action, target, detail)
+    VALUES (a.account_id, 'EXPENSE_NEW', (SELECT item_name FROM pbl3.budget_item WHERE item_code = p_item),
+            to_char(p_amount, 'FM999,999,999') || '원');
+    RETURN json_build_object('ok', TRUE, 'msg', '지출을 등록했습니다. 아래 대기 목록에서 승인/반려하세요.');
+END $$;
+
+CREATE FUNCTION pbl4.fn_admin_expense_decide(p_token UUID, p_id INT, p_approve BOOLEAN, p_note TEXT) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account; v_item TEXT; v_amt BIGINT; v_name TEXT;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    SELECT item_code, amount INTO v_item, v_amt FROM pbl4.expense_request
+     WHERE request_id = p_id AND status = 'REQUESTED' FOR UPDATE;
+    IF NOT FOUND THEN RETURN json_build_object('ok', FALSE, 'msg', '이미 처리되었거나 없는 지출입니다.'); END IF;
+    SELECT item_name INTO v_name FROM pbl3.budget_item WHERE item_code = v_item;
+    UPDATE pbl4.expense_request
+       SET status = CASE WHEN p_approve THEN 'APPROVED' ELSE 'REJECTED' END,
+           reviewed_by = a.account_id, reviewed_at = now(), review_note = nullif(btrim(coalesce(p_note, '')), '')
+     WHERE request_id = p_id;
+    INSERT INTO pbl4.activity_log (account_id, action, target, detail)
+    VALUES (a.account_id, CASE WHEN p_approve THEN 'EXPENSE_OK' ELSE 'EXPENSE_NO' END, v_name,
+            to_char(v_amt, 'FM999,999,999') || '원');
+    RETURN json_build_object('ok', TRUE, 'msg', v_name || ' 지출을 ' || CASE WHEN p_approve THEN '승인' ELSE '반려' END || '했습니다.');
+END $$;
+
 -- ---------------------------------------------------------------------------
 -- 권한: 함수는 기본으로 PUBLIC 실행 가능이라 먼저 모두 막고 역할별로 연다
 -- ---------------------------------------------------------------------------
@@ -442,7 +593,13 @@ GRANT EXECUTE ON FUNCTION pbl4.fn_home(), pbl4.fn_login(TEXT, TEXT), pbl4.fn_log
     TO web_guest, web_student, web_professor, web_admin;
 GRANT EXECUTE ON FUNCTION pbl4.fn_student_home(UUID), pbl4.fn_student_apply(UUID, INT),
                           pbl4.fn_student_cancel(UUID, INT) TO web_student;
-GRANT EXECUTE ON FUNCTION pbl4.fn_prof_home(UUID), pbl4.fn_prof_student(UUID, TEXT) TO web_professor;
+GRANT EXECUTE ON FUNCTION pbl4.fn_prof_budget(UUID) TO web_professor;
 GRANT EXECUTE ON FUNCTION pbl4.fn_admin_overview(UUID), pbl4.fn_admin_satisfaction(UUID),
                           pbl4.fn_admin_schedule(UUID), pbl4.fn_admin_budget(UUID),
-                          pbl4.fn_admin_student(UUID, TEXT), pbl4.fn_admin_refresh(UUID) TO web_admin;
+                          pbl4.fn_admin_student(UUID, TEXT), pbl4.fn_admin_refresh(UUID),
+                          pbl4.fn_admin_programs(UUID),
+                          pbl4.fn_admin_create_program(UUID, TEXT, TEXT, INT, TEXT),
+                          pbl4.fn_admin_finance(UUID),
+                          pbl4.fn_admin_budget_set(UUID, TEXT, BIGINT, BIGINT),
+                          pbl4.fn_admin_expense_create(UUID, DATE, TEXT, TEXT, INT, BIGINT, TEXT),
+                          pbl4.fn_admin_expense_decide(UUID, INT, BOOLEAN, TEXT) TO web_admin;

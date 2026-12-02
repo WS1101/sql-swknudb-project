@@ -122,3 +122,47 @@ SELECT session_id, student_no,
        (SELECT as_of_date FROM pbl3.generation_meta) - (rk % 7) * INTERVAL '1 day' + INTERVAL '10 hours'
   FROM (SELECT c.*, row_number() OVER (PARTITION BY session_id ORDER BY rk) AS n FROM c WHERE pick) x
  WHERE n <= capacity * 0.6;
+
+-- ---------------------------------------------------------------------------
+-- 세목별 편성·한도 (관리자 확정 상태로 시작). 한도는 pbl3 승인 지출 + 교수 지출을 담도록 넉넉히.
+-- ---------------------------------------------------------------------------
+INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amount, confirmed, confirmed_at) VALUES
+ (2026, 'INSTRUCTOR_FEE', 100000000, 100000000, TRUE, now()),
+ (2026, 'CATERING',        50000000,  50000000, TRUE, now()),
+ (2026, 'VENUE',           20000000,  20000000, TRUE, now()),
+ (2026, 'MATERIAL',        30000000,  30000000, TRUE, now()),
+ (2026, 'PRIZE',           15000000,  15000000, TRUE, now()),
+ (2026, 'PLATFORM',         5000000,   5000000, TRUE, now());
+
+-- 교수별 배정 예산 (개인 교육·연구성 지출용). 학과 규모와 무관한 시연용 설정값.
+INSERT INTO pbl4.prof_budget (account_id, fiscal_year, allocated_amount)
+SELECT account_id, 2026, 5000000 FROM pbl4.app_account WHERE role_code = 'PROFESSOR';
+
+-- 지출 신청·승인 예시 (교수 지출 중심). 대부분 승인, 일부는 관리자 승인 대기(REQUESTED).
+WITH adm AS (SELECT account_id FROM pbl4.app_account WHERE login_id = 'admin'),
+raw(login, d, subj, item, amt, descr, st) AS (VALUES
+  ('prof.aie', DATE '2026-03-14', '전임교원', 'MATERIAL',  2800000, '4족 보행 로봇(로봇개) 실습 교구', 'APPROVED'),
+  ('prof.aie', DATE '2026-05-02', '전임교원', 'PLATFORM',   900000, 'GPU 클라우드 크레딧(모델 학습)', 'APPROVED'),
+  ('prof.swe', DATE '2026-03-21', '전임교원', 'MATERIAL',  1200000, '임베디드 센서 키트 20종', 'APPROVED'),
+  ('prof.swe', DATE '2026-09-10', '전임교원', 'MATERIAL',   650000, '자료구조 실습 교재 30부', 'APPROVED'),
+  ('prof.cse', DATE '2026-04-08', '전임교원', 'MATERIAL',  1900000, '네트워크 실습 장비(스위치·라우터)', 'APPROVED'),
+  ('prof.ice', DATE '2026-04-19', '전임교원', 'MATERIAL',   540000, '드론 조립 키트 5대', 'APPROVED'),
+  ('prof.dsc', DATE '2026-05-27', '전임교원', 'MATERIAL',   480000, '데이터 시각화 교재·스티커', 'APPROVED'),
+  ('prof.eee', DATE '2026-06-03', '전임교원', 'MATERIAL',   760000, '오실로스코프 프로브 세트', 'APPROVED'),
+  ('prof.ime', DATE '2026-06-30', '전임교원', 'MATERIAL',   430000, '3D 프린터 필라멘트', 'APPROVED'),
+  ('prof.cyb', DATE '2026-07-11', '전임교원', 'PLATFORM',   700000, '모의해킹 실습 랩 구독', 'APPROVED'),
+  (NULL,       DATE '2026-05-15', '사업단',   'CATERING',   350000, '오픈특강 다과', 'APPROVED'),
+  (NULL,       DATE '2026-10-02', '외부기관', 'PRIZE',     2000000, '해커톤 시상금(공동주관)', 'APPROVED'),
+  ('prof.aie', DATE '2026-11-12', '전임교원', 'MATERIAL',  3200000, '로봇팔 실습 세트(2학기 추가)', 'REQUESTED'),
+  ('prof.swe', DATE '2026-11-20', '전임교원', 'MATERIAL',   890000, '라즈베리파이 키트 15대', 'REQUESTED'),
+  ('prof.dsc', DATE '2026-11-24', '전임교원', 'PLATFORM',   600000, 'BI 도구 1년 라이선스', 'REQUESTED'),
+  (NULL,       DATE '2026-11-26', '사업단',   'VENUE',     1500000, '겨울 캠프 외부 세미나실 대관', 'REQUESTED'))
+INSERT INTO pbl4.expense_request
+    (fiscal_year, expense_date, subject_type, item_code, prof_account_id, amount, description,
+     status, requested_by, requested_at, reviewed_by, reviewed_at)
+SELECT 2026, r.d, r.subj, r.item,
+       (SELECT account_id FROM pbl4.app_account WHERE login_id = r.login),
+       r.amt, r.descr, r.st, adm.account_id, r.d + TIME '10:00',
+       CASE WHEN r.st = 'APPROVED' THEN adm.account_id END,
+       CASE WHEN r.st = 'APPROVED' THEN r.d + TIME '15:00' END
+  FROM raw r CROSS JOIN adm;

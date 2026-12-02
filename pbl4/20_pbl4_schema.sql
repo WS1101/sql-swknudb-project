@@ -171,6 +171,89 @@ CREATE TABLE pbl4.session_registration (
 COMMENT ON TABLE pbl4.session_registration IS '예정 회차 신청. 정원·대상·중복은 pbl4.fn_student_apply 가 확인';
 
 -- ---------------------------------------------------------------------------
+-- 예산 관리 (pbl3에는 집행 내역만 있어, 편성·한도·지출 워크플로를 pbl4에 둔다)
+--   흐름: 관리자가 세목별 최초 예산·지출 한도를 확정 → 지출을 등록(지출교수 포함) →
+--         시스템이 세목 한도와 기존 승인액을 확인 → 관리자가 승인/반려.
+-- ---------------------------------------------------------------------------
+-- 세목별 편성 예산 (최초 예산 + 지출 한도). 관리자가 입력·확정한다.
+CREATE TABLE pbl4.budget_plan (
+    fiscal_year    SMALLINT     NOT NULL,
+    item_code      VARCHAR(20)  NOT NULL,
+    initial_amount BIGINT       NOT NULL,   -- 최초 예산
+    limit_amount   BIGINT       NOT NULL,   -- 지출 한도
+    confirmed      BOOLEAN      NOT NULL DEFAULT FALSE,
+    confirmed_at   TIMESTAMPTZ,
+    CONSTRAINT pk_budget_plan PRIMARY KEY (fiscal_year, item_code),
+    CONSTRAINT ck_budget_plan_amount CHECK (initial_amount >= 0 AND limit_amount >= 0),
+    CONSTRAINT fk_budget_plan_item FOREIGN KEY (item_code) REFERENCES pbl3.budget_item (item_code)
+);
+COMMENT ON TABLE pbl4.budget_plan IS '세목별 편성 예산·지출 한도(관리자 확정). 집행은 pbl3.expenditure + pbl4.expense_request';
+
+-- 교수별 배정 예산 (교수 화면의 내 예산/잔액용). 집행은 그 교수 앞으로 승인된 지출.
+CREATE TABLE pbl4.prof_budget (
+    account_id       INT       NOT NULL,
+    fiscal_year      SMALLINT  NOT NULL,
+    allocated_amount BIGINT    NOT NULL,
+    CONSTRAINT pk_prof_budget PRIMARY KEY (account_id, fiscal_year),
+    CONSTRAINT ck_prof_budget_amount CHECK (allocated_amount >= 0),
+    CONSTRAINT fk_prof_budget_account FOREIGN KEY (account_id) REFERENCES pbl4.app_account (account_id) ON DELETE CASCADE
+);
+
+-- 지출 신청·승인 (지출일자, 주체 구분, 세목, 지출교수, 금액). pbl3.expenditure는 건드리지 않는다.
+CREATE TABLE pbl4.expense_request (
+    request_id      INT          GENERATED ALWAYS AS IDENTITY,
+    fiscal_year     SMALLINT     NOT NULL,
+    expense_date    DATE         NOT NULL,
+    subject_type    VARCHAR(10)  NOT NULL,            -- 주체 구분
+    item_code       VARCHAR(20)  NOT NULL,            -- 세목
+    prof_account_id INT,                              -- 지출교수 (전임교원일 때)
+    amount          BIGINT       NOT NULL,
+    description     VARCHAR(200),
+    status          VARCHAR(10)  NOT NULL DEFAULT 'REQUESTED',
+    requested_by    INT          NOT NULL,
+    requested_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    reviewed_by     INT,
+    reviewed_at     TIMESTAMPTZ,
+    review_note     VARCHAR(200),
+    CONSTRAINT pk_expense_request PRIMARY KEY (request_id),
+    CONSTRAINT ck_expense_subject CHECK (subject_type IN ('전임교원', '사업단', '외부기관')),
+    CONSTRAINT ck_expense_status CHECK (status IN ('REQUESTED', 'APPROVED', 'REJECTED')),
+    CONSTRAINT ck_expense_amount CHECK (amount > 0),
+    -- 전임교원 주체이면 지출교수가 꼭 있어야 한다
+    CONSTRAINT ck_expense_prof CHECK ((subject_type = '전임교원') = (prof_account_id IS NOT NULL)),
+    CONSTRAINT fk_expense_item FOREIGN KEY (item_code) REFERENCES pbl3.budget_item (item_code),
+    CONSTRAINT fk_expense_prof FOREIGN KEY (prof_account_id) REFERENCES pbl4.app_account (account_id),
+    CONSTRAINT fk_expense_requester FOREIGN KEY (requested_by) REFERENCES pbl4.app_account (account_id)
+);
+COMMENT ON TABLE pbl4.expense_request IS '지출 신청·승인 워크플로. 세목 한도 확인은 pbl4.fn_admin_expense_*';
+
+-- ---------------------------------------------------------------------------
+-- 프로그램 등록 (관리자가 웹에서 등록한 프로그램을 표시하기 위해 기록)
+--   프로그램 자체는 pbl3.program 에 들어가고, 여기에는 등록 시각·등록자만 남긴다.
+-- ---------------------------------------------------------------------------
+CREATE TABLE pbl4.program_registration (
+    program_id     INT          NOT NULL,
+    registered_by  INT          NOT NULL,
+    registered_at  TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT pk_program_registration PRIMARY KEY (program_id),
+    CONSTRAINT fk_program_registration_program FOREIGN KEY (program_id) REFERENCES pbl3.program (program_id) ON DELETE CASCADE,
+    CONSTRAINT fk_program_registration_account FOREIGN KEY (registered_by) REFERENCES pbl4.app_account (account_id)
+);
+
+-- ---------------------------------------------------------------------------
+-- 웹이 pbl3 테이블(설문 응답·회원정보 변경요청)에 넣은 행을 추적
+--   회원정보 수정·만족도 설문은 기존 pbl3 테이블(student_info_change_request, survey_response)을
+--   그대로 쓴다(그 테이블을 실제로 활용함을 보이기 위함). reset_pbl4 가 이 추적 기록으로
+--   웹이 넣은 pbl3 행만 지워 데모를 처음 상태로 되돌린다.
+-- ---------------------------------------------------------------------------
+CREATE TABLE pbl4.web_pbl3_row (
+    kind    VARCHAR(10)  NOT NULL,   -- 'survey' | 'change'
+    row_id  BIGINT       NOT NULL,
+    CONSTRAINT pk_web_pbl3_row PRIMARY KEY (kind, row_id),
+    CONSTRAINT ck_web_pbl3_row_kind CHECK (kind IN ('survey', 'change'))
+);
+
+-- ---------------------------------------------------------------------------
 -- 공지사항
 -- ---------------------------------------------------------------------------
 CREATE TABLE pbl4.notice (

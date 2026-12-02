@@ -1,63 +1,65 @@
 {% extends "base.html" %}
-{% block title %}학과 학생 현황{% endblock %}
+{% block title %}내 예산{% endblock %}
+{% macro won(v) %}{% if v is none %}-{% else %}{{ "{:,}".format(v|int) }}원{% endif %}{% endmacro %}
+{% macro man(v) %}{{ "{:,}".format((v / 10000)|round|int) }}만원{% endmacro %}
 {% block body %}
-{% set page_title = "학과 학생 현황" %}{% set crumb = "교수 › 학과 학생 현황" %}{% include "_subvisual.html" %}
+{% set page_title = "내 예산" %}{% set crumb = "교수 › 내 예산·지출" %}{% include "_subvisual.html" %}
 <div class="wrap sub">
   <aside class="lnb">
     <h2>교수</h2>
-    <a href="{{ url_for('prof_page') }}" {% if not no %}class="on"{% endif %}>학과 학생 현황</a>
-    <a href="#lookup" {% if no %}class="on"{% endif %}>학생 조회</a>
+    <a href="#total" class="on">내 예산 요약</a>
+    <a href="#items">항목별 집행</a>
+    <a href="#expenses">내 지출 내역</a>
   </aside>
   <div class="content">
-    <div class="page-head">
-      <h2>{{ d.dept }}</h2>
-      <p class="muted">소속 학과 재학·휴학생만 보입니다. 학생 상세 조회는 열람 기록이 DB에 남습니다.</p>
-    </div>
+    <div class="page-head"><h2>{{ d.name }} · {{ d.year }}년 예산</h2>
+      <p class="muted">내게 배정된 예산과 집행 내역입니다. 지출은 사업단에서 등록·승인하면 집계됩니다.</p></div>
 
-    {% if no %}
-    <section class="block" id="lookup">
-      <div class="lookup-head">
-        <h3 class="h3">학생 조회 · {{ no }}</h3>
-        <a class="btn line sm" href="{{ url_for('prof_page') }}">목록으로</a>
+    {% set rate = d.total.rate %}
+    <section class="block" id="total">
+      <div class="kpis">
+        <div class="kpi"><span>배정 예산</span><b>{{ man(d.total.alloc) }}</b><em>{{ won(d.total.alloc) }}</em></div>
+        <div class="kpi"><span>집행액</span><b>{{ man(d.total.used) }}</b><em>승인된 지출</em></div>
+        <div class="kpi accent"><span>잔액</span><b>{{ man(d.total.remain) }}</b><em>집행률 {{ rate }}%</em></div>
+        <div class="kpi"><span>승인 대기</span><b>{{ man(d.total.pending) }}</b><em>아직 미반영</em></div>
       </div>
-      {% if stu.error %}<p class="flash error">{{ stu.error }}</p>
-      {% else %}{% with s = stu, can_apply = false %}{% include "_student_view.html" %}{% endwith %}{% endif %}
+      <div class="panel">
+        <h3 class="h3">집행률 <small>{{ rate }}%</small></h3>
+        <div class="gauge"><i style="width: {{ [rate, 100]|min }}%"></i></div>
+        <p class="small muted">배정 {{ won(d.total.alloc) }} 중 {{ won(d.total.used) }} 집행, {{ won(d.total.remain) }} 남음
+          {% if d.total.pending %}· 승인 대기 {{ won(d.total.pending) }}{% endif %}</p>
+      </div>
     </section>
-    {% else %}
-    <div class="kpis">
-      <div class="kpi"><span>재학·휴학생</span><b>{{ d.summary.students }}<small>명</small></b></div>
-      <div class="kpi"><span>프로그램 참여 경험</span><b>{{ d.summary.active }}<small>명</small></b>
-        <em>{{ (100 * d.summary.active / d.summary.students)|round|int }}%</em></div>
-      <div class="kpi"><span>1인 평균 참여</span><b>{{ d.summary.avg_att }}<small>회</small></b></div>
-      <div class="kpi accent"><span>TOPCIT 최근 평균</span><b>{{ d.summary.avg_topcit or '-' }}<small>점</small></b></div>
-    </div>
-    <div class="panel">
-      <h3 class="h3">학년별 1인 평균 참여</h3>
-      <div class="chart short" data-chart='{{ {"labels": d.by_grade|map(attribute="grade")|list, "unit": "회",
-          "series": [{"name": "평균 참여", "kind": "bar", "values": d.by_grade|map(attribute="avg")|list}]}|tojson }}'></div>
-    </div>
-    <section class="block" id="lookup">
-      <div class="lookup-head">
-        <h3 class="h3">학생 목록 <small>참여 많은 순</small></h3>
-        <form method="get" class="search"><input name="no" placeholder="학번 9자리" inputmode="numeric"><button class="btn sm">조회</button></form>
-      </div>
-      <div class="scroll">
-      <table class="tbl hover">
-        <thead><tr><th>학번</th><th>학년</th><th>학적</th><th class="r">참여</th><th class="r">마일리지</th><th class="r">TOPCIT</th><th>최근 참여</th></tr></thead>
+
+    <section class="block" id="items">
+      <h3 class="h3">항목별 집행 <small>승인 기준</small></h3>
+      {% if d['items'] %}
+        {% set maxu = d['items']|map(attribute='used')|max %}
+        {% for it in d['items'] %}
+          <div class="hbar"><span class="lbl">{{ it.name }}</span>
+            <div class="bar"><i style="width: {{ (it.used / maxu * 100)|round }}%"></i></div>
+            <b>{{ won(it.used) }}</b></div>
+        {% endfor %}
+      {% else %}<p class="muted">승인된 지출이 없습니다.</p>{% endif %}
+    </section>
+
+    <section class="block" id="expenses">
+      <h3 class="h3">내 지출 내역 <small>{{ d.expenses|length }}건</small></h3>
+      {% if d.expenses %}
+      <table class="tbl">
+        <thead><tr><th>지출일</th><th>세목</th><th>적요</th><th class="r">금액</th><th>상태</th></tr></thead>
         <tbody>
-        {% for st in d.students %}
-          <tr onclick="location.href='?no={{ st.no }}'">
-            <td><a href="?no={{ st.no }}">{{ st.no }}</a>{% if st.transfer %} <span class="tag">편입</span>{% endif %}</td>
-            <td>{{ st.grade }}</td><td>{{ st.status }}</td>
-            <td class="r">{{ st.att }}</td><td class="r">{{ st.mil }}</td>
-            <td class="r">{{ st.topcit or '-' }}</td><td>{{ st.last or '-' }}</td>
+        {% for e in d.expenses %}
+          <tr>
+            <td>{{ e.date }}</td><td>{{ e.item }}</td><td>{{ e.desc }}</td>
+            <td class="r">{{ won(e.amount) }}</td>
+            <td><span class="tag {% if e.status == 'APPROVED' %}ok{% elif e.status == 'REJECTED' %}warn{% endif %}">{{ {'APPROVED':'승인','REQUESTED':'승인 대기','REJECTED':'반려'}[e.status] }}</span></td>
           </tr>
         {% endfor %}
         </tbody>
       </table>
-      </div>
+      {% else %}<p class="muted">등록된 지출이 없습니다.</p>{% endif %}
     </section>
-    {% endif %}
   </div>
 </div>
 {% endblock %}

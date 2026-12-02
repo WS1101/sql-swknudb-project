@@ -3,14 +3,7 @@
 {% block body %}
 {% set page_title = "마이페이지" %}{% set crumb = "SW마일리지 › 마이페이지" %}{% include "_subvisual.html" %}
 <div class="wrap sub">
-  <aside class="lnb">
-    <h2>마이페이지</h2>
-    <a href="#info">기본 정보</a>
-    <a href="#activity">참여·마일리지</a>
-    <a href="#topcit">TOPCIT 점수</a>
-    <a href="#apply">프로그램 신청</a>
-    <a href="#programs">참여한 프로그램</a>
-  </aside>
+  {% with active = 'home' %}{% include "_student_lnb.html" %}{% endwith %}
   <div class="content">
     <div class="page-head">
       <h2>{{ d.info.no }} 님의 활동</h2>
