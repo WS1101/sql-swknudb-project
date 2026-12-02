@@ -218,7 +218,7 @@ def db_error(e):
         # pbl4 스키마가 아직 없음 = 데이터를 넣기 전
         return render_template("denied.html", title="DB 준비 전",
                                detail="DB에 데이터가 아직 없습니다. PC에서 다음을 실행하세요.\n"
-                                      "bash pbl4/init_remote.sh \"<External Database URL>\"\n\n"
+                                      "bash pbl4/push_remote.sh \"<External Database URL>\"\n\n"
                                       + e.message), 503
     return render_template("denied.html", detail=e.message, title="DB 오류"), 500
 

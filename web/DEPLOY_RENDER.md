@@ -25,14 +25,23 @@ main에 merge한 뒤 main으로 배포해도 되고, 발표 전까지 `feat/pbl4
    → `swknu-db`(PostgreSQL)와 `swknu-pbl4`(웹) 두 개가 만들어진다
 4. 웹 첫 배포는 DB가 비어 있어서 화면에 오류가 난다. 정상이다. 3단계에서 데이터를 넣으면 된다.
 
-## 3. 데이터 넣기 (PC에서, 약 1~3분)
-1. Render 대시보드 → `swknu-db` → **Connect → External** 탭의 **External Database URL** 복사
-2. 저장소 루트에서
+## 3. 데이터 넣기 (PC에서)
+Render 무료 DB는 pbl3의 무거운 계산(회차×학생 22만 행, `mv_candidate`)을 하다가 연결을 끊는다.
+그래서 **계산은 PC의 로컬 DB에서 끝내고 결과만 옮긴다.**
+
 ```bash
-bash pbl4/init_remote.sh "postgresql://swknu:....@dpg-xxxx.singapore-postgres.render.com/swknu_db"
+# (한 번) 로컬 DB에 pbl3 + 2번 모델 결과가 있어야 함
+psql -d swknu_db -f pbl3/reset_pbl3.sql
+bash pbl3/p2/run_participation.sh
+
+# Render > swknu-db > Connect > External 탭의 External Database URL
+bash pbl4/push_remote.sh "postgresql://swknu:....render.com/swknu_db"
 ```
-   pbl3 생성 → 2번 모델 → pbl4 → 접근 제어 검사 순서로 돌고, 마지막에 `T0~T10 모두 통과` 가 나오면 끝.
-   (2번 모델은 PC의 파이썬에서 돈다. `ai_class` 환경처럼 pandas·scikit-learn이 있는 환경에서 실행)
+로컬 복사본에서 무거운 materialized view 2개(`mv_candidate`, `mv_p2_whatif`)를 계산 결과 그대로 일반 테이블로 바꾼 뒤
+(`pbl4/mv_to_table.sql`, 이름·컬럼·인덱스 동일) Render로 복원하고, 그 위에 pbl4를 설치·검사한다. 전송 약 4MB, 1분 이내.
+채점용 정답지 `pbl3_truth` 는 올리지 않는다. 마지막에 `T0~T10 모두 통과` 가 나오면 끝.
+
+> `pbl4/init_remote.sh` (Render에서 pbl3를 직접 생성)는 무료 DB에서는 실패한다. 유료 DB나 다른 호스팅용으로만 남겨 둔다.
 
 ## 4. 접속
 `swknu-pbl4` 페이지 위쪽의 `https://swknu-pbl4.onrender.com` 같은 주소로 들어간다.
@@ -43,13 +52,14 @@ bash pbl4/init_remote.sh "postgresql://swknu:....@dpg-xxxx.singapore-postgres.re
 |---|---|
 | 화면·코드 수정 반영 | 연결한 브랜치에 push → 자동 재배포 (2~3분) |
 | 시연 후 신청 상태 초기화 | `psql "<External URL>" -f pbl4/reset_pbl4.sql` |
-| pbl3 데이터부터 다시 | `bash pbl4/init_remote.sh "<External URL>"` |
+| pbl3 데이터부터 다시 | 로컬에서 pbl3 다시 만든 뒤 `bash pbl4/push_remote.sh "<External URL>"` |
 | DB를 직접 보기 | `psql "<External URL>"` |
 | 오류 확인 | Render → `swknu-pbl4` → **Logs** |
-| DB 만료 후 | 대시보드에서 DB 새로 만들기 → 웹의 `DATABASE_URL`이 Blueprint로 다시 연결되는지 확인 → 3단계 |
+| DB 만료 후 | 대시보드에서 DB 새로 만들기 → 웹의 `DATABASE_URL`이 Blueprint로 다시 연결되는지 확인 → 3단계 (`push_remote.sh`) |
 
 ## 문제 해결
 - **`could not connect` / `SSL` 오류 (3단계)**: URL을 External 탭에서 복사했는지 확인 (Internal URL은 Render 안에서만 됨).
-- **화면에 "DB 오류" / `relation ... does not exist`**: 3단계를 아직 안 했거나 중간에 실패. `/tmp/init_*.log` 확인.
+- **화면에 "DB 준비 전" / `relation ... does not exist`**: 3단계를 아직 안 했거나 중간에 실패. `/tmp/push_pbl4.log` 확인.
+- **`SSL connection has been closed unexpectedly` (init_remote.sh)**: 무료 DB가 무거운 계산을 못 버팀. `push_remote.sh` 사용.
 - **로그인하면 다시 로그인 화면으로**: 브라우저가 `http://` 로 열려 있는지 확인 (`https://` 주소로 접속).
 - **첫 화면이 1분 넘게 로딩**: 무료 플랜이 깨어나는 중. 기다리면 열린다.

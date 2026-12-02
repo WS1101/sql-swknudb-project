@@ -12,18 +12,31 @@ if [[ -z "$URL" ]]; then
     echo "사용법: bash pbl4/init_remote.sh \"<External Database URL>\"" >&2
     exit 1
 fi
-# Render 외부 접속은 SSL이 필요하다. URL에 sslmode가 없으면 붙인다.
-if [[ "$URL" != *sslmode=* ]]; then
-    [[ "$URL" == *\?* ]] && URL="$URL&sslmode=require" || URL="$URL?sslmode=require"
+if [[ "$URL" != postgres://* && "$URL" != postgresql://* ]]; then
+    echo "DB 주소가 아닙니다: $URL" >&2
+    echo "Render > swknu-db > Connect > External 의 'External Database URL'(postgresql://...)을 넣으세요." >&2
+    exit 1
 fi
+# 주소 뒤에 접속 옵션을 붙인다 (이미 있으면 그대로)
+add_opt() { [[ "$URL" == *"$1="* ]] || { [[ "$URL" == *\?* ]] && URL="$URL&$1=$2" || URL="$URL?$1=$2"; }; }
+add_opt sslmode require            # Render 외부 접속은 SSL 필수
+# mv_candidate(회차×학생 22만 행) 계산은 무료 DB에서 몇 분 걸리고 그동안 연결이 조용하다.
+# 중간 네트워크가 조용한 연결을 끊지 않도록 10초마다 keepalive 신호를 보낸다.
+add_opt keepalives 1
+add_opt keepalives_idle 10
+add_opt keepalives_interval 10
+add_opt keepalives_count 6
+add_opt connect_timeout 20
 cd "$(dirname "$0")/.."
 
 echo "[1/4] 접속 확인"
 psql "$URL" -X -q -A -t -c "SELECT '  ' || current_user || ' @ ' || current_database() || ' (PostgreSQL ' || current_setting('server_version') || ')'"
 
-echo "[2/4] pbl3 데이터 생성 (약 1분)"
+echo "[2/4] pbl3 데이터 생성 (무료 DB에서 3~10분, 중간에 멈춘 것처럼 보여도 정상)"
+START=$(date +%s)
 psql "$URL" -X -q -v ON_ERROR_STOP=1 -f pbl3/reset_pbl3.sql > /tmp/init_pbl3.log 2>&1 \
-    || { echo "  실패: /tmp/init_pbl3.log 확인" >&2; tail -5 /tmp/init_pbl3.log >&2; exit 1; }
+    || { echo "  실패: /tmp/init_pbl3.log 확인" >&2; grep -vE "WARNING:  permission denied to analyze" /tmp/init_pbl3.log | tail -4 >&2; exit 1; }
+echo "  완료 ($(( $(date +%s) - START ))초)"
 
 echo "[3/4] 2번 참여 모델 실행 (회차 일정 추천)"
 bash pbl3/p2/run_participation.sh "$URL" > /tmp/init_p2.log 2>&1 \

@@ -1,6 +1,6 @@
 # Render Blueprint: PBL4 웹(Flask) + PostgreSQL (둘 다 무료 플랜)
 #   Render 대시보드 > New > Blueprint > 이 저장소 선택 → 아래 두 개가 함께 만들어진다.
-#   데이터는 만든 뒤 PC에서 한 번 넣는다:  bash pbl4/init_remote.sh "<External Database URL>"
+#   데이터는 만든 뒤 PC에서 한 번 넣는다:  bash pbl4/push_remote.sh "<External Database URL>"
 #   안내: web/DEPLOY_RENDER.md
 databases:
   - name: swknu-db
