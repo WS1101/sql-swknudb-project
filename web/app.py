@@ -95,6 +95,12 @@ def login_required(view):
 # ---------------------------------------------------------------------------
 # 공개 화면
 # ---------------------------------------------------------------------------
+@app.route("/healthz")
+def healthz():
+    """Render 배포 확인용. DB를 보지 않으므로 DB가 비어 있어도 배포가 끝난다."""
+    return "ok", 200
+
+
 @app.route("/")
 def home():
     return render_template("home.html", d=call("pbl4.fn_home()"))
@@ -206,6 +212,14 @@ def admin_refresh():
 
 @app.errorhandler(db.DBError)
 def db_error(e):
+    # Render Logs에서 원인을 바로 볼 수 있게 남긴다
+    app.logger.error("DB 오류 [%s] %s: %s", e.kind, request.path, e.message.replace("\n", " | "))
+    if "does not exist" in e.message:
+        # pbl4 스키마가 아직 없음 = 데이터를 넣기 전
+        return render_template("denied.html", title="DB 준비 전",
+                               detail="DB에 데이터가 아직 없습니다. PC에서 다음을 실행하세요.\n"
+                                      "bash pbl4/init_remote.sh \"<External Database URL>\"\n\n"
+                                      + e.message), 503
     return render_template("denied.html", detail=e.message, title="DB 오류"), 500
 
 

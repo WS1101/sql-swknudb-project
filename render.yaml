@@ -16,7 +16,7 @@ services:
     plan: free                 # 15분 동안 요청이 없으면 쉬고, 다음 요청에 1분쯤 걸려 깨어남
     buildCommand: pip install -r web/requirements.txt
     startCommand: gunicorn --chdir web --bind 0.0.0.0:$PORT --workers 2 --timeout 60 app:app
-    healthCheckPath: /
+    healthCheckPath: /healthz   # DB 없이 응답 (DB가 비어 있어도 배포 통과)
     autoDeploy: true           # 연결한 브랜치에 push하면 자동 재배포
     envVars:
       - key: DATABASE_URL
