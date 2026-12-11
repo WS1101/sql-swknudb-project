@@ -12,6 +12,10 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+
+# Local runtime data, dependencies, and connection settings
+.local/
 
 # Environment / secrets
 .env
@@ -36,3 +40,6 @@ venv/
 docs/**/*.extracted.txt
 docs/**/erd_rendered/
 pbl3/p2/out/
+
+# Local document archive
+/docs.zip
