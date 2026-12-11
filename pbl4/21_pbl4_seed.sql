@@ -251,3 +251,50 @@ SELECT e.exam_id, a.student_no,
        )::numeric, 1)))
   FROM attendees a
   JOIN pbl4.program_exam e ON e.program_id = a.program_id;
+
+-- ---------------------------------------------------------------------------
+-- 의심 응답 시연용 주입: 설문을 '빠르게(6초) + 전 문항 동일 최고점(5점)'으로 성의 없이
+--   낸 응답을 일부 프로그램에 심는다. 실제 데이터는 의심 제외 효과가 미미하나(대부분 성실),
+--   현장 일괄 응답이 많았던 소규모 프로그램에서는 실제↔예상 만족도 격차가 커진다는 것을 보인다.
+--   fn_survey_quality 가 '빠름+동일'을 의심으로 판정 → 예상(의심 제외) 만족도가 뚜렷이 내려감.
+--   설문 제출 기능과 동일하게 pbl3 에 쓰고 web_pbl3_row 로 추적 → reset_pbl4 가 정리.
+-- ---------------------------------------------------------------------------
+DO $$
+DECLARE tgt INT; v_sv RECORD; stu RECORD; v_resp BIGINT; v_g SMALLINT; v_d TEXT; qq RECORD; c INT;
+BEGIN
+  FOREACH tgt IN ARRAY ARRAY[19, 13, 4] LOOP
+    c := 0;
+    FOR v_sv IN SELECT survey_id, session_id, end_date FROM pbl3.survey
+                 WHERE program_id = tgt ORDER BY survey_id LOOP
+      EXIT WHEN c >= 30;
+      FOR stu IN
+        SELECT pp.student_no
+          FROM pbl3.program_participant pp
+         WHERE pp.session_id = v_sv.session_id
+           AND pp.attendance_status = 'ATTENDED'
+           AND NOT EXISTS (SELECT 1 FROM pbl3.survey_response sr
+                            WHERE sr.survey_id = v_sv.survey_id AND sr.student_no = pp.student_no)
+         ORDER BY md5(pp.student_no || v_sv.survey_id::text)
+      LOOP
+        EXIT WHEN c >= 30;
+        SELECT s.dept_code, LEAST(GREATEST(pbl3.fn_grade_at(s.admission_date, s.admission_type, v_sv.end_date), 1), 4)
+          INTO v_d, v_g FROM pbl3.student s WHERE s.student_no = stu.student_no;
+        INSERT INTO pbl3.survey_response
+            (survey_id, student_no, grade_at_response, dept_code_at_response, responded_at, started_at, is_completed)
+        VALUES (v_sv.survey_id, stu.student_no, v_g, v_d,
+                v_sv.end_date + TIME '12:00', v_sv.end_date + TIME '12:00' - INTERVAL '6 seconds', TRUE)
+        RETURNING response_id INTO v_resp;
+        INSERT INTO pbl4.web_pbl3_row (kind, row_id) VALUES ('survey', v_resp);
+        FOR qq IN SELECT question_id, question_type FROM pbl3.survey_question WHERE survey_id = v_sv.survey_id LOOP
+          IF qq.question_type = 'SCALE' THEN
+            INSERT INTO pbl3.survey_response_detail (response_id, question_id, score) VALUES (v_resp, qq.question_id, 5);
+          ELSE
+            INSERT INTO pbl3.survey_response_detail (response_id, question_id, text_answer) VALUES (v_resp, qq.question_id, '만족합니다');
+          END IF;
+        END LOOP;
+        c := c + 1;
+      END LOOP;
+    END LOOP;
+    RAISE NOTICE '의심 응답 주입 program % : % 건', tgt, c;
+  END LOOP;
+END $$;

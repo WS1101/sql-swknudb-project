@@ -324,19 +324,15 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
 DECLARE a pbl4.app_account;
 BEGIN
     a := pbl4._auth(p_token, 'ADMIN');
+    -- 실무자용으로 단순화: 진행한 프로그램의 실제 만족도와, 의심 응답(너무 빠르거나 모든 문항
+    -- 같은 점수)을 빼고 다시 계산한 '예상 만족도'를 나란히. 실제 만족도 높은 순.
     RETURN json_build_object(
-      'total', (SELECT json_build_object('responses', sum(response_count), 'suspicious', sum(suspicious_count),
-                       'raw', round((sum(original_mean * response_count) / sum(response_count))::NUMERIC, 2),
-                       'filtered', round((sum(filtered_mean * (response_count - suspicious_count))
-                                          / sum(response_count - suspicious_count))::NUMERIC, 2))
-                  FROM pbl4.mv_survey_summary WHERE response_count > 0),
-      'category', (SELECT json_agg(json_build_object('name', category_name, 'avg', avg_score) ORDER BY avg_score DESC)
-                     FROM (SELECT category_name, round(avg(score_sum::NUMERIC / score_count), 2) AS avg_score
-                             FROM pbl3.v_survey_insight_category GROUP BY 1) c),
       'programs', (SELECT json_agg(json_build_object(
-                       'name', program_name, 'n', response_count,
+                       'name', program_name, 'n', response_count, 'rm', suspicious_count,
                        'raw', round(original_mean::NUMERIC, 2), 'filtered', round(filtered_mean::NUMERIC, 2),
-                       'sus', round(100 * suspicious_ratio::NUMERIC, 1)) ORDER BY filtered_mean DESC NULLS LAST)
+                       'drop', round((original_mean - filtered_mean)::NUMERIC, 2),
+                       'sus', round(100 * suspicious_ratio::NUMERIC, 1))
+                       ORDER BY (original_mean - filtered_mean) DESC NULLS LAST)
                      FROM pbl4.mv_survey_summary WHERE response_count > 0)
     );
 END $$;
@@ -379,46 +375,84 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
 DECLARE a pbl4.app_account;
 BEGIN
     a := pbl4._auth(p_token, 'ADMIN');
+    -- 성적 시험을 운영한 교육형 프로그램의 성과 요약 목록: 성적 변화(delta·판정)에 더해
+    -- 실제 만족도·투입 비용을 한 줄에 모아 관리자가 '유지 검토'를 종합 판단하게 한다.
+    -- 단계별 성적 추세 그래프는 상세(fn_admin_outcome_detail)에서 본다. 검토 필요 순(delta 오름차순).
     RETURN json_build_object(
       'programs', (
         WITH st AS (
-            SELECT e.program_id, e.stage, e.exam_name, e.exam_date,
-                   count(*)                              AS n,
-                   round(avg(s.score), 1)                AS mean,
-                   round(coalesce(stddev_samp(s.score), 0), 1) AS sd
-              FROM pbl4.program_exam e
-              JOIN pbl4.program_exam_score s USING (exam_id)
-             GROUP BY e.program_id, e.stage, e.exam_name, e.exam_date
-        ), prog AS (
-            SELECT st.program_id,
-                   max(st.n)    FILTER (WHERE st.stage = 1) AS n1,
-                   max(st.mean) FILTER (WHERE st.stage = 1) AS m1,
-                   max(st.mean) FILTER (WHERE st.stage = 3) AS m3,
-                   json_agg(json_build_object(
-                       'stage', st.stage, 'name', st.exam_name,
-                       'date', to_char(st.exam_date, 'YYYY-MM-DD'),
-                       'mean', st.mean, 'sd', st.sd,
-                       'hi', round(least(100, st.mean + st.sd), 1),
-                       'lo', round(greatest(0, st.mean - st.sd), 1)) ORDER BY st.stage) AS stages
-              FROM st GROUP BY st.program_id
+            SELECT e.program_id,
+                   max(avg_score) FILTER (WHERE stage = 1) AS m1,
+                   max(avg_score) FILTER (WHERE stage = 3) AS m3,
+                   max(cnt)       FILTER (WHERE stage = 1) AS n1
+              FROM (SELECT e.program_id, e.stage, avg(s.score) AS avg_score, count(*) AS cnt
+                      FROM pbl4.program_exam e JOIN pbl4.program_exam_score s USING (exam_id)
+                     GROUP BY e.program_id, e.stage) e
+             GROUP BY e.program_id
         )
         SELECT coalesce(json_agg(json_build_object(
-                   'program_id', pr.program_id,
+                   'program_id', st.program_id,
                    'name',       p.program_name,
                    'type',       pt.program_type_name,
-                   'n',          pr.n1,
-                   'stages',     pr.stages,
-                   'delta',      round(pr.m3 - pr.m1, 1),
-                   'verdict',    CASE WHEN pr.m3 - pr.m1 >= 4 THEN '유지' ELSE '검토' END,
-                   'reason',     CASE WHEN pr.m3 - pr.m1 >= 4  THEN '성적 향상'
-                                      WHEN pr.m3 - pr.m1 <= -2 THEN '성적 하향'
-                                      ELSE '변화 미미' END)
-                   ORDER BY pr.m3 - pr.m1 ASC), '[]')
-          FROM prog pr
+                   'n',          st.n1,
+                   'delta',      round((st.m3 - st.m1)::NUMERIC, 1),
+                   'verdict',    CASE WHEN st.m3 - st.m1 >= 4 THEN '유지' ELSE '검토' END,
+                   'reason',     CASE WHEN st.m3 - st.m1 >= 4  THEN '성적 향상'
+                                      WHEN st.m3 - st.m1 <= -2 THEN '성적 하향'
+                                      ELSE '변화 미미' END,
+                   'sat',        round(ss.filtered_mean::NUMERIC, 2),
+                   'cost',       c.approved_cost,
+                   'cost_per',   round(c.cost_per_attendance))
+                   ORDER BY st.m3 - st.m1 ASC), '[]')
+          FROM st
           JOIN pbl3.program p USING (program_id)
           JOIN pbl3.program_type pt USING (program_type_code)
+          LEFT JOIN pbl4.mv_survey_summary ss USING (program_id)
+          LEFT JOIN pbl3.v_program_cost c  USING (program_id)
       )
     );
+END $$;
+
+-- 프로그램 성과 상세: 단계별 성적 추세(그래프용)에 만족도·비용을 함께 묶어 분석용으로 제공.
+CREATE FUNCTION pbl4.fn_admin_outcome_detail(p_token UUID, p_program_id INT) RETURNS JSON
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pbl3, pbl4 AS $$
+DECLARE a pbl4.app_account; r JSON;
+BEGIN
+    a := pbl4._auth(p_token, 'ADMIN');
+    SELECT json_build_object(
+        'program_id', p.program_id,
+        'name',       p.program_name,
+        'type',       pt.program_type_name,
+        'period',     to_char(min(ps.session_date), 'YYYY-MM-DD') || ' ~ ' || to_char(max(ps.session_date), 'YYYY-MM-DD'),
+        'stages', (SELECT json_agg(json_build_object(
+                       'stage', x.stage, 'name', x.exam_name,
+                       'date', to_char(x.exam_date, 'YYYY-MM-DD'),
+                       'mean', round(x.m, 1), 'sd', round(x.sd, 1),
+                       'hi',   round(least(100, x.m + x.sd), 1),
+                       'lo',   round(greatest(0, x.m - x.sd), 1),
+                       'n',    x.n) ORDER BY x.stage)
+                     FROM (SELECT e.stage, e.exam_name, e.exam_date,
+                                  avg(s.score) AS m, coalesce(stddev_samp(s.score), 0) AS sd, count(*) AS n
+                             FROM pbl4.program_exam e JOIN pbl4.program_exam_score s USING (exam_id)
+                            WHERE e.program_id = p.program_id
+                            GROUP BY e.stage, e.exam_name, e.exam_date) x),
+        'sat', (SELECT json_build_object('raw', round(original_mean::NUMERIC, 2),
+                       'filtered', round(filtered_mean::NUMERIC, 2),
+                       'sus', round(100 * suspicious_ratio::NUMERIC, 1), 'n', response_count)
+                  FROM pbl4.mv_survey_summary WHERE program_id = p.program_id),
+        'cost', (SELECT json_build_object('approved', approved_cost, 'attendees', unique_attendees,
+                       'per_attendance', round(cost_per_attendance),
+                       'per_satisfied', round(cost_per_satisfied))
+                   FROM pbl3.v_program_cost WHERE program_id = p.program_id)
+      )
+      INTO r
+      FROM pbl3.program p
+      JOIN pbl3.program_type pt USING (program_type_code)
+      JOIN pbl3.program_session ps USING (program_id)
+     WHERE p.program_id = p_program_id
+     GROUP BY p.program_id, p.program_name, pt.program_type_name;
+    IF r IS NULL THEN RETURN json_build_object('error', '프로그램을 찾을 수 없습니다.'); END IF;
+    RETURN r;
 END $$;
 
 CREATE FUNCTION pbl4.fn_admin_student(p_token UUID, p_student_no TEXT) RETURNS JSON
@@ -458,7 +492,28 @@ BEGIN
                        FROM pbl4.program_registration r
                        JOIN pbl3.program p USING (program_id)
                        JOIN pbl3.program_type t USING (program_type_code)
-                       JOIN pbl4.app_account acc ON acc.account_id = r.registered_by)
+                       JOIN pbl4.app_account acc ON acc.account_id = r.registered_by),
+      -- 일정 추천: 참여 예측 모델(p2_slot_forecast)에서 시간대별 기대 출석.
+      --   times = 시간대 목록(시작~종료, 전체 평균 기대 출석 순). 종료는 2시간 세션 가정.
+      --   grid = 요일×시간대 기대 출석(화면에서 선택 시간대에 맞춰 요일별로 표시).
+      'times', (SELECT coalesce(json_agg(json_build_object(
+                          'time', to_char(st, 'HH24:MI'),
+                          'end',  to_char(st + INTERVAL '2 hour', 'HH24:MI'),
+                          'exp',  round(e::NUMERIC, 0)) ORDER BY e DESC), '[]')
+                  FROM (SELECT start_time AS st, avg(predicted_attended) AS e
+                          FROM pbl3.p2_slot_forecast GROUP BY 1) a),
+      'grid', (SELECT coalesce(json_object_agg(k, v), '{}')
+                 FROM (SELECT weekday_iso || '_' || to_char(start_time, 'HH24:MI') AS k,
+                              round(avg(predicted_attended)) AS v
+                         FROM pbl3.p2_slot_forecast GROUP BY 1) g),
+      -- 달력: 이번 달 1일부터 약 4개월(월 단위로 넘겨 봄)치 날짜별 요일·시험기간 여부(fn_near_exam).
+      'cal', (SELECT json_agg(json_build_object(
+                       'd', to_char(d::DATE, 'YYYY-MM-DD'),
+                       'wd', extract(isodow FROM d)::INT,
+                       'exam', pbl3.fn_near_exam(d::DATE)) ORDER BY d)
+                FROM generate_series(date_trunc('month', current_date),
+                                     date_trunc('month', current_date) + INTERVAL '4 month' - INTERVAL '1 day',
+                                     interval '1 day') g(d))
     );
 END $$;
 
@@ -624,6 +679,7 @@ GRANT EXECUTE ON FUNCTION pbl4.fn_student_home(UUID), pbl4.fn_student_apply(UUID
 GRANT EXECUTE ON FUNCTION pbl4.fn_prof_budget(UUID) TO web_professor;
 GRANT EXECUTE ON FUNCTION pbl4.fn_admin_overview(UUID), pbl4.fn_admin_satisfaction(UUID),
                           pbl4.fn_admin_schedule(UUID), pbl4.fn_admin_outcome(UUID),
+                          pbl4.fn_admin_outcome_detail(UUID, INT),
                           pbl4.fn_admin_student(UUID, TEXT), pbl4.fn_admin_refresh(UUID),
                           pbl4.fn_admin_programs(UUID),
                           pbl4.fn_admin_create_program(UUID, TEXT, TEXT, INT, TEXT),

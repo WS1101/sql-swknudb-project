@@ -39,43 +39,16 @@
     </div>
 
 {% elif tab == 'satisfaction' %}
-    <div class="page-head flex"><div><h2>만족도 진단</h2>
-      <p class="muted">너무 빠르게 응답했거나 모든 문항에 같은 점수를 준 응답을 의심 응답으로 보고 빼서 다시 계산합니다.</p></div>
+    <div class="page-head flex"><div><h2>만족도</h2></div>
       <form method="post" action="{{ url_for('admin_refresh') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="btn line sm">다시 계산</button></form></div>
-    <div class="kpis">
-      <div class="kpi"><span>유효 응답</span><b>{{ "{:,}".format(d.total.responses) }}<small>건</small></b></div>
-      <div class="kpi"><span>원본 평균</span><b>{{ d.total.raw }}<small>/ 5</small></b></div>
-      <div class="kpi accent"><span>의심 응답 제외 평균</span><b>{{ d.total.filtered }}<small>/ 5</small></b></div>
-      <div class="kpi"><span>의심 응답</span><b>{{ d.total.suspicious }}<small>건</small></b>
-        <em>{{ (100 * d.total.suspicious / d.total.responses)|round(1) }}%</em></div>
-    </div>
-    <div class="two">
-      <div class="panel">
-        <h3 class="h3">문항 분류별 평균</h3>
-        {% for c in d.category %}
-          <div class="hbar"><span class="lbl">{{ c.name }}</span><div class="bar"><i style="width: {{ (c.avg / 5 * 100)|round }}%"></i></div><b>{{ c.avg }}</b></div>
-        {% endfor %}
-        <p class="note">운영 점수가 가장 낮습니다. 다만 재참여와의 관계는 원인이 아닐 수 있습니다(적극적인 학생이 점수를 다르게 줌).</p>
-      </div>
-      <div class="panel">
-        <h3 class="h3">읽는 법</h3>
-        <ul class="plain">
-          <li>빠른 응답: 문항당 2초 미만, 또는 같은 설문에서 하위 10%이면서 중앙값의 25% 미만</li>
-          <li>동일 점수: 모든 문항에 같은 점수</li>
-          <li>품질 점수 70 미만을 의심 응답으로 보고 평균에서 뺍니다</li>
-          <li>의심 응답 비율이 높은 프로그램은 설문 방식(현장 일괄 응답 등)을 점검합니다</li>
-        </ul>
-      </div>
-    </div>
     <div class="panel">
-      <h3 class="h3">프로그램별 <small>의심 응답 제외 평균 높은 순 · 막대는 3.0~4.5 구간을 확대</small></h3>
       <table class="tbl">
-        <thead><tr><th>프로그램</th><th class="r">응답</th><th class="r">원본</th><th>의심 제외 평균</th><th class="r">의심 비율</th></tr></thead>
+        <thead><tr><th>프로그램</th><th class="r">응답</th><th>실제 만족도</th><th>예상 만족도 <small>의심 제외</small></th></tr></thead>
         <tbody>{% for p in d.programs %}
-          <tr><td>{{ p.name }}</td><td class="r">{{ p.n }}</td><td class="r">{{ p.raw }}</td>
-            <td><div class="hbar in"><div class="bar"><i style="width: {{ [[((p.filtered - 3) / 1.5 * 100)|round, 2]|max, 100]|min }}%"></i></div><b>{{ p.filtered }}</b></div></td>
-            <td class="r {% if p.sus >= 12 %}hot{% endif %}">{{ p.sus }}%</td></tr>
+          <tr{% if p.drop >= 0.2 %} class="hotrow"{% endif %}><td>{{ p.name }}</td><td class="r">{{ p.n }}</td>
+            <td><div class="hbar in"><div class="bar"><i style="width: {{ [[((p.raw - 3) / 1.5 * 100)|round, 2]|max, 100]|min }}%"></i></div><b>{{ p.raw }}</b></div></td>
+            <td><div class="hbar in"><div class="bar{% if p.drop >= 0.03 %} warnbar{% endif %}"><i style="width: {{ [[((p.filtered - 3) / 1.5 * 100)|round, 2]|max, 100]|min }}%"></i></div><b>{{ p.filtered }}</b>{% if p.drop >= 0.1 %}<span class="muted small"> 의심 {{ p.rm }}건</span>{% endif %}</div></td></tr>
         {% endfor %}</tbody>
       </table>
     </div>
@@ -113,39 +86,74 @@
     {% endfor %}
     <p class="note">예측은 2026-09 이전 회차로 학습한 모델이 이후 회차 신청 인원을 평균 13명 차이로 맞힌 결과에 기반합니다. 18:30 추천은 가상 시간표에 저녁 수업이 없기 때문이며, 실제 운영 시에는 실제 시간표로 다시 학습해야 합니다.</p>
 
-{% elif tab == 'outcome' %}
-    <div class="page-head"><h2>프로그램 성과</h2>
-      <p class="muted">일정 기간 운영되는 교육형 프로그램의 1차·2차·최종 시험 성적을 봅니다. 수강생 전체 평균과 표준편차(±1σ 음영)의 변화로 성적이 오르는지·제자리인지·내려가는지 한눈에 확인하고, 프로그램 유지 여부를 검토합니다.</p></div>
-    {% if not d.programs %}
-      <div class="panel"><p class="muted">성적 시험 데이터가 있는 프로그램이 없습니다.</p></div>
-    {% endif %}
-    {% for p in d.programs %}
-    <div class="panel outcome {% if p.verdict == '검토' %}review{% else %}keep{% endif %}">
-      <div class="outcome-head">
-        <div>
-          <b>{{ p.name }}</b> <span class="muted small">{{ p.type }} · 수강 {{ p.n }}명</span>
-        </div>
-        <div class="verdict">
-          <span class="delta {% if p.delta > 0 %}up{% elif p.delta < 0 %}down{% endif %}">
-            1차→최종 {% if p.delta > 0 %}+{% endif %}{{ p.delta }}점</span>
-          <span class="tag {% if p.verdict == '검토' %}warn{% else %}ok{% endif %}">{{ p.verdict }} · {{ p.reason }}</span>
-        </div>
+{% elif tab == 'outcome' and d.stages %}
+    {# ----- 상세: 성적 추세 그래프 + 만족도 + 비용 ----- #}
+    <div class="page-head flex"><div>
+        <h2>{{ d.name }}</h2>
+        <p class="muted">{{ d.type }} · 운영 {{ d.period }}</p>
       </div>
-      <div class="chart short" data-chart='{{ {"labels": p.stages|map(attribute="name")|list,
+      <a class="btn line sm" href="{{ url_for('admin_page', tab='outcome') }}">← 목록</a></div>
+    <div class="panel">
+      <h3 class="h3">성적 변화 <small>수강생 평균과 ±1σ(표준편차) 구간</small></h3>
+      <div class="chart" data-chart='{{ {"labels": d.stages|map(attribute="name")|list,
           "unit": "점", "min": 40, "max": 100, "labelsOn": [0, 1, 2],
-          "series": [{"name": "평균+1σ", "kind": "line", "dash": true, "color": "#c7d2e6", "values": p.stages|map(attribute="hi")|list},
-                     {"name": "평균", "kind": "line", "color": "#1f4ea3", "values": p.stages|map(attribute="mean")|list},
-                     {"name": "평균−1σ", "kind": "line", "dash": true, "color": "#c7d2e6", "values": p.stages|map(attribute="lo")|list}]}|tojson }}'></div>
+          "series": [{"name": "평균+1σ", "kind": "line", "dash": true, "color": "#c7d2e6", "values": d.stages|map(attribute="hi")|list},
+                     {"name": "평균", "kind": "line", "color": "#1f4ea3", "values": d.stages|map(attribute="mean")|list},
+                     {"name": "평균−1σ", "kind": "line", "dash": true, "color": "#c7d2e6", "values": d.stages|map(attribute="lo")|list}]}|tojson }}'></div>
       <table class="tbl">
-        <thead><tr><th>단계</th><th>시험일</th><th class="r">평균</th><th class="r">표준편차</th><th class="r">±1σ 구간</th></tr></thead>
-        <tbody>{% for s in p.stages %}
-          <tr><td>{{ s.name }}</td><td>{{ s.date }}</td><td class="r"><b>{{ s.mean }}</b></td>
+        <thead><tr><th>단계</th><th>시험일</th><th class="r">응시</th><th class="r">평균</th><th class="r">표준편차</th><th class="r">±1σ 구간</th></tr></thead>
+        <tbody>{% for s in d.stages %}
+          <tr><td>{{ s.name }}</td><td>{{ s.date }}</td><td class="r">{{ s.n }}</td><td class="r"><b>{{ s.mean }}</b></td>
               <td class="r">{{ s.sd }}</td><td class="r muted">{{ s.lo }} ~ {{ s.hi }}</td></tr>
         {% endfor %}</tbody>
       </table>
     </div>
-    {% endfor %}
-    <p class="note">판정 기준: 최종 평균 − 1차 평균이 +4점 이상이면 성적이 뚜렷이 올라 <b>유지</b>, −2점 이하면 내려가 <b>검토</b>, 그 사이는 변화가 미미해 <b>검토</b> 대상으로 봅니다. 표준편차는 수강생 간 성적 편차로, 평균이 올라도 편차가 크면 일부 학생이 뒤처지고 있다는 신호입니다.</p>
+    <div class="two">
+      <div class="panel"><h3 class="h3">만족도</h3>
+        {% if d.sat %}
+        <div class="kpis in">
+          <div class="kpi"><span>실제 만족도</span><b>{{ d.sat.raw }}<small>/ 5</small></b></div>
+          <div class="kpi accent"><span>예상 만족도 <em>의심 제외</em></span><b>{{ d.sat.filtered }}<small>/ 5</small></b></div>
+          <div class="kpi"><span>응답 · 의심</span><b>{{ d.sat.n }}<small>건</small></b><em>{{ d.sat.sus }}%</em></div>
+        </div>
+        {% else %}<p class="muted">만족도 응답이 없습니다.</p>{% endif %}
+      </div>
+      <div class="panel"><h3 class="h3">투입 비용</h3>
+        {% if d.cost %}
+        <div class="kpis in">
+          <div class="kpi"><span>승인 지출</span><b>{{ "{:,}".format((d.cost.approved/10000)|round|int) }}<small>만원</small></b></div>
+          <div class="kpi"><span>참여 1인당</span><b>{{ won(d.cost.per_attendance) }}</b></div>
+          <div class="kpi"><span>고유 참여</span><b>{{ d.cost.attendees }}<small>명</small></b></div>
+        </div>
+        {% else %}<p class="muted">지출 내역이 없습니다.</p>{% endif %}
+      </div>
+    </div>
+    <p class="note">성적이 오르는데 만족도도 높고 1인당 비용이 적정하면 유지가 설득력 있습니다. 성적 변화가 작거나 내려가고 비용이 크면 운영 방식·강사·커리큘럼을 재검토하세요.</p>
+
+{% elif tab == 'outcome' %}
+    {# ----- 목록: 성과 요약 + 만족도 + 비용 ----- #}
+    <div class="page-head"><h2>프로그램 성과</h2>
+      <p class="muted">일정 기간 운영되는 교육형 프로그램의 성적 변화(1차→최종)에 만족도·투입 비용을 함께 모았습니다. 프로그램을 누르면 단계별 성적 추세 그래프와 상세를 볼 수 있습니다. 검토가 필요한 순서로 정렬됩니다.</p></div>
+    {% if not d.programs %}
+      <div class="panel"><p class="muted">성적 시험 데이터가 있는 프로그램이 없습니다.</p></div>
+    {% else %}
+    <div class="panel">
+      <table class="tbl rowlink">
+        <thead><tr><th>프로그램</th><th class="r">수강</th><th class="r">성적 변화</th><th>판정</th><th class="r">만족도</th><th class="r">승인 지출</th><th class="r">1인당</th></tr></thead>
+        <tbody>{% for p in d.programs %}
+          <tr onclick="location.href='{{ url_for('admin_page', tab='outcome', pid=p.program_id) }}'">
+            <td><b>{{ p.name }}</b><span class="muted small"> {{ p.type }}</span></td>
+            <td class="r">{{ p.n }}</td>
+            <td class="r {% if p.delta > 0 %}up{% elif p.delta < 0 %}down{% endif %}">{% if p.delta > 0 %}+{% endif %}{{ p.delta }}점</td>
+            <td><span class="tag {% if p.verdict == '검토' %}warn{% else %}ok{% endif %}">{{ p.verdict }} · {{ p.reason }}</span></td>
+            <td class="r">{{ p.sat }}</td>
+            <td class="r">{{ "{:,}".format((p.cost/10000)|round|int) }}만원</td>
+            <td class="r muted">{{ won(p.cost_per) }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+    <p class="note">성적 변화 = 최종 평균 − 1차 평균. +4점 이상 유지, −2점 이하 하향 검토, 그 사이는 변화 미미로 검토. 만족도는 의심 응답을 뺀 예상 만족도입니다.</p>
+    {% endif %}
 
 {% elif tab == 'finance' %}
     <div class="page-head"><h2>예산 관리</h2>
@@ -302,8 +310,7 @@
     </div>
 
 {% elif tab == 'register' %}
-    <div class="page-head"><h2>프로그램 등록</h2>
-      <p class="muted">새 프로그램을 등록합니다. 등록하면 프로그램 목록과 예산 집계에 바로 반영됩니다.</p></div>
+    <div class="page-head"><h2>프로그램 등록</h2></div>
     <div class="two reg">
       <form class="panel reg-form" method="post" action="{{ url_for('admin_register') }}">
         <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -316,21 +323,109 @@
           <label>정원<input name="capacity" type="number" min="1" max="1000" value="40" required></label>
           <label>주관<input name="organizer" placeholder="예: SW중심대학사업단"></label>
         </div>
+        <div id="pickwrap" class="pick muted small">달력에서 시작일과 종료일을 차례로 누르면 운영 기간이 잡힙니다.</div>
         <button class="btn" type="submit">등록</button>
-        <p class="small muted">등록 즉시 운영 현황 기록에 남고, 예산 효율·프로그램 목록에 집계됩니다.</p>
       </form>
       <div class="panel">
-        <h3 class="h3">최근 등록한 프로그램 <small>전체 {{ d.total }}개</small></h3>
-        {% if d.registered %}
-        <table class="tbl">
-          <thead><tr><th>이름</th><th>유형</th><th class="r">정원</th><th>등록</th></tr></thead>
-          <tbody>{% for p in d.registered %}
-            <tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td class="r">{{ p.cap }}</td><td class="muted">{{ p.at }}</td></tr>
-          {% endfor %}</tbody>
-        </table>
-        {% else %}<p class="muted">아직 웹에서 등록한 프로그램이 없습니다. 왼쪽 양식으로 등록해 보세요.</p>{% endif %}
+        <div class="timebar">
+          <label>시간 <small class="muted">1시간 단위</small></label>
+          <select id="t1"></select><span class="tilde">~</span><select id="t2"></select>
+        </div>
+        <div class="calnav"><button type="button" id="prev" class="btn line sm">◀</button>
+          <b id="monlbl"></b><button type="button" id="next" class="btn line sm">▶</button></div>
+        <div id="cal" class="cal bookcal" data-grid='{{ d.grid|tojson }}' data-cal='{{ d.cal|tojson }}'></div>
+        <div class="heatleg"><span class="muted small">예상 출석</span>
+          <span class="hl h1"></span><span class="hl h2"></span><span class="hl h3"></span><span class="hl h4"></span><span class="hl h5"></span>
+          <span class="muted small">적음 → 많음</span><span class="hl exam"></span><span class="muted small">시험기간</span></div>
       </div>
     </div>
+    <div class="panel">
+      <h3 class="h3">최근 등록한 프로그램 <small>전체 {{ d.total }}개</small></h3>
+      {% if d.registered %}
+      <table class="tbl">
+        <thead><tr><th>이름</th><th>유형</th><th class="r">정원</th><th>등록</th></tr></thead>
+        <tbody>{% for p in d.registered %}
+          <tr><td>{{ p.name }}</td><td>{{ p.type }}</td><td class="r">{{ p.cap }}</td><td class="muted">{{ p.at }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      {% else %}<p class="muted">아직 웹에서 등록한 프로그램이 없습니다. 왼쪽 양식으로 등록해 보세요.</p>{% endif %}
+    </div>
+    <script>(function(){
+      var el=document.getElementById('cal'); if(!el) return;
+      var WD=['','월','화','수','목','금','토','일'];
+      var grid=JSON.parse(el.dataset.grid||'{}'), cal=JSON.parse(el.dataset.cal||'[]');
+      var t1=document.getElementById('t1'), t2=document.getElementById('t2'),
+          prev=document.getElementById('prev'), next=document.getElementById('next'),
+          monlbl=document.getElementById('monlbl'), pick=document.getElementById('pickwrap');
+      var today = cal.length ? cal.filter(function(c){return !c.exam;}) : [];
+      var todayStr = (new Date()).toISOString().slice(0,10);
+      // 시간 옵션 09:00~21:00 (1시간 단위). 추천 시간대(모델 상위)는 ★ 표시.
+      var recHours = {18:1, 16:1, 10:1};  // 모델 상위 슬롯(18:30·16:00·10:30)에 해당하는 시
+      function hhmm(h){ return (h<10?'0':'')+h+':00'; }
+      function fillTimes(selStart){
+        var o1='', o2='';
+        for(var h=9; h<=21; h++){ var star=recHours[h]?' ★':'';
+          o1+='<option value="'+h+'"'+(h===18?' selected':'')+'>'+hhmm(h)+star+'</option>';
+          o2+='<option value="'+h+'"'+(h===20?' selected':'')+'>'+hhmm(h)+star+'</option>'; }
+        t1.innerHTML=o1; t2.innerHTML=o2;
+      }
+      fillTimes();
+      // 선택 시작 시(09~21) → 모델 슬롯으로 매핑해 기대출석 조회
+      function slotOf(h){ return h<=12?'10:30': h==13?'13:00': h<=15?'14:30': h<=17?'16:00':'18:30'; }
+      function expFor(wd, h){ if(wd>5) return null; var v=grid[wd+'_'+slotOf(h)]; return (v==null?null:v); }
+      function heat(e){ return e==null?0: e>=43?5: e>=39?4: e>=35?3: e>=31?2:1; }
+      // 달(月) 목록
+      var months=[]; cal.forEach(function(c){ var m=c.d.slice(0,7); if(months.indexOf(m)<0) months.push(m); });
+      var mi=0;
+      var selStart=null, selEnd=null;
+      function inRange(ds){ if(!selStart) return false; var e=selEnd||selStart;
+        return ds>=selStart && ds<=e; }
+      function render(){
+        var h=+t1.value, mon=months[mi], first=cal.find(function(c){return c.d.slice(0,7)===mon;});
+        monlbl.textContent = mon.slice(0,4)+'년 '+(+mon.slice(5,7))+'월';
+        prev.disabled=(mi===0); next.disabled=(mi===months.length-1);
+        var html='<div class="calgrid">';
+        for(var w=1;w<=7;w++) html+='<div class="calhd">'+WD[w]+'</div>';
+        for(var i=0;i<first.wd-1;i++) html+='<div class="calcell empty"></div>';
+        cal.filter(function(c){return c.d.slice(0,7)===mon;}).forEach(function(c){
+          var past=c.d<todayStr, e=expFor(c.wd, h), cls='calcell day';
+          if(c.exam){ cls+=' exam'; }
+          else if(c.wd<=5 && e!=null){ cls+=' h'+heat(e); }
+          else { cls+=' off'; }
+          if(past) cls+=' past';
+          if(inRange(c.d)) cls+=' inrange';
+          if(c.d===selStart) cls+=' rstart';
+          if(c.d===selEnd) cls+=' rend';
+          var clickable=!past&&!c.exam&&c.wd<=5;
+          html+='<div class="'+cls+'"'+(clickable?' data-d="'+c.d+'"':'')+'>'
+              +'<span>'+parseInt(c.d.slice(8),10)+'</span>'
+              +(clickable&&e!=null?'<em>'+e+'</em>':(c.exam?'<em class="x">시험</em>':''))+'</div>';
+        });
+        html+='</div>'; el.innerHTML=html;
+        el.querySelectorAll('.calcell[data-d]').forEach(function(cell){
+          cell.addEventListener('click',function(){ click(cell.dataset.d); });
+        });
+      }
+      function click(d){
+        if(!selStart || selEnd || d<selStart){ selStart=d; selEnd=null; }
+        else { selEnd=d; }
+        summary(); render();
+      }
+      function dcount(a,b){ return Math.round((new Date(b)-new Date(a))/86400000)+1; }
+      function summary(){
+        if(!selStart){ pick.className='pick muted small'; pick.innerHTML='달력에서 시작일과 종료일을 차례로 누르면 운영 기간이 잡힙니다.'; return; }
+        var s=hhmm(+t1.value), e=hhmm(+t2.value); pick.className='pick small';
+        if(!selEnd){ pick.innerHTML='시작일 <b>'+selStart+'</b> · 종료일을 눌러 기간을 정하세요 · 매일 '+s+'~'+e; }
+        else { pick.innerHTML='운영 기간 <b>'+selStart+' ~ '+selEnd+'</b> ('+dcount(selStart,selEnd)+'일) · 매일 <b>'+s+'~'+e+'</b>'; }
+      }
+      prev.addEventListener('click',function(){ if(mi>0){mi--; render();} });
+      next.addEventListener('click',function(){ if(mi<months.length-1){mi++; render();} });
+      t1.addEventListener('change',function(){ if(+t2.value<=+t1.value) t2.value=Math.min(21,+t1.value+1); summary(); render(); });
+      t2.addEventListener('change',function(){ if(+t2.value<=+t1.value) t2.value=Math.min(21,+t1.value+1); summary(); });
+      // 첫 화면: 오늘이 든 달부터
+      var cm=todayStr.slice(0,7); var idx=months.indexOf(cm); if(idx>=0) mi=idx;
+      render();
+    })();</script>
 {% endif %}
 
   </div>

@@ -388,3 +388,78 @@ form { margin: 0; }
 .outcome .delta { font-size: 13px; font-weight: 700; color: var(--sub); }
 .outcome .delta.up { color: #13866f; }
 .outcome .delta.down { color: var(--warn); }
+
+/* 만족도: 예상(보정) 만족도가 실제보다 낮을 때 막대 강조 */
+.hbar .bar.warnbar i { background: var(--warn); }
+
+/* 프로그램 성과: 클릭 가능한 행 + 성적 증감 색 */
+.tbl.rowlink tbody tr { cursor: pointer; }
+.tbl.rowlink tbody tr:hover { background: var(--row-hover, #f3f6fc); }
+.tbl td.up { color: #13866f; font-weight: 700; }
+.tbl td.down { color: var(--warn); font-weight: 700; }
+.kpis.in { margin: 0; }
+
+/* 프로그램 등록: 추천 일정 달력 */
+.slotchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.slotchip { font-size: 12px; padding: 3px 9px; border-radius: 12px; border: 1px solid var(--line); }
+.slotchip.strong { background: #e7f5ef; border-color: #13866f; color: #0f6f5b; }
+.slotchip.ok { background: #eaf0fb; border-color: #c7d2e6; color: #1f4ea3; }
+.cal { margin-top: 4px; }
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.calhd { text-align: center; font-size: 11px; color: var(--sub); padding: 2px 0; }
+.calcell { min-height: 46px; border: 1px solid var(--line); border-radius: 4px; padding: 3px 4px; font-size: 12px; position: relative; }
+.calcell.empty { border: none; }
+.calcell > span { color: var(--sub); font-size: 11px; }
+.calcell em { display: block; font-style: normal; font-size: 10px; line-height: 1.15; margin-top: 2px; font-weight: 700; }
+.calcell.strong { background: #e7f5ef; border-color: #13866f; cursor: pointer; }
+.calcell.strong em { color: #0f6f5b; }
+.calcell.ok { background: #eef3fc; border-color: #9fb6e0; cursor: pointer; }
+.calcell.ok em { color: #1f4ea3; }
+.calcell.exam { background: #f1f1f3; color: #9aa0a6; }
+.calcell.exam em { color: #9aa0a6; font-weight: 400; }
+.calcell.sel { outline: 2px solid var(--accent, #1f4ea3); outline-offset: 0; }
+.calcell.past { opacity: .35; cursor: default !important; }
+.pick { margin: 8px 0; padding: 7px 10px; border: 1px dashed var(--line); border-radius: 4px; }
+.lg-strong { color: #0f6f5b; } .lg-ok { color: #1f4ea3; } .lg-exam { color: #9aa0a6; }
+
+/* 만족도: 의심 영향 큰 프로그램 강조 */
+.flagwrap { border-left: 4px solid var(--warn); }
+.flagcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.flagcard { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: #fff8f4; }
+.fc-name { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.fc-move { font-size: 20px; display: flex; align-items: baseline; gap: 6px; }
+.fc-move .arrow { color: var(--sub); font-size: 15px; }
+.fc-move .down { color: var(--warn); }
+.fc-move .dropamt { font-size: 13px; color: var(--warn); font-weight: 700; margin-left: auto; }
+.tbl tr.hotrow { background: #fff8f4; }
+
+/* 프로그램 등록: 예약식 달력(heat + 기간 선택 + 월 넘김) */
+.timebar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.timebar .tilde { color: var(--sub); }
+.timebar select { padding: 5px 8px; }
+.calnav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+.calnav b { min-width: 110px; text-align: center; font-size: 14px; }
+.calnav .btn[disabled] { opacity: .3; cursor: default; }
+.bookcal .calcell { min-height: 44px; text-align: left; }
+.bookcal .calcell.day { cursor: pointer; }
+.bookcal .calcell em { font-size: 11px; font-weight: 700; color: #0f5132; }
+.bookcal .calcell em.x { color: #9aa0a6; font-weight: 400; }
+.bookcal .calcell.off { background: #fafafa; color: #c3c7cc; cursor: default; }
+.bookcal .calcell.exam { background: #f1f1f3; color: #9aa0a6; cursor: default; }
+.bookcal .calcell.past { opacity: .3; cursor: default; }
+/* heat 단계 (적음→많음) */
+.bookcal .h1 { background: #eef4f0; }
+.bookcal .h2 { background: #d9ece1; }
+.bookcal .h3 { background: #b4ddc6; }
+.bookcal .h4 { background: #83cda6; }
+.bookcal .h5 { background: #4bb487; }
+.bookcal .h4 em, .bookcal .h5 em { color: #0b3d28; }
+/* 기간 선택 */
+.bookcal .calcell.inrange { outline: 2px solid #1f4ea3; outline-offset: -2px; }
+.bookcal .calcell.rstart, .bookcal .calcell.rend { box-shadow: inset 0 0 0 2px #1f4ea3; }
+.bookcal .calcell.rstart { background: #1f4ea3; color: #fff; }
+.bookcal .calcell.rstart em, .bookcal .calcell.rstart span { color: #fff; }
+.heatleg { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.heatleg .hl { width: 16px; height: 12px; border-radius: 2px; display: inline-block; border: 1px solid var(--line); }
+.heatleg .hl.h1 { background:#eef4f0;} .heatleg .hl.h2{background:#d9ece1;} .heatleg .hl.h3{background:#b4ddc6;}
+.heatleg .hl.h4 { background:#83cda6;} .heatleg .hl.h5{background:#4bb487;} .heatleg .hl.exam{background:#f1f1f3;}

@@ -219,8 +219,8 @@ def prof_page():
 # ---------------------------------------------------------------------------
 # LNB 그룹: (그룹명, [(탭키, 라벨), ...])
 ADMIN_GROUPS = [
-    ("운영 분석", [("overview", "운영 현황"), ("satisfaction", "만족도 진단"),
-                 ("schedule", "회차 일정 점검"), ("outcome", "프로그램 성과"), ("finance", "예산 관리")]),
+    ("운영 분석", [("overview", "운영 현황"), ("satisfaction", "만족도"),
+                 ("outcome", "프로그램 성과"), ("finance", "예산 관리")]),
     ("운영 관리", [("register", "프로그램 등록")]),
     ("학생 관리", [("student", "학생 조회"), ("changes", "회원정보 변경 내역")]),
 ]
@@ -243,13 +243,16 @@ def admin_page():
     if tab not in dict(ADMIN_TABS):
         abort(404)
     no = request.args.get("no", "").strip()
+    pid = request.args.get("pid", "").strip()
     if tab == "student":
         d = call("pbl4.fn_admin_student(:'token'::uuid, :'no')", no=no) if no else None
     elif tab == "register":
         d = call("pbl4.fn_admin_programs(:'token'::uuid)")
+    elif tab == "outcome" and pid.isdigit():
+        d = call("pbl4.fn_admin_outcome_detail(:'token'::uuid, :'pid'::int)", pid=pid)
     else:
         d = call(f"pbl4.fn_admin_{tab}(:'token'::uuid)")
-    return render_template("admin.html", tab=tab, groups=ADMIN_GROUPS, tabs=ADMIN_TABS, d=d, no=no,
+    return render_template("admin.html", tab=tab, groups=ADMIN_GROUPS, tabs=ADMIN_TABS, d=d, no=no, pid=pid,
                            ptypes=PROGRAM_TYPES, bitems=BUDGET_ITEMS, pitems=PROF_ITEMS, subjects=SUBJECT_TYPES,
                            today=date.today().isoformat())
 
