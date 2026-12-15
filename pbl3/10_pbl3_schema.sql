@@ -1,15 +1,5 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 10_pbl3_schema.sql : PBL3 분석용 가상 세계(pbl3) + 정답지(pbl3_truth)
--- 담당: 서우진
---
--- 설계 원칙
---   1. public(미션2)에 의존하지 않는 독립 스키마. reset.sql이 public을 지워도 영향 없음.
---   2. 테이블·컬럼 이름은 public과 같게 맞춘다 → 다음 과제에서 public으로 merge할 때
---      그대로 옮길 수 있다. public에 없는 컬럼은 "확장" 주석으로 표시.
---   3. 생성기에 심어둔 정답(잠재 변수·효과 계수)은 pbl3_truth에만 둔다.
---      분석·모델은 pbl3만 읽고, pbl3_truth는 "모델이 정답을 얼마나 복원했는지" 채점할 때만 쓴다.
---   4. 재실행 시 두 스키마를 통째로 지우고 다시 만든다 (IF NOT EXISTS로 FK가 빠진 채 남는 문제 방지).
 
 DROP SCHEMA IF EXISTS pbl3_truth CASCADE;
 DROP SCHEMA IF EXISTS pbl3 CASCADE;
@@ -21,9 +11,6 @@ COMMENT ON SCHEMA pbl3_truth IS 'PBL3 생성기 정답지(잠재 변수·효과 
 
 SET search_path = pbl3, public;
 
--- =====================================================================
--- 기준정보
--- =====================================================================
 CREATE TABLE pbl3.campus (
     campus_code  VARCHAR(10)  PRIMARY KEY,
     campus_name  VARCHAR(100) NOT NULL
@@ -39,7 +26,6 @@ CREATE TABLE pbl3.department (
 );
 CREATE INDEX ix_p3_department_campus ON pbl3.department (campus_code);
 
--- 학기: public.academic_term과 동일. 1 → S → 2 → W 로 빈틈없이 정의
 CREATE TABLE pbl3.academic_term (
     term_id     INT        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     term_year   SMALLINT   NOT NULL,
@@ -52,7 +38,6 @@ CREATE TABLE pbl3.academic_term (
     CONSTRAINT ex_p3_term_no_overlap EXCLUDE USING gist (daterange(start_date, end_date, '[]') WITH &&)
 );
 
--- 시험기간 (확장)
 CREATE TABLE pbl3.academic_event (
     event_id    INT         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_name  VARCHAR(80) NOT NULL,
@@ -80,11 +65,6 @@ CREATE TABLE pbl3.budget_item (
     item_name VARCHAR(100) NOT NULL
 );
 
--- =====================================================================
--- 학생
--- =====================================================================
--- public.student와 같은 컬럼 (연락처·이메일·누적마일리지 제외).
--- grade는 기준일(generation_meta.as_of_date) 기준 학년. 과거 시점 학년은 fn_grade_at으로 계산.
 CREATE TABLE pbl3.student (
     student_no          VARCHAR(20) PRIMARY KEY,
     dept_code           VARCHAR(10) NOT NULL,
@@ -103,7 +83,6 @@ CREATE TABLE pbl3.student (
 );
 CREATE INDEX ix_p3_student_dept ON pbl3.student (dept_code);
 
--- SMS 수신 변경 이력 (public.student_info_change_request와 같은 구조, 승인된 건만 생성)
 CREATE TABLE pbl3.student_info_change_request (
     request_id    BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     student_no    VARCHAR(20)  NOT NULL,
@@ -119,7 +98,6 @@ CREATE TABLE pbl3.student_info_change_request (
 );
 CREATE INDEX ix_p3_sicr_student ON pbl3.student_info_change_request (student_no);
 
--- 학과·학년·학기별 전공 수업 시간표 (확장). 개인 시간표가 아닌 교육과정 공개 정보 수준
 CREATE TABLE pbl3.course_timetable (
     course_id    INT         GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     dept_code    VARCHAR(10) NOT NULL,
@@ -138,10 +116,6 @@ CREATE TABLE pbl3.course_timetable (
 );
 CREATE INDEX ix_p3_course_term ON pbl3.course_timetable (term_id);
 
--- =====================================================================
--- 프로그램·회차·참여
--- =====================================================================
--- program = 하나의 시리즈. 회차는 program_session
 CREATE TABLE pbl3.program (
     program_id        INT          GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     program_type_code VARCHAR(20)  NOT NULL,
@@ -200,9 +174,6 @@ CREATE TABLE pbl3.program_participant (
 );
 CREATE INDEX ix_p3_participant_student ON pbl3.program_participant (student_no, attendance_status);
 
--- =====================================================================
--- 만족도 (public 구조와 동일, 조사가 회차 단위라는 점만 확장)
--- =====================================================================
 CREATE TABLE pbl3.survey (
     survey_id   INT          GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     program_id  INT          NOT NULL,
@@ -268,9 +239,6 @@ CREATE TABLE pbl3.survey_response_detail (
 );
 CREATE INDEX ix_p3_detail_question ON pbl3.survey_response_detail (question_id);
 
--- =====================================================================
--- 지출 (public.expenditure의 프로그램 연관 부분만. session_id는 확장)
--- =====================================================================
 CREATE TABLE pbl3.expenditure (
     expenditure_id   BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     program_id       INT          NOT NULL,
@@ -290,23 +258,17 @@ CREATE TABLE pbl3.expenditure (
 CREATE INDEX ix_p3_exp_program ON pbl3.expenditure (program_id);
 CREATE INDEX ix_p3_exp_session ON pbl3.expenditure (session_id);
 
--- 생성 메타 (기준일)
 CREATE TABLE pbl3.generation_meta (
     as_of_date    DATE        NOT NULL,
     generator_ver VARCHAR(20) NOT NULL,
     generated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- =====================================================================
--- 분석 공통 함수 (분석·모델이 같은 기준으로 계산하도록 한 곳에 둔다)
--- =====================================================================
--- 학년도: 3월 시작
 CREATE FUNCTION pbl3.fn_academic_year(p_date DATE) RETURNS INT
 LANGUAGE sql IMMUTABLE AS $$
     SELECT EXTRACT(YEAR FROM p_date)::INT - CASE WHEN EXTRACT(MONTH FROM p_date) < 3 THEN 1 ELSE 0 END
 $$;
 
--- 특정 일자의 학년. 재학 범위(1~4) 밖이면 NULL
 CREATE FUNCTION pbl3.fn_grade_at(p_admission_date DATE, p_admission_type TEXT, p_date DATE) RETURNS INT
 LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE WHEN g BETWEEN 1 AND 4 THEN g END
@@ -315,7 +277,6 @@ LANGUAGE sql IMMUTABLE AS $$
      WHERE p_date >= p_admission_date
 $$;
 
--- 회차 시간에 해당 학과·학년의 전공 수업이 겹치는가
 CREATE FUNCTION pbl3.fn_class_conflict(p_dept TEXT, p_grade INT, p_date DATE, p_start TIME, p_end TIME)
 RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
     SELECT EXISTS (
@@ -328,7 +289,6 @@ RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
            AND p_start < ct.end_time AND p_end > ct.start_time)
 $$;
 
--- 시험기간 전후 3일 포함 여부
 CREATE FUNCTION pbl3.fn_near_exam(p_date DATE) RETURNS BOOLEAN
 LANGUAGE sql STABLE AS $$
     SELECT EXISTS (SELECT 1 FROM pbl3.academic_event e
@@ -336,19 +296,13 @@ LANGUAGE sql STABLE AS $$
                       AND p_date BETWEEN e.start_date - 3 AND e.end_date + 3)
 $$;
 
--- 정규학기(1·2학기) 수업기간 여부. 아니면 방학
 CREATE FUNCTION pbl3.fn_in_semester(p_date DATE) RETURNS BOOLEAN
 LANGUAGE sql STABLE AS $$
     SELECT EXISTS (SELECT 1 FROM pbl3.academic_term t
                     WHERE t.term_code IN ('1', '2') AND p_date BETWEEN t.start_date AND t.end_date)
 $$;
 
--- =====================================================================
--- 정답지 (pbl3_truth)
--- =====================================================================
--- 효과 계수: 한 행짜리 표. 컬럼 하나가 생성기에 심은 효과 하나 (로지스틱 회귀 계수 단위)
 CREATE TABLE pbl3_truth.coef (
-    -- 신청 확률 logit
     reg_intercept        NUMERIC NOT NULL,
     reg_engagement       NUMERIC NOT NULL,
     reg_class_conflict   NUMERIC NOT NULL,
@@ -367,7 +321,6 @@ CREATE TABLE pbl3_truth.coef (
     reg_evening          NUMERIC NOT NULL,   -- 18시 이후 시작
     reg_mileage_per_pt   NUMERIC NOT NULL,
     reg_program_appeal   NUMERIC NOT NULL,
-    -- 출석 확률 logit (신청자 중)
     att_intercept        NUMERIC NOT NULL,
     att_engagement       NUMERIC NOT NULL,
     att_class_conflict   NUMERIC NOT NULL,
@@ -376,7 +329,6 @@ CREATE TABLE pbl3_truth.coef (
     att_cross_campus     NUMERIC NOT NULL,
     att_evening          NUMERIC NOT NULL,
     cancel_rate          NUMERIC NOT NULL,   -- 신청자 중 사전 취소 비율
-    -- 만족도 (실제 만족도 = 평균 + 품질 효과 + 성향 효과 + 개인 잡음)
     sat_mean_content     NUMERIC NOT NULL,
     sat_mean_instructor  NUMERIC NOT NULL,
     sat_mean_operation   NUMERIC NOT NULL,
@@ -390,7 +342,6 @@ CREATE TABLE pbl3_truth.coef (
     sat_noise_sd         NUMERIC NOT NULL,
     straightline_base    NUMERIC NOT NULL,   -- 모든 문항 같은 점수 응답 확률
     straightline_low_eng NUMERIC NOT NULL,   -- 적극성 낮은 학생 추가 확률
-    -- 학생 잠재 변수
     eng_transfer_dai     NUMERIC NOT NULL,   -- 신관캠(DAI) 편입생 적극성 (숨겨진 소외 집단)
     eng_fading_drop      NUMERIC NOT NULL,   -- 이탈 학생의 이탈 이후 적극성 감소
     fading_ratio         NUMERIC NOT NULL
@@ -398,7 +349,6 @@ CREATE TABLE pbl3_truth.coef (
 
 COMMENT ON TABLE pbl3_truth.coef IS '생성기 효과 계수. 모델 복원 정확도 채점용 정답';
 
--- 프로그램 유형 × 학년 선호 (logit 가산)
 CREATE TABLE pbl3_truth.type_grade_affinity (
     program_type_code VARCHAR(20) NOT NULL,
     grade             SMALLINT    NOT NULL,
@@ -422,7 +372,6 @@ CREATE TABLE pbl3_truth.program_latent (
     CONSTRAINT fk_p3t_program FOREIGN KEY (program_id) REFERENCES pbl3.program (program_id)
 );
 
--- 출석자의 실제(관측되지 않은) 만족도. 응답 여부와 무관하게 모든 출석자에게 존재
 CREATE TABLE pbl3_truth.attendee_satisfaction (
     session_id      INT         NOT NULL,
     student_no      VARCHAR(20) NOT NULL,
@@ -436,7 +385,6 @@ CREATE TABLE pbl3_truth.attendee_satisfaction (
     CONSTRAINT pk_p3t_sat PRIMARY KEY (session_id, student_no)
 );
 
--- 생성기 내부 난수 (md5 기반, 실행 순서와 무관하게 같은 값)
 CREATE FUNCTION pbl3_truth.fn_u(p_key TEXT) RETURNS DOUBLE PRECISION
 LANGUAGE sql IMMUTABLE AS $$
     SELECT (('x' || substr(md5(p_key), 1, 8))::bit(32)::bigint + 0.5) / 4294967296.0
@@ -450,7 +398,6 @@ $$;
 CREATE FUNCTION pbl3_truth.fn_sigmoid(x DOUBLE PRECISION) RETURNS DOUBLE PRECISION
 LANGUAGE sql IMMUTABLE AS $$ SELECT 1.0 / (1.0 + exp(-x)) $$;
 
--- 분석 계정: pbl3 조회 허용, 정답지는 차단
 DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'analytics_reader') THEN
         CREATE ROLE analytics_reader NOLOGIN;

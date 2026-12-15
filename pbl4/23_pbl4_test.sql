@@ -1,11 +1,7 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 23_pbl4_test.sql : 역할별 접근 제어 검사. 실패하면 예외로 멈춘다.
---   psql -d swknu_db -f pbl4/23_pbl4_test.sql
---   모든 검사는 트랜잭션 안에서 하고 마지막에 ROLLBACK 하므로 데이터가 남지 않는다.
 BEGIN;
 
--- T0 reset_pbl4.sql 이 끝까지 실행됐는지 (권한 부여는 마지막 단계라 중간 실패 시 여기서 걸린다)
 DO $$ BEGIN
     IF NOT has_schema_privilege('web_student', 'pbl4', 'USAGE')
        OR to_regprocedure('pbl4.fn_admin_refresh(uuid)') IS NULL
@@ -21,7 +17,6 @@ GRANT ALL ON t_tok TO web_guest, web_student, web_professor, web_admin;
 DO $$
 DECLARE r JSON;
 BEGIN
-    -- T1 잘못된 비밀번호는 거부, 맞는 비밀번호는 토큰 발급
     r := pbl4.fn_login('admin', 'wrong');
     IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T1 실패: 틀린 비밀번호로 로그인됨'; END IF;
     INSERT INTO t_tok SELECT 'ADMIN',     (pbl4.fn_login('admin', 'demo1234')->>'token')::UUID;
@@ -31,7 +26,6 @@ BEGIN
     RAISE NOTICE 'T1 통과: 로그인·토큰 발급';
 END $$;
 
--- T2 학생 역할은 pbl3 원본 테이블을 직접 읽을 수 없다
 SET ROLE web_student;
 DO $$ BEGIN
     PERFORM 1 FROM pbl3.student LIMIT 1;
@@ -39,28 +33,24 @@ DO $$ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T2 통과: 학생 역할 → pbl3 직접 조회 차단';
 END $$;
 
--- T3 학생 역할은 관리자 함수를 실행할 수 없다 (DB 권한)
 DO $$ BEGIN
     PERFORM pbl4.fn_admin_outcome((SELECT token FROM t_tok WHERE role_code = 'ADMIN'));
     RAISE EXCEPTION 'T3 실패: 학생 역할이 관리자 함수 실행';
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T3 통과: 학생 역할 → 관리자 함수 실행 차단';
 END $$;
 
--- T4 학생 화면은 본인 데이터만 (토큰으로 학번이 정해짐)
 DO $$ DECLARE r JSON; BEGIN
     r := pbl4.fn_student_home((SELECT token FROM t_tok WHERE role_code = 'STUDENT'));
     IF r->'info'->>'no' <> '202408015' THEN RAISE EXCEPTION 'T4 실패: %', r->'info'->>'no'; END IF;
     RAISE NOTICE 'T4 통과: 학생 화면 = 토큰 주인(202408015)';
 END $$;
 
--- T5 다른 역할의 토큰으로는 학생 함수가 거부된다
 DO $$ BEGIN
     PERFORM pbl4.fn_student_home((SELECT token FROM t_tok WHERE role_code = 'ADMIN'));
     RAISE EXCEPTION 'T5 실패';
 EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T5 통과: 관리자 토큰 → 학생 함수 거부';
 END $$;
 
--- T6 신청: 중복 신청 거부, 취소 후 재신청 가능
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); sid INT; r JSON; BEGIN
     sid := (pbl4.fn_student_home(t)->'upcoming'->0->>'sid')::INT;
     r := pbl4.fn_student_apply(t, sid);
@@ -74,7 +64,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); s
 END $$;
 RESET ROLE;
 
--- T7 교수는 예산 현황만 볼 수 있고, 관리자 함수(학생 조회 등)는 거부된다
 SET ROLE web_professor;
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'PROFESSOR'); r JSON; BEGIN
     r := pbl4.fn_prof_budget(t);
@@ -93,7 +82,6 @@ EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'T7 통과: 교수 → �
 END $$;
 RESET ROLE;
 
--- T7b 관리자는 프로그램을 등록할 수 있고 pbl3.program 에 반영된다
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON; n0 INT; BEGIN
     SELECT count(*) INTO n0 FROM pbl3.program;
     r := pbl4.fn_admin_create_program(t, '테스트 등록 특강', 'LECTURE', 40, 'SW중심대학사업단');
@@ -104,7 +92,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r J
     RAISE NOTICE 'T7b 통과: 관리자 프로그램 등록·검증';
 END $$;
 
--- T7c 지출 등록 → 승인 시 세목 집행액이 늘고, 전임교원은 지출교수가 필수
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r JSON;
       used0 BIGINT; used1 BIGINT; pid INT; aid INT; BEGIN
     aid := (SELECT account_id FROM pbl4.app_account WHERE login_id = 'prof.swe');
@@ -123,7 +110,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); r J
     RAISE NOTICE 'T7c 통과: 지출 등록·승인·집행 반영 (% → %)', used0, used0 + 500000;
 END $$;
 
--- T7d 이메일 수정(바로 반영) + 형식 검증 + 변경 내역 기록
 DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; BEGIN
     r := pbl4.fn_student_profile_update(ts, '나쁜이메일');
     IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7d 실패: 잘못된 이메일 허용'; END IF;
@@ -140,7 +126,6 @@ DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); 
     RAISE NOTICE 'T7d 통과: 이메일 수정·형식검증·반영·내역기록';
 END $$;
 
--- T7f 비밀번호 변경: 현재 비밀번호 확인·길이·일치 검사 후 바로 반영
 DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; BEGIN
     r := pbl4.fn_student_password_change(ts, 'wrong', 'newpass123', 'newpass123');
     IF (r->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'T7f 실패: 틀린 현재 비밀번호 허용'; END IF;
@@ -157,7 +142,6 @@ DO $$ DECLARE ts UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); 
     RAISE NOTICE 'T7f 통과: 비밀번호 변경·검증·로그인 반영';
 END $$;
 
--- T7e 만족도 설문 제출 → survey_response 생성, 중복 제출 거부, web 행 추적
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r JSON; sid INT; sc JSONB; BEGIN
     sid := (pbl4.fn_student_surveys(t)->'pending'->0->>'sid')::INT;
     SELECT jsonb_object_agg(question_id::TEXT, 4) INTO sc
@@ -172,7 +156,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); r
     RAISE NOTICE 'T7e 통과: 설문 제출·중복 거부·추적';
 END $$;
 
--- T7g 관리자 프로그램 성과: 프로그램마다 1·2·최종 3단계, 판정(유지/검토)이 delta와 일치한다
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN');
        r JSON; p JSON; keep INT := 0; review INT := 0; d NUMERIC; v TEXT; BEGIN
     r := pbl4.fn_admin_outcome(t);
@@ -192,7 +175,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN');
     RAISE NOTICE 'T7g 통과: 프로그램 성과 (유지 % · 검토 % · 단계별 평균·표준편차)', keep, review;
 END $$;
 
--- T8 정원 초과 신청은 DB가 막는다 (정원을 현재 신청 인원으로 임시 축소)
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); sid INT; r JSON; BEGIN
     sid := (pbl4.fn_student_home(t)->'upcoming'->1->>'sid')::INT;
     UPDATE pbl3.program SET capacity = GREATEST(1, (SELECT count(*) FROM pbl4.session_registration
@@ -203,7 +185,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'STUDENT'); s
     RAISE NOTICE 'T8 통과: 정원 초과 거부 (%)', r->>'msg';
 END $$;
 
--- T9 로그아웃한 토큰은 다시 쓸 수 없다
 DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); BEGIN
     PERFORM pbl4.fn_logout(t);
     PERFORM pbl4.fn_admin_overview(t);
@@ -211,7 +192,6 @@ DO $$ DECLARE t UUID := (SELECT token FROM t_tok WHERE role_code = 'ADMIN'); BEG
 EXCEPTION WHEN invalid_authorization_specification THEN RAISE NOTICE 'T9 통과: 로그아웃 토큰 거부';
 END $$;
 
--- T10 웹 신청은 pbl3 원본을 건드리지 않는다 (예정 회차 참여 기록 0건 = 13_pbl3_verify 조건)
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM pbl3.program_participant pp JOIN pbl3.program_session ps USING (session_id)
                 WHERE ps.session_status = 'SCHEDULED') THEN

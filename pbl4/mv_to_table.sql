@@ -1,12 +1,7 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- mv_to_table.sql : 원격(Render 무료 DB) 전송용 복사본에서만 실행한다. 로컬 swknu_db에는 쓰지 않는다.
---   pbl3.mv_candidate(회차×학생 22만 행)와 pbl3.mv_p2_whatif 를 계산 결과 그대로 일반 테이블로 바꾼다.
---   무료 DB는 이 계산을 버티지 못해 연결이 끊기므로, PC에서 계산한 결과만 옮기기 위함이다.
---   이름·컬럼·인덱스가 같고, 이를 읽는 뷰 2개(v_session_overview, v_p2_recommendation)는 같은 정의로 다시 만든다.
 BEGIN;
 
--- 예상 밖의 다른 객체가 이 두 MV에 기대고 있으면 멈춘다 (조용히 지워지지 않도록)
 DO $$
 DECLARE extra TEXT;
 BEGIN

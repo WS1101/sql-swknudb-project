@@ -1,25 +1,11 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 11_pbl3_generate.sql : PBL3 가상 데이터 생성기
--- 담당: 서우진
---
--- 생성 방식
---   - 학생마다 보이지 않는 "적극성"(표준정규 분포)을 두고, 신청·출석·응답·만족도가 이 값과
---     회차 조건(수업 충돌, 시험기간, 캠퍼스, 시간대…)에서 확률적으로 나오게 한다.
---   - 효과 크기는 pbl3_truth.coef 한 곳에만 적고, 생성기는 그 값을 읽어서 쓴다.
---     → 모델이 추정한 효과를 이 표와 비교하면 "정답을 얼마나 복원했는가"를 채점할 수 있다.
---   - 난수는 md5 해시 기반이라 몇 번을 실행해도 같은 데이터가 나온다.
---   - 회차는 날짜 순서대로 생성한다. 직전 회차의 만족도가 다음 회차 신청에 영향을 주기 때문.
--- 기준일: 2026-11-23. 이후 회차는 SCHEDULED로 남겨 예측·추천 시연에 쓴다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
 
 INSERT INTO pbl3.generation_meta (as_of_date, generator_ver) VALUES (DATE '2026-11-23', 'v2');
 
--- =====================================================================
--- 0. 정답 계수
--- =====================================================================
 INSERT INTO pbl3_truth.coef VALUES (
     -3.55,  -- reg_intercept
      0.90,  -- reg_engagement
@@ -73,9 +59,6 @@ INSERT INTO pbl3_truth.type_grade_affinity VALUES
     ('MENTORING', 1,  0.60), ('MENTORING', 2,  0.00), ('MENTORING', 3, -0.20), ('MENTORING', 4, -0.30),
     ('CAREER',    1, -0.80), ('CAREER',    2, -0.30), ('CAREER',    3,  0.40), ('CAREER',    4,  0.70);
 
--- =====================================================================
--- 1. 기준정보
--- =====================================================================
 INSERT INTO pbl3.campus VALUES
     ('P3_CA', '천안캠퍼스'),
     ('P3_SG', '신관캠퍼스');
@@ -96,7 +79,6 @@ INSERT INTO pbl3.academic_term (term_year, term_code, start_date, end_date) VALU
     (2026, '1', '2026-03-02', '2026-06-19'), (2026, 'S', '2026-06-20', '2026-08-31'),
     (2026, '2', '2026-09-01', '2026-12-18'), (2026, 'W', '2026-12-19', '2027-02-28');
 
--- 실제 학사일정이 아닌 가상 시험기간
 INSERT INTO pbl3.academic_event (event_name, event_type, start_date, end_date) VALUES
     ('2025-1 중간고사', 'MIDTERM', '2025-04-21', '2025-04-25'),
     ('2025-1 기말고사', 'FINAL',   '2025-06-12', '2025-06-18'),
@@ -123,9 +105,6 @@ INSERT INTO pbl3.budget_item VALUES
     ('INSTRUCTOR_FEE', '강사료'), ('CATERING', '다과·식비'), ('VENUE', '장소 대관'),
     ('MATERIAL', '재료·교재비'), ('PRIZE', '시상금'), ('PLATFORM', '온라인 플랫폼');
 
--- =====================================================================
--- 2. 학생 (입학연도 2022~2026, 학과·연도별 인원은 정규분포)
--- =====================================================================
 WITH dept AS (
     SELECT dept_code, row_number() OVER (ORDER BY dept_code) AS di, campus_code, track_type
       FROM pbl3.department
@@ -144,7 +123,6 @@ SELECT 'P3' || y || lpad(di::TEXT, 2, '0')
        dept_code, NULL, 'ENROLLED', admission_type, make_date(y, 3, 2), TRUE
   FROM cohort CROSS JOIN LATERAL generate_series(1, n) seq;
 
--- 적극성: 표준정규 + 학과 차이(작게) + 신관캠 편입생 불이익(숨은 소외 집단)
 INSERT INTO pbl3_truth.student_latent (student_no, engagement, is_fading, fade_start)
 SELECT s.student_no,
        round((pbl3_truth.fn_n('eng:' || s.student_no)
@@ -160,7 +138,6 @@ SELECT s.student_no,
   CROSS JOIN LATERAL (SELECT pbl3_truth.fn_u('fade:' || s.student_no) < k.fading_ratio
                              AND s.admission_date < DATE '2026-03-01' AS is_fading) f;
 
--- 학적: 졸업, 이탈 학생 일부 자퇴, 일부 휴학
 UPDATE pbl3.student s
    SET enrollment_status  = x.status,
        status_change_type = x.change_type,
@@ -189,12 +166,10 @@ UPDATE pbl3.student s
   ) x
  WHERE x.student_no = s.student_no;
 
--- 휴학 시작일이 입학 전이면 입학 이후로 보정
 UPDATE pbl3.student
    SET status_change_date = admission_date + 120
  WHERE enrollment_status = 'ON_LEAVE' AND status_change_date <= admission_date;
 
--- SMS 수신 거부: 이탈 학생은 이탈 무렵 60% 확률, 그 외 4%
 WITH optout AS (
     SELECT s.student_no,
            CASE WHEN l.is_fading
@@ -222,10 +197,6 @@ UPDATE pbl3.student s SET sms_opt_in = FALSE
   FROM pbl3.student_info_change_request r
  WHERE r.student_no = s.student_no AND r.field_name = 'sms_opt_in' AND r.new_value = 'false';
 
--- =====================================================================
--- 3. 전공 수업 시간표 (학과·학년·학기마다 다르게)
---    90분 블록 5개: 09:00 10:30 13:00 14:30 16:00. 저학년일수록 수업이 많다.
--- =====================================================================
 INSERT INTO pbl3.course_timetable (dept_code, grade, term_id, weekday_iso, start_time, end_time, course_label)
 SELECT d.dept_code, g, t.term_id, wd, b.start_time, b.start_time + INTERVAL '90 minutes',
        d.dept_name || ' ' || g || '학년 전공'
@@ -240,10 +211,6 @@ SELECT d.dept_code, g, t.term_id, wd, b.start_time, b.start_time + INTERVAL '90 
          + 0.20 * (pbl3_truth.fn_u('tt_dept:' || d.dept_code || ':' || g) - 0.5)
          + CASE WHEN wd = 5 THEN -0.15 ELSE 0 END;
 
--- =====================================================================
--- 4. 프로그램 카탈로그 (2년치 35개 시리즈)
---    quality / appeal 이 NULL이면 정규분포로 생성, 값이 있으면 시연용으로 의도한 값
--- =====================================================================
 CREATE TEMP TABLE catalog (
     ord INT, program_name TEXT, type_code TEXT, series_key TEXT, first_date DATE, n_sessions INT,
     interval_days INT, start_time TIME, duration_min INT, campus_code TEXT, delivery_mode TEXT,
@@ -251,18 +218,15 @@ CREATE TEMP TABLE catalog (
 ) ON COMMIT DROP;
 
 INSERT INTO catalog VALUES
- -- 2025-1학기
  ( 1,'파이썬 기초 특강 2025',        'LECTURE',  'PYTHON_BASIC', '2025-03-18', 6, 7, '18:30',120,'P3_CA','OFFLINE', 120,10,'SW중심대학사업단', NULL, NULL, NULL),
  ( 2,'웹 개발 스터디 2025',          'STUDY',    'WEB_STUDY',    '2025-03-20', 8, 7, '16:00',120,'P3_CA','OFFLINE',  60,15,'SW중심대학사업단', NULL, NULL, NULL),
  ( 3,'AI 리터러시 특강 2025',        'LECTURE',  'AI_LITERACY',  '2025-04-02', 5, 7, '13:00',120,'P3_SG','OFFLINE', 120,10,'인공지능학부',     NULL, NULL, NULL),
  ( 4,'1학년 전공 멘토링 2025',       'MENTORING','FRESH_MENTOR', '2025-03-26', 7,14, '14:30',120,'P3_CA','OFFLINE',  60,10,'SW중심대학사업단', NULL, NULL, NULL),
  ( 5,'SW 취업 전략 특강 2025',       'CAREER',   'CAREER_SW',    '2025-05-07', 4, 7, '16:00',120,'P3_CA','OFFLINE',200,10,'취업지원센터',     NULL, NULL, NULL),
  ( 6,'데이터 분석 실습 2025',        'LECTURE',  'DATA_LAB',     '2025-05-13', 5, 7, '10:30',120,'P3_SG','OFFLINE', 120,10,'인공지능학부',     NULL, NULL, NULL),
- -- 2025 여름
  ( 7,'여름 AI 부트캠프 2025',        'CAMP',     'SUMMER_AI',    '2025-07-07', 5, 1, '10:00',360,'P3_SG','OFFLINE',  70,40,'인공지능학부',     NULL, NULL, NULL),
  ( 8,'여름 알고리즘 캠프 2025',      'CAMP',     'SUMMER_ALGO',  '2025-07-21', 5, 1, '10:00',360,'P3_CA','OFFLINE',  70,40,'SW중심대학사업단', NULL, NULL, NULL),
  ( 9,'SW 해커톤 2025',               'CONTEST',  'HACKATHON',    '2025-08-11', 2,11, '18:30', 60, NULL ,'ONLINE', 150,30,'SW중심대학사업단', NULL, NULL, NULL),
- -- 2025-2학기
  (10,'클라우드 입문 특강 2025',      'LECTURE',  'CLOUD_INTRO',  '2025-09-16', 6, 7, '18:30',120,'P3_CA','OFFLINE', 120,10,'SW중심대학사업단', NULL, NULL, NULL),
  (11,'코딩테스트 온라인 스터디 2025','STUDY',    'CT_STUDY',     '2025-09-17', 8, 7, '19:00',120, NULL ,'ONLINE',   60,15,'SW중심대학사업단', NULL, NULL, NULL),
  (12,'산업체 현장 멘토링 2025',      'MENTORING','INDUSTRY_MENTOR','2025-09-24',6,14,'16:00',120,'P3_CA','OFFLINE',  60,15,'산학협력단',       NULL, NULL, NULL),
@@ -270,21 +234,17 @@ INSERT INTO catalog VALUES
       -1.30, 1.20, '주제 매력이 높아 신청은 많지만 내용 품질이 낮다. 강사료가 비싸 만족 1명당 비용이 크다'),
  (14,'SW 취업 박람회 연계 특강 2025','CAREER',   'CAREER_FAIR',  '2025-10-28', 3, 7, '13:00',150,'P3_CA','OFFLINE',200,10,'취업지원센터',     NULL, NULL, NULL),
  (15,'캡스톤 아이디어 경진대회 2025','CONTEST',  'CAPSTONE_IDEA','2025-11-05', 2,16, '18:30', 60, NULL ,'ONLINE', 150,30,'SW중심대학사업단', NULL, NULL, NULL),
- -- 2025 겨울
  (16,'겨울 데이터 캠프 2026',        'CAMP',     'WINTER_DATA',  '2026-01-12', 5, 1, '10:00',360,'P3_SG','OFFLINE',  70,40,'인공지능학부',     NULL, NULL, NULL),
  (17,'겨울 웹 풀스택 캠프 2026',     'CAMP',     'WINTER_WEB',   '2026-01-19', 5, 1, '10:00',360,'P3_CA','OFFLINE',  70,40,'SW중심대학사업단', NULL, NULL, NULL),
- -- 2026-1학기
  (18,'파이썬 기초 특강 2026',        'LECTURE',  'PYTHON_BASIC', '2026-03-17', 6, 7, '18:30',120,'P3_CA','OFFLINE', 120,10,'SW중심대학사업단', NULL, NULL, NULL),
  (19,'웹 개발 스터디 2026',          'STUDY',    'WEB_STUDY',    '2026-03-19', 8, 7, '16:00',120,'P3_CA','OFFLINE',  60,15,'SW중심대학사업단', NULL, NULL, NULL),
  (20,'AI 리터러시 특강 2026',        'LECTURE',  'AI_LITERACY',  '2026-04-01', 5, 7, '13:00',120,'P3_SG','OFFLINE', 120,10,'인공지능학부',     NULL, NULL, NULL),
  (21,'1학년 전공 멘토링 2026',       'MENTORING','FRESH_MENTOR', '2026-03-25', 7,14, '14:30',120,'P3_CA','OFFLINE',  60,10,'SW중심대학사업단', NULL, NULL, NULL),
  (22,'SW 취업 전략 특강 2026',       'CAREER',   'CAREER_SW',    '2026-05-06', 4, 7, '16:00',120,'P3_CA','OFFLINE',200,10,'취업지원센터',     NULL, NULL, NULL),
  (23,'정보보안 기초 특강 2026',      'LECTURE',  'SECURITY_BASIC','2026-04-07',5, 7, '10:30',120,'P3_SG','OFFLINE', 120,10,'인공지능학부',     NULL, NULL, NULL),
- -- 2026 여름
  (24,'여름 AI 부트캠프 2026',        'CAMP',     'SUMMER_AI',    '2026-07-06', 5, 1, '10:00',360,'P3_SG','OFFLINE',  70,40,'인공지능학부',     NULL, NULL, NULL),
  (25,'여름 알고리즘 캠프 2026',      'CAMP',     'SUMMER_ALGO',  '2026-07-20', 5, 1, '10:00',360,'P3_CA','OFFLINE',  70,40,'SW중심대학사업단', NULL, NULL, NULL),
  (26,'SW 해커톤 2026',               'CONTEST',  'HACKATHON',    '2026-08-10', 2,11, '18:30', 60, NULL ,'ONLINE', 150,30,'SW중심대학사업단', NULL, NULL, NULL),
- -- 2026-2학기
  (27,'코딩테스트 대비 알고리즘 특강 2026','LECTURE','ALGO_CT',   '2026-09-10', 8, 7, '18:30',120,'P3_CA','OFFLINE', 120,10,'SW중심대학사업단',
        1.00, 0.30, '내용 품질이 높지만 4회차부터 수요일 13:00로 옮겨 2~3학년 수업과 겹치며 참여가 급감. 시간만 문제'),
  (28,'클라우드 입문 특강 2026',      'LECTURE',  'CLOUD_INTRO',  '2026-09-15', 6, 7, '18:30',120,'P3_CA','OFFLINE', 120,10,'SW중심대학사업단', NULL, NULL, NULL),
@@ -305,7 +265,6 @@ INSERT INTO pbl3.mileage_criteria (program_id, participation_mileage, award_mile
 SELECT p.program_id, c.mileage, CASE WHEN c.type_code = 'CONTEST' THEN c.mileage * 3 END
   FROM catalog c JOIN pbl3.program p ON p.program_name = c.program_name;
 
--- 같은 시리즈(해마다 반복)는 품질이 비슷하도록 시리즈 공통값 + 회차 고유값
 INSERT INTO pbl3_truth.program_latent (program_id, quality, appeal, story)
 SELECT p.program_id,
        COALESCE(c.quality, round((0.7 * pbl3_truth.fn_n('q_series:' || c.series_key)
@@ -314,8 +273,6 @@ SELECT p.program_id,
        c.story
   FROM catalog c JOIN pbl3.program p ON p.program_name = c.program_name;
 
--- 회차: 기본 일정 + 약 20% 회차는 다른 시간으로 변경(실제 일정 변경처럼)
---   같은 프로그램 안에서도 시간이 달라지므로, 프로그램 자체 효과와 시간 효과를 분리해 볼 수 있다
 WITH base AS (
     SELECT c.*, p.program_id, sn,
            c.first_date + (sn - 1) * c.interval_days AS d0,
@@ -354,7 +311,6 @@ SELECT program_id, sn, session_date, st, (st + dur * INTERVAL '1 minute')::TIME,
   FROM timed
  ORDER BY session_date, st, program_id;
 
--- 완료된 회차마다 만족도 조사와 문항 6개
 INSERT INTO pbl3.survey (program_id, session_id, survey_name, start_date, end_date, status)
 SELECT s.program_id, s.session_id, p.program_name || ' ' || s.session_no || '회차 만족도',
        s.session_date, s.session_date + 7, 'CLOSED'
@@ -372,10 +328,6 @@ SELECT v.survey_id, q.cat, q.ord, q.txt, q.qtype, CASE WHEN q.qtype = 'SCALE' TH
     (5, 'SCHEDULE',   '진행 요일과 시간이 참여하기에 적절했다', 'SCALE'),
     (6, 'COMMENT',    '개선할 점이나 바라는 점을 적어 주세요', 'TEXT')) q(ord, cat, txt, qtype);
 
--- =====================================================================
--- 5. 회차별 신청·출석·만족도 (날짜 순서대로)
--- =====================================================================
--- 회차 × 재학생 후보 특성을 한 번에 계산 (루프 안에서 회차마다 다시 계산하지 않도록)
 CREATE TEMP TABLE cand ON COMMIT DROP AS
 SELECT s.session_id, st.student_no, g.grade_at,
        l.engagement - CASE WHEN l.is_fading AND s.session_date >= l.fade_start
@@ -426,7 +378,6 @@ BEGIN
           FROM pbl3.program_session ps
          WHERE ps.program_id = r.program_id AND ps.session_no = r.session_no - 1;
 
-        -- 직전 회차의 응답 평균 내용 만족도 (입소문). 없으면 효과 0
         SELECT avg(d.score) INTO v_prev_score
           FROM pbl3.survey sv
           JOIN pbl3.survey_response rs ON rs.survey_id = sv.survey_id AND rs.is_completed
@@ -434,8 +385,6 @@ BEGIN
           JOIN pbl3.survey_question q ON q.question_id = d.question_id AND q.category_code = 'CONTENT'
          WHERE sv.session_id = v_prev_id;
 
-        -- 신청·출석 (후보 특성은 cand에 미리 계산되어 있다)
-        --   정원이 차면 먼저 신청한 순서대로 마감 (선착순)
         INSERT INTO pbl3.program_participant (session_id, student_no, attendance_status, registered_at, attended_at)
         SELECT r.session_id, f.student_no, f.status, f.registered_at, f.attended_at
           FROM (
@@ -495,7 +444,6 @@ BEGIN
          ORDER BY f.registered_at, f.student_no
          LIMIT r.capacity;
 
-        -- 출석자의 실제 만족도
         INSERT INTO pbl3_truth.attendee_satisfaction
         SELECT r.session_id, z.student_no,
                round((k.sat_mean_content    + k.sat_quality_content * r.quality + k.sat_engagement * z.eng
@@ -521,8 +469,6 @@ BEGIN
          CROSS JOIN LATERAL (SELECT pbl3_truth.fn_u('straight:' || z.key) < k.straightline_base
                                     + CASE WHEN z.eng < -0.5 THEN k.straightline_low_eng ELSE 0 END AS straight) x;
 
-        -- 만족도 응답: 적극적인 학생일수록 응답. 6%는 중도 포기
-        --   소요시간: 성실 응답은 중앙값 약 60초(로그정규), 빠른 응답자는 4~12초
         INSERT INTO pbl3.survey_response
             (survey_id, student_no, grade_at_response, dept_code_at_response, responded_at, started_at, is_completed)
         SELECT y.survey_id, y.student_no, y.grade_at, y.dept_code, y.responded_at,
@@ -545,8 +491,6 @@ BEGIN
                    < pbl3_truth.fn_sigmoid(0.3 + 0.8 * l.engagement)
           ) y;
 
-        -- 척도 문항: 성실 응답은 실제 만족도를 반올림, 일괄 응답자는 모든 문항 같은 점수
-        --   중도 포기 응답은 앞쪽 1~4문항만
         INSERT INTO pbl3.survey_response_detail (response_id, question_id, score)
         SELECT rs.response_id, q.question_id,
                CASE WHEN t.is_straightliner
@@ -566,7 +510,6 @@ BEGIN
            AND (rs.is_completed
                 OR q.display_order <= 1 + floor(pbl3_truth.fn_u('partial:' || rs.response_id) * 4));
 
-        -- 자유의견: 완료 응답의 30%. 실제 만족도가 가장 낮은 영역에 대한 의견
         INSERT INTO pbl3.survey_response_detail (response_id, question_id, text_answer)
         SELECT rs.response_id, q.question_id,
                (CASE w.worst
@@ -593,9 +536,6 @@ $$;
 
 CALL pbl3_truth.sp_generate_participation();
 
--- =====================================================================
--- 6. 프로그램 지출 (회차 단위, 금액은 로그정규 분포)
--- =====================================================================
 WITH att AS (
     SELECT s.session_id, s.program_id, s.session_no, s.session_date, s.delivery_mode,
            p.program_type_code, p.program_name, p.organizer,
@@ -606,7 +546,6 @@ WITH att AS (
      WHERE s.session_status = 'COMPLETED'
      GROUP BY s.session_id, p.program_id
 ), lines AS (
-    -- 강사료: 외부업체는 비싸다
     SELECT a.*, 'INSTRUCTOR_FEE' AS item, '강사료(' || a.session_no || '회차)' AS descr,
            round((CASE a.program_type_code WHEN 'CAMP' THEN 900000 WHEN 'CAREER' THEN 500000
                                           WHEN 'MENTORING' THEN 300000 WHEN 'STUDY' THEN 150000 ELSE 400000 END
@@ -638,7 +577,6 @@ SELECT program_id, session_id, item, session_date + floor(pbl3_truth.fn_u('expd:
        CASE WHEN pbl3_truth.fn_u('exprej:' || session_id || item) < 0.04 THEN '증빙 누락으로 반려 후 재신청' END
   FROM lines WHERE amount > 0;
 
--- 반려 건은 같은 금액으로 재신청되어 승인됨
 INSERT INTO pbl3.expenditure (program_id, session_id, budget_item_code, expenditure_date, amount, description, status)
 SELECT program_id, session_id, budget_item_code, expenditure_date + 5, amount, description || ' (재신청)', 'APPROVED'
   FROM pbl3.expenditure WHERE status = 'REJECTED';

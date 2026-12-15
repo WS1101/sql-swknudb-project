@@ -1,14 +1,5 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 16_pbl3_student_activity.sql : 학생 활동 조회 (사업단 자문 요청)
---   "학번을 치면 학기별로 얼마나 참여했고 마일리지를 얼마나 쌓았는지 그래프로"
---   새 테이블 없이 기존 출석·회차·학기·마일리지 기준으로 계산하는 뷰
---
---   v_student_term_activity  학생 × 학기: 출석 회차, 참여 프로그램, 노쇼, 예상 적립 마일리지
---
--- 마일리지: pbl3에는 마일리지 신청·승인 기록이 없으므로
---   "프로그램에 처음 출석한 학기에 그 프로그램의 참여 마일리지를 1회 적립"으로 추정한다.
---   실제 운영에서는 public.mileage_application(APPROVED)으로 바꾼다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
@@ -46,7 +37,6 @@ SELECT st.student_no, t.term_id, t.term_year, t.term_code,
   LEFT JOIN mil m ON m.student_no = st.student_no AND m.term_id = t.term_id
  WHERE t.start_date <= (SELECT as_of_date FROM pbl3.generation_meta)
    AND t.end_date >= st.admission_date
-   -- 졸업·자퇴 이후 학기는 제외 (활동이 없는 것이 당연하므로)
    AND NOT (st.enrollment_status IN ('GRADUATED', 'WITHDRAWN') AND t.start_date > st.status_change_date);
 
 COMMENT ON VIEW pbl3.v_student_term_activity IS

@@ -1,27 +1,19 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 21_pbl4_seed.sql : 계정, 공지, TOPCIT 점수 생성
---   md5 기반이라 어느 PC에서 실행해도 TOPCIT 점수가 같다 (비밀번호 salt만 매번 다름).
---   시연 비밀번호는 모든 계정 공통 'demo1234'.
 
 CREATE FUNCTION pbl4.fn_hash(p_salt TEXT, p_pw TEXT) RETURNS TEXT
 LANGUAGE sql IMMUTABLE AS
 $$ SELECT encode(sha256(convert_to(p_salt || p_pw, 'UTF8')), 'hex') $$;
 
--- md5 → [0,1) 균등 난수
 CREATE FUNCTION pbl4.fn_u(p_key TEXT) RETURNS DOUBLE PRECISION
 LANGUAGE sql IMMUTABLE AS
 $$ SELECT ('x' || substr(md5(p_key), 1, 8))::BIT(32)::BIGINT / 4294967296.0 $$;
 
--- md5 → 대략 표준정규 (균등 난수 4개 합)
 CREATE FUNCTION pbl4.fn_z(p_key TEXT) RETURNS DOUBLE PRECISION
 LANGUAGE sql IMMUTABLE AS
 $$ SELECT (pbl4.fn_u(p_key || ':a') + pbl4.fn_u(p_key || ':b')
          + pbl4.fn_u(p_key || ':c') + pbl4.fn_u(p_key || ':d') - 2.0) * sqrt(3.0) $$;
 
--- ---------------------------------------------------------------------------
--- 계정: 재학·휴학 학생 전원(아이디 = 9자리 학번), 학과별 교수 1명, 관리자 1명
--- ---------------------------------------------------------------------------
 INSERT INTO pbl4.app_account (login_id, pw_salt, pw_hash, role_code, display_name, student_no)
 SELECT substr(s.student_no, 3), x.salt, pbl4.fn_hash(x.salt, 'demo1234'), 'STUDENT',
        d.dept_name || ' ' || s.grade || '학년', s.student_no
@@ -42,9 +34,6 @@ INSERT INTO pbl4.app_account (login_id, pw_salt, pw_hash, role_code, display_nam
 SELECT 'admin', x.salt, pbl4.fn_hash(x.salt, 'demo1234'), 'ADMIN', '사업단 관리자'
   FROM (SELECT md5(random()::TEXT || 'admin') AS salt) x;
 
--- ---------------------------------------------------------------------------
--- 공지사항: 예정 회차 모집 공지는 회차 데이터에서 만들고, 나머지는 일반 안내
--- ---------------------------------------------------------------------------
 INSERT INTO pbl4.notice (category, title, body, posted_on, session_id)
 SELECT '모집',
        p.program_name || ' ' || ps.session_no || '회차 참여 신청 안내 ('
@@ -66,10 +55,6 @@ INSERT INTO pbl4.notice (category, title, body, posted_on, is_closed) VALUES
  ('마감', '2026 SW 해커톤 참가 신청 마감', NULL, '2026-10-30', TRUE),
  ('안내', '2026년 2학기 전공 연계 특강 일정 변경 안내', NULL, '2026-10-21', FALSE);
 
--- ---------------------------------------------------------------------------
--- TOPCIT: 연 2회, 2학년 이상이 응시. 응시 확률 28% (시연 학생 202408015는 매 회차 응시)
---   점수 = 350 + 110·(학생 역량) + 30·(응시 차수-1) + 35·(회차 잡음), 0~1000으로 자름
--- ---------------------------------------------------------------------------
 INSERT INTO pbl4.topcit_exam_round (round_name, exam_date) VALUES
  ('2025년 1회', '2025-05-24'), ('2025년 2회', '2025-11-22'),
  ('2026년 1회', '2026-05-23'), ('2026년 2회', '2026-11-14');
@@ -95,14 +80,6 @@ SELECT student_no, round_id,
        g, dept_code
   FROM took;
 
--- ---------------------------------------------------------------------------
--- 예정 회차 사전 신청 (기준일 현재 신청이 진행 중인 상태를 만든다)
---   과거 참여 경험이 있으면 신청 확률이 높고, 수업과 겹치면 낮다. 정원의 60%를 넘지 않는다.
---   시연 학생(202408015)은 직접 신청해 보도록 비워 둔다.
---   reset_pbl4.sql 을 다시 돌리면 웹에서 신청·취소한 기록도 처음 상태로 돌아간다.
--- ---------------------------------------------------------------------------
--- 이전 버전(신청을 pbl3.program_participant에 넣던 것)이 남긴 예정 회차 행 정리.
--- pbl3 생성기는 예정 회차에 행을 만들지 않으므로 지워도 pbl3 원본과 같아진다 (13_pbl3_verify 통과 조건).
 DELETE FROM pbl3.program_participant
  WHERE session_id IN (SELECT session_id FROM pbl3.program_session WHERE session_status = 'SCHEDULED');
 
@@ -123,11 +100,6 @@ SELECT session_id, student_no,
   FROM (SELECT c.*, row_number() OVER (PARTITION BY session_id ORDER BY rk) AS n FROM c WHERE pick) x
  WHERE n <= capacity * 0.6;
 
--- ---------------------------------------------------------------------------
--- 전임교원(연구비) 세목: 국가 R&D 비목 체계. 사업단 운영 세목(위 6개)과 별도로 교수 지출에 쓴다.
---   expense_request.item_code 가 pbl3.budget_item 을 참조하므로 카탈로그에 먼저 등록한다.
---   (pbl3 원본 검증은 budget_item 행 수를 보지 않으므로 안전. 이미 있으면 건너뛴다.)
--- ---------------------------------------------------------------------------
 INSERT INTO pbl3.budget_item (item_code, item_name) VALUES
  ('SALARY',             '인건비'),
  ('STUDENT_SALARY',     '학생인건비'),
@@ -138,9 +110,6 @@ INSERT INTO pbl3.budget_item (item_code, item_name) VALUES
  ('INDIRECT',           '간접비')
 ON CONFLICT (item_code) DO NOTHING;
 
--- ---------------------------------------------------------------------------
--- 세목별 편성·한도 (관리자 확정 상태로 시작). 한도는 pbl3 승인 지출 + 교수 지출을 담도록 넉넉히.
--- ---------------------------------------------------------------------------
 INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amount, confirmed, confirmed_at) VALUES
  (2026, 'INSTRUCTOR_FEE', 100000000, 100000000, TRUE, now()),
  (2026, 'CATERING',        50000000,  50000000, TRUE, now()),
@@ -148,7 +117,6 @@ INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amou
  (2026, 'MATERIAL',        30000000,  30000000, TRUE, now()),
  (2026, 'PRIZE',           15000000,  15000000, TRUE, now()),
  (2026, 'PLATFORM',         5000000,   5000000, TRUE, now()),
- -- 전임교원 연구비 세목 (한도는 시연용 설정값)
  (2026, 'SALARY',           60000000,  60000000, TRUE, now()),
  (2026, 'STUDENT_SALARY',   40000000,  40000000, TRUE, now()),
  (2026, 'EQUIPMENT',        50000000,  50000000, TRUE, now()),
@@ -157,11 +125,9 @@ INSERT INTO pbl4.budget_plan (fiscal_year, item_code, initial_amount, limit_amou
  (2026, 'RESEARCH_ALLOWANCE',15000000, 15000000, TRUE, now()),
  (2026, 'INDIRECT',         25000000,  25000000, TRUE, now());
 
--- 교수별 배정 예산 (개인 교육·연구성 지출용). 학과 규모와 무관한 시연용 설정값.
 INSERT INTO pbl4.prof_budget (account_id, fiscal_year, allocated_amount)
 SELECT account_id, 2026, 5000000 FROM pbl4.app_account WHERE role_code = 'PROFESSOR';
 
--- 지출 신청·승인 예시 (교수 지출 중심). 대부분 승인, 일부는 관리자 승인 대기(REQUESTED).
 WITH adm AS (SELECT account_id FROM pbl4.app_account WHERE login_id = 'admin'),
 raw(login, d, subj, item, amt, descr, st) AS (VALUES
   ('prof.aie', DATE '2026-03-14', '전임교원', 'EQUIPMENT',  2800000, '4족 보행 로봇(로봇개) 실습 교구', 'APPROVED'),
@@ -190,9 +156,6 @@ SELECT 2026, r.d, r.subj, r.item,
        CASE WHEN r.st = 'APPROVED' THEN r.d + TIME '15:00' END
   FROM raw r CROSS JOIN adm;
 
--- ---------------------------------------------------------------------------
--- 학생 연락처 (md5 고정값). 이메일/전화도 회원정보 수정 대상.
--- ---------------------------------------------------------------------------
 INSERT INTO pbl4.student_contact (student_no, email, phone_number)
 SELECT s.student_no,
        's' || substr(s.student_no, 3) || '@swknu.ac.kr',
@@ -201,16 +164,6 @@ SELECT s.student_no,
   FROM pbl3.student s
  WHERE s.enrollment_status IN ('ENROLLED', 'ON_LEAVE');
 
--- ---------------------------------------------------------------------------
--- 프로그램 성적 시험 (교육형 프로그램 5개, 1차/2차/최종)
---   시험일은 프로그램 운영 기간에서 1차~20%, 2차~60%, 최종=마지막 회차일로 배치.
---   점수 = base + effect·(단계-1) + 11·(학생 역량) + 5·(단계 잡음), 0~100 으로 자름.
---     - 학생 역량 항은 단계 간 고정 → 학생별 상대 수준이 유지된다(표준편차의 원천).
---     - effect 가 단계별 평균 추세를 만든다: +면 향상, 0 근처면 미미, −면 하향.
---   프로그램별 설정(자문 결과를 반영한 시연용 값):
---     18 파이썬 기초(+9, 향상)·28 클라우드 입문(+6, 향상)·34 오픈소스 스터디(+4, 향상)
---     30 생성형 AI(+1, 변화 미미)·27 알고리즘 특강(−3, 하향)
--- ---------------------------------------------------------------------------
 WITH cfg(program_id, base, effect) AS (
     VALUES (18, 62.0, 9.0), (28, 66.0, 6.0), (34, 70.0, 4.0),
            (30, 68.0, 1.0), (27, 64.0, -3.0)
@@ -252,13 +205,6 @@ SELECT e.exam_id, a.student_no,
   FROM attendees a
   JOIN pbl4.program_exam e ON e.program_id = a.program_id;
 
--- ---------------------------------------------------------------------------
--- 의심 응답 시연용 주입: 설문을 '빠르게(6초) + 전 문항 동일 최고점(5점)'으로 성의 없이
---   낸 응답을 일부 프로그램에 심는다. 실제 데이터는 의심 제외 효과가 미미하나(대부분 성실),
---   현장 일괄 응답이 많았던 소규모 프로그램에서는 실제↔예상 만족도 격차가 커진다는 것을 보인다.
---   fn_survey_quality 가 '빠름+동일'을 의심으로 판정 → 예상(의심 제외) 만족도가 뚜렷이 내려감.
---   설문 제출 기능과 동일하게 pbl3 에 쓰고 web_pbl3_row 로 추적 → reset_pbl4 가 정리.
--- ---------------------------------------------------------------------------
 DO $$
 DECLARE tgt INT; v_sv RECORD; stu RECORD; v_resp BIGINT; v_g SMALLINT; v_d TEXT; qq RECORD; c INT;
 BEGIN

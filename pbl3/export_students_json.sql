@@ -1,8 +1,5 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 학생 활동 조회 화면 데이터: pbl3.v_student_term_activity → docs/data/students.json
---   저장소 루트에서:  psql -d swknu_db -XAtq -f pbl3/export_students_json.sql
---   이름·연락처는 내보내지 않는다 (학번·학과·학년만)
 \o docs/data/students.json
 WITH terms AS (
     SELECT term_id, term_year, term_code,

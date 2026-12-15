@@ -1,13 +1,10 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
 \pset pager off
--- 13_pbl3_verify.sql : PBL3 데이터 무결성 검사 + 분포 요약
--- 무결성 위반이 하나라도 있으면 에러로 멈춘다.
 
 DO $$
 DECLARE v BIGINT;
 BEGIN
-    -- 생성 단계가 실행되지 않은 빈 데이터는 실패로 처리
     IF (SELECT count(*) FROM pbl3.student) = 0
        OR (SELECT count(*) FROM pbl3.program_participant) = 0
        OR (SELECT count(*) FROM pbl3.survey_response) = 0
@@ -15,19 +12,16 @@ BEGIN
         RAISE EXCEPTION 'PBL3 데이터가 비어 있습니다. 11_pbl3_generate.sql 실행 여부를 확인하세요';
     END IF;
 
-    -- 예정 회차에는 신청·출석·조사가 없어야 함
     SELECT count(*) INTO v FROM pbl3.program_participant pp
       JOIN pbl3.program_session s USING (session_id) WHERE s.session_status = 'SCHEDULED';
     IF v > 0 THEN RAISE EXCEPTION '예정 회차에 참여 기록 %건', v; END IF;
 
-    -- 정원 초과 없음
     SELECT count(*) INTO v FROM (
         SELECT pp.session_id FROM pbl3.program_participant pp
           JOIN pbl3.program_session s USING (session_id) JOIN pbl3.program p USING (program_id)
          GROUP BY pp.session_id, p.capacity HAVING count(*) > p.capacity) x;
     IF v > 0 THEN RAISE EXCEPTION '정원 초과 회차 %건', v; END IF;
 
-    -- 만족도 응답자는 모두 해당 회차 출석자
     SELECT count(*) INTO v FROM pbl3.survey_response rs
       JOIN pbl3.survey sv USING (survey_id)
       LEFT JOIN pbl3.program_participant pp
@@ -35,7 +29,6 @@ BEGIN
      WHERE pp.student_no IS NULL;
     IF v > 0 THEN RAISE EXCEPTION '출석하지 않은 학생의 응답 %건', v; END IF;
 
-    -- 완료 응답은 척도 5문항을 모두 가짐
     SELECT count(*) INTO v FROM pbl3.survey_response rs
      WHERE rs.is_completed
        AND (SELECT count(*) FROM pbl3.survey_response_detail d
@@ -43,7 +36,6 @@ BEGIN
              WHERE d.response_id = rs.response_id AND q.question_type = 'SCALE') <> 5;
     IF v > 0 THEN RAISE EXCEPTION '척도 문항이 빠진 완료 응답 %건', v; END IF;
 
-    -- 참여 학생은 회차 일자에 재학 중이어야 함
     SELECT count(*) INTO v FROM pbl3.program_participant pp
       JOIN pbl3.program_session s USING (session_id)
       JOIN pbl3.student st USING (student_no)
@@ -51,14 +43,12 @@ BEGIN
         OR (st.enrollment_status IN ('WITHDRAWN', 'ON_LEAVE') AND st.status_change_date <= s.session_date);
     IF v > 0 THEN RAISE EXCEPTION '재학 기간 밖 참여 %건', v; END IF;
 
-    -- 신청은 회차 이전, 출석 시각은 회차 당일
     SELECT count(*) INTO v FROM pbl3.program_participant pp
       JOIN pbl3.program_session s USING (session_id)
      WHERE pp.registered_at >= (s.session_date + s.start_time) AT TIME ZONE 'Asia/Seoul'
         OR (pp.attended_at IS NOT NULL AND (pp.attended_at AT TIME ZONE 'Asia/Seoul')::DATE <> s.session_date);
     IF v > 0 THEN RAISE EXCEPTION '신청·출석 시각 오류 %건', v; END IF;
 
-    -- 후보 뷰와 실제 참여 기록이 일치
     SELECT count(*) INTO v FROM pbl3.program_participant pp
       LEFT JOIN pbl3.mv_candidate c USING (session_id, student_no)
      WHERE c.student_no IS NULL;

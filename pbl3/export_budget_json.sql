@@ -2,10 +2,6 @@
 \set ON_ERROR_STOP on
 \pset format unaligned
 \pset tuples_only on
--- 프로젝트 최상위 폴더에서 실행:
---   psql -U postgres -d swknu_demo -X -Atq -f pbl3/export_budget_json.sql
--- pbl3.v_program_cost 결과를 GitHub Pages용 JSON으로 저장한다. DB 데이터는 변경하지 않는다.
--- 출력 파일: docs/data/budget.json (예시값이 실제 가상 DB 조회값으로 교체됨)
 \o docs/data/budget.json
 SELECT json_build_object(
   'mode', 'database',

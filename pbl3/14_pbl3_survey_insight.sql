@@ -1,20 +1,9 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 14_pbl3_survey_insight.sql : 1번(만족도 품질·재참여) 분석 함수의 pbl3 버전
--- 원본: schema/10_survey_insight.sql, schema/11_survey_participation_link.sql (1번 담당)
---
--- 원칙
---   - 원본 analytics 함수는 건드리지 않는다. 같은 이름·같은 반환 형식의 함수를 pbl3 스키마에 둔다.
---     → analysis/db.py는 source='pbl3'일 때 스키마 이름만 pbl3로 바꿔 호출하면 된다.
---   - 품질 판정 로직(빠른 응답·동일 점수·감점·의심 판정)은 원본을 그대로 옮겼다.
---   - 바뀐 것은 데이터 위치뿐이다: public 설문 → pbl3 설문, survey_response_observation → pbl3.survey_response.started_at,
---     합성 출석/기회 → pbl3.program_participant / pbl3.mv_candidate
---   - 재참여 정의 한 가지만 다르다 (아래 fn_survey_followup 주석 참고).
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
 
--- 1. 품질 기준 (원본 analytics.survey_insight_setting과 동일)
 DROP TABLE IF EXISTS pbl3.survey_insight_setting CASCADE;
 CREATE TABLE pbl3.survey_insight_setting (
     setting_id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (setting_id = 1),
@@ -31,7 +20,6 @@ CREATE TABLE pbl3.survey_insight_setting (
 );
 INSERT INTO pbl3.survey_insight_setting (setting_id) VALUES (1);
 
--- 관찰 범위: pbl3 데이터는 2025-03-01 ~ 기준일 전체가 생성되어 있다
 DROP TABLE IF EXISTS pbl3.participation_coverage CASCADE;
 CREATE TABLE pbl3.participation_coverage (
     data_source TEXT PRIMARY KEY CHECK (data_source = 'pbl3'),
@@ -45,7 +33,6 @@ SELECT 'pbl3', TIMESTAMPTZ '2025-03-01 00:00+09', (as_of_date + TIME '23:59') AT
        'pbl3 생성기: 기준일까지 모든 회차의 신청·출석·대상 학생 생성 완료'
   FROM pbl3.generation_meta;
 
--- 2. 프로그램 (원본 v_survey_insight_program)
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_program AS
 SELECT p.program_id, p.program_name, p.program_date, 'pbl3'::TEXT AS data_source,
        (SELECT count(DISTINCT pp.student_no)
@@ -54,8 +41,6 @@ SELECT p.program_id, p.program_name, p.program_date, 'pbl3'::TEXT AS data_source
          WHERE s.program_id = p.program_id AND pp.attendance_status = 'ATTENDED') AS attendance_count
   FROM pbl3.program p;
 
--- 3. 응답 단위 기초 (원본 v_survey_insight_base와 같은 컬럼)
---   pbl3는 (조사, 학생) UNIQUE라 모든 응답이 최신 응답이다
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_base AS
 SELECT r.response_id, r.survey_id, s.program_id, p.program_name, p.data_source,
        r.student_no, r.dept_code_at_response AS dept_code, r.grade_at_response AS grade,
@@ -65,7 +50,6 @@ SELECT r.response_id, r.survey_id, s.program_id, p.program_name, p.data_source,
        r.is_completed AS is_latest,
        (SELECT count(*) FROM pbl3.survey_question q WHERE q.survey_id = r.survey_id AND q.question_type = 'SCALE') AS expected_questions,
        (SELECT count(*) FROM pbl3.survey_question q WHERE q.survey_id = r.survey_id) AS expected_all,
-       -- 주관식은 선택 문항이라 응답 여부와 관계없이 채운 것으로 본다
        count(d.question_id) FILTER (WHERE q.question_type = 'SCALE' AND d.score BETWEEN 1 AND 5)
          + (SELECT count(*) FROM pbl3.survey_question q2 WHERE q2.survey_id = r.survey_id AND q2.question_type = 'TEXT') AS answered_all,
        count(d.score) FILTER (WHERE q.question_type = 'SCALE' AND d.score BETWEEN 1 AND 5) AS score_count,
@@ -83,7 +67,6 @@ SELECT r.response_id, r.survey_id, s.program_id, p.program_name, p.data_source,
   LEFT JOIN pbl3.survey_question q ON q.question_id = d.question_id
  GROUP BY r.response_id, s.program_id, p.program_name, p.data_source, sv.session_id;
 
--- 4. 응답별 품질 (원본 analytics.fn_survey_quality와 동일 로직)
 CREATE OR REPLACE FUNCTION pbl3.fn_survey_quality(p_config JSONB DEFAULT '{}', p_source TEXT DEFAULT 'pbl3')
 RETURNS TABLE (
     response_id BIGINT, survey_id INT, program_id INT, program_name VARCHAR(100),
@@ -172,7 +155,6 @@ BEGIN
     FROM scored x;
 END $$;
 
--- 5. 프로그램별 원본/제외/가중 평균 (원본과 동일. attendance_count는 pbl3 출석으로 채움)
 CREATE OR REPLACE FUNCTION pbl3.fn_survey_summary(p_config JSONB DEFAULT '{}', p_source TEXT DEFAULT 'pbl3')
 RETURNS TABLE(program_id INT,program_name VARCHAR(100),attendance_count BIGINT,response_count BIGINT,
     suspicious_count BIGINT,unknown_count BIGINT,original_mean DOUBLE PRECISION,
@@ -195,7 +177,6 @@ FROM pbl3.v_survey_insight_program p LEFT JOIN agg a USING(program_id)
 WHERE p_source = 'pbl3'
 $$;
 
--- 6. 응답×문항분류 점수 (원본 v_survey_insight_category)
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_category AS
 SELECT b.response_id, b.program_id, b.data_source, q.category_code, c.category_name,
        sum(d.score) AS score_sum, count(d.score) AS score_count
@@ -206,15 +187,9 @@ SELECT b.response_id, b.program_id, b.data_source, q.category_code, c.category_n
  WHERE b.is_latest AND b.is_completed AND q.question_type = 'SCALE'
  GROUP BY b.response_id, b.program_id, b.data_source, q.category_code, c.category_name;
 
--- 7. 출석 학생 수 (원본 v_program_attendance_count)
 CREATE OR REPLACE VIEW pbl3.v_program_attendance_count AS
 SELECT program_id, data_source, attendance_count FROM pbl3.v_survey_insight_program;
 
--- 8. 응답 후 90일 재참여 (원본 analytics.fn_survey_followup 구조 유지)
---   원본과 다른 점 하나: 원본은 프로그램이 1회짜리라 "다른 프로그램" 출석만 재참여로 셌다.
---   pbl3는 프로그램이 여러 회차이므로, 응답 이후의 "다음 회차(같은 프로그램 포함)" 출석을 재참여로 센다.
---   p_include_same_program = FALSE 로 주면 원본 정의(다른 프로그램만)로 계산한다.
---   기회(분모) = 응답 이후 90일 안에 열린 회차 중 그 학생이 대상이었던 회차 (pbl3.mv_candidate)
 CREATE OR REPLACE FUNCTION pbl3.fn_survey_followup(p_asof TIMESTAMPTZ, p_source TEXT DEFAULT 'pbl3',
                                                    p_include_same_program BOOLEAN DEFAULT TRUE)
 RETURNS TABLE(response_id BIGINT,followup_status TEXT,rejoined BOOLEAN,opportunity_count BIGINT)
@@ -255,7 +230,6 @@ SELECT s.response_id, s.state,
   FROM states s
 $$;
 
--- db.py가 연결 여부를 확인할 때 쓰는 표 (pbl3는 항상 연결 상태)
 DROP TABLE IF EXISTS pbl3.survey_participation_setting CASCADE;
 CREATE TABLE pbl3.survey_participation_setting (
     setting_id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (setting_id = 1),
