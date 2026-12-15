@@ -9,12 +9,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!--
-  공통 틀. 팀원은 이 파일을 고치지 않는다.
-  탭 추가·수정은 tabs/*.js, 데이터는 data/*.json 에서만 한다.
-  로컬 확인:  python3 -m http.server 8000 -d docs   →  http://localhost:8000
-  (파일을 더블클릭해서 열면 data/*.json 을 못 읽는다. 반드시 위처럼 서버로 연다)
--->
+<!-- 탭은 tabs/*.js, 데이터는 data/*.json에서 관리한다.
+     로컬 확인: python3 -m http.server 8000 -d docs (JSON 로드를 위해 서버 필요) -->
 <div class="util"><div class="util-in"><span>PBL3 시연 페이지</span><span>가상 데이터 기준</span><span id="asof">기준일 2026.11.23</span></div></div>
 <header class="top"><div class="top-in">
   <div class="brand"><small>SW중심대학사업단</small><b>프로그램 운영 분석</b></div>
@@ -24,14 +20,8 @@
 <main class="view" id="view"><p class="loading">불러오는 중…</p></main>
 
 <script>
-// 탭 등록 규칙: 각 tabs/*.js 파일이 App.register({...}) 를 한 번 호출한다.
-//   id     : 주소 뒤에 붙는 이름 (#schedule)
-//   label  : 상단 탭 이름
-//   order  : 탭 순서 (1, 2, 3)
-//   desc   : 제목 아래 한 줄 설명
-//   ready  : false 면 탭 이름 옆에 "준비 중" 표시
-//   data   : 불러올 JSON 경로 (없으면 생략)
-//   render : function (root, data) { root 안에 화면을 그린다 }
+// 탭은 App.register({id, label, order, desc, ready, data, render})로 등록한다.
+// data는 선택 JSON 경로, render(root, data)는 화면 렌더러이다.
 window.App = {
   tabs: [],
   register(tab) { this.tabs.push(tab); },
@@ -59,7 +49,10 @@ window.App = {
       root.innerHTML = '';
       tab.render(root, data);
     } catch (e) {
-      root.innerHTML = `<p class="error">${e.message}<br>로컬에서는 python3 -m http.server 로 열어야 합니다.</p>`;
+      const message = document.createElement('p');
+      message.className = 'error';
+      message.append(String(e.message), document.createElement('br'), '로컬에서는 python3 -m http.server 로 열어야 합니다.');
+      root.replaceChildren(message);
     }
   }
 };
@@ -70,7 +63,7 @@ window.addEventListener('hashchange', () => App.show());
 <script src="tabs/budget.js"></script>
 <script src="tabs/student.js"></script>
 <script>
-// 예산 화면에 공통 색상만 연결한다. 기존 레이아웃·크기·모서리·글꼴은 유지한다.
+// 예산 Shadow DOM에는 공통 스타일의 :host 색상 토큰만 전달한다.
 (() => {
   const view = document.getElementById('view');
   const sheet = document.querySelector('link[href="style.css"]').sheet;

@@ -1,9 +1,6 @@
 \encoding UTF8
--- 02_master.sql : 기준정보(코드 마스터)
+-- 기준정보(코드 마스터)
 -- 원칙: DELETE 금지, is_active = FALSE 로 논리삭제 (설계서 5.1)
--- college → campus → department → professor
---   → budget_item → expenditure_subject_type
---   → academic_term → program_type → survey_question_category
 
 -- 대학 / 캠퍼스 / 학과
 CREATE TABLE college (
@@ -23,7 +20,7 @@ CREATE TABLE department (
     dept_name       VARCHAR(100) NOT NULL,
     college_code    VARCHAR(10)  NOT NULL,
     campus_code     VARCHAR(10)  NOT NULL,
-    track_type      CHAR(3)      NOT NULL,           -- 등록계열
+    track_type      CHAR(3)      NOT NULL,
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
 
     CONSTRAINT ck_department_track_type CHECK (track_type IN ('ENG', 'DAI')), -- 공과대학(천안캠), 인공지능학부(신관캠)
@@ -31,17 +28,15 @@ CREATE TABLE department (
     CONSTRAINT fk_department_campus  FOREIGN KEY (campus_code)  REFERENCES campus (campus_code)
 );
 
--- 교수 : 로그인 없는 독립 참조 엔티티
---   PK를 교번 형식 VARCHAR로 (향후 app_user 서브타입 전환 대비)
---   예산이 참조하므로 기준정보로 이동
+-- 교수는 로그인 없는 참조 엔티티이며 교번을 PK로 사용한다.
 CREATE TABLE professor (
     professor_id    VARCHAR(20)  PRIMARY KEY,
     professor_name  VARCHAR(50)  NOT NULL,
-    affiliation     VARCHAR(100),                    -- 소속
+    affiliation     VARCHAR(100),
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
--- 예산항목 : 7개 고정 (실제 항목은 seed에서 입력)
+-- 예산항목 7종은 시드에서 입력한다.
 CREATE TABLE budget_item (
     budget_item_id  INT          GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     item_code       VARCHAR(20)  NOT NULL,
@@ -51,7 +46,7 @@ CREATE TABLE budget_item (
     CONSTRAINT uq_budget_item_code UNIQUE (item_code)
 );
 
--- 지출주체구분 : 산학협력/전공/융합 3종 고정 → 스키마와 함께 입력
+-- 지출주체 3종(산학협력·전공·융합)은 스키마와 함께 입력한다.
 CREATE TABLE expenditure_subject_type (
     subject_type_code VARCHAR(20)  PRIMARY KEY,
     subject_type_name VARCHAR(50)  NOT NULL
@@ -62,11 +57,8 @@ INSERT INTO expenditure_subject_type (subject_type_code, subject_type_name) VALU
     ('MAJOR',             '전공'),
     ('CONVERGENCE',       '융합');
 
--- 학기 
---   다른 테이블은 term_id를 저장하지 않고, 날짜가 이 기간 안에 드는지로 학기를 판별
---   term_year는 학년도. 겨울학기(W)는 다음 해 2월까지 이어질 수 있음
---   1년을 1 → S → 2 → W 로 빈틈없이 정의해야 모든 날짜가 매칭됨
---   ex_academic_term_no_overlap : 두 학기 기간이 겹치면 INSERT 거부
+-- 학기는 저장하지 않고 날짜로 판정한다. 겨울학기는 다음 해 2월까지 이어질 수 있다.
+-- 1 → S → 2 → W 기간을 빈틈없이 정의하고 중복은 EXCLUDE로 막는다.
 CREATE TABLE academic_term (
     term_id         INT          GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     term_year       SMALLINT     NOT NULL,

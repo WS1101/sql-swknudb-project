@@ -1,4 +1,4 @@
--- D4_access.sql : 조회 범위와 분석 계정 권한 시연 (서우진, Wrap-up)
+-- 조회 범위와 분석 계정 권한 시연
 -- 실행: psql -d swknu_demo -f demo/D4_access.sql
 -- SET ROLE 검사는 관리자 권한으로 실행한다.
 
@@ -12,8 +12,8 @@ SELECT current_user;
 
 \echo ''
 \echo '--- 분석 뷰는 조회됨 (이름·연락처 없음)'
-SELECT student_no, dept_name, grade, approved_mileage, topcit_latest_score, avg_satisfaction
-  FROM analytics.v_student_features ORDER BY student_no LIMIT 5;
+SELECT dept_name, grade, approved_mileage, topcit_latest_score, avg_satisfaction
+  FROM analytics.v_student_features ORDER BY dept_name, grade LIMIT 5;
 
 \echo ''
 \echo '--- 학생 연락처 직접 조회 → 권한 없음'

@@ -1,0 +1,442 @@
+{
+  "utc": "2026-12-05T15:53:53.917778+00:00",
+  "commit": "42253a2989e3ac3db766bef1dd4af83065186c82",
+  "dirty": true,
+  "postgresql": "PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit",
+  "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "repository synthetic seed; measurements are from actual executions",
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "security:authenticated_identity_binding",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "security:unfiltered_student_select",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 56.045,
+      "detail": true
+    },
+    {
+      "name": "security:own_rows:topcit_score",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 82.105,
+      "detail": true
+    },
+    {
+      "name": "security:own_rows:mileage_application",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 76.268,
+      "detail": true
+    },
+    {
+      "name": "security:own_rows:student_info_change_request",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 52.673,
+      "detail": true
+    },
+    {
+      "name": "security:direct_student_update",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 41.93,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:other_request_update",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 44.843,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:role_escalation",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 46.627,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:binding_spoof",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 152.947,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:hash_read",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 43.287,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:log_forge",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 43.15,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:log_delete",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 44.233,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:log_truncate",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 42.429,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:set_executor",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 42.721,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:set_master",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 42.734,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:approval_spoof",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 47.205,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:request_spoof",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 47.345,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:self_approval",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 55.39,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:guc_spoof",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 63.322,
+      "detail": null
+    },
+    {
+      "name": "security:inactive_read",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 68.856,
+      "detail": true
+    },
+    {
+      "name": "security:inactive_request",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 46.486,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:general_all_student_read",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 64.481,
+      "detail": true
+    },
+    {
+      "name": "security:general_cannot_approve_mileage",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 50.534,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:select * from public.student",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 45.066,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:select * from pbl3_truth.coef",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 44.363,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:select student_no from analytics.v_student_features",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 44.061,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:update pbl3.student set grade=1",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 46.707,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:delete from pbl3.program",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 44.534,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst:select * from public.change_log",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 43.056,
+      "detail": {
+        "sqlstate": "42501",
+        "constraint": null
+      }
+    },
+    {
+      "name": "security:analyst_allowed:select approved_mileage from analytics.v_student_features",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 51.179,
+      "detail": true
+    },
+    {
+      "name": "security:analyst_allowed:select * from pbl3.v_program_cost",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 67.546,
+      "detail": true
+    },
+    {
+      "name": "security:analyst_allowed:select * from pbl3.fn_survey_quality()",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 111.644,
+      "detail": true
+    },
+    {
+      "name": "security:legitimate_self_request",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 51.379,
+      "detail": null
+    },
+    {
+      "name": "security:original_Q01_as_student",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 50.95,
+      "detail": null
+    },
+    {
+      "name": "security:legitimate_general_student_approval",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 52.628,
+      "detail": null
+    },
+    {
+      "name": "security:legitimate_master_approval",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 54.966,
+      "detail": null
+    },
+    {
+      "name": "security:temporary_table_shadow",
+      "category": "security",
+      "passed": true,
+      "milliseconds": 61.083,
+      "detail": null
+    }
+  ],
+  "file_sha256": {
+    "01_schema.sql": "09ff199452b9a6bf6c6f662cb8164b2387705f60bc5054cf89dc2832ba060328",
+    "02_seed.sql": "06aab37b1dfc74684148a026230eaa5ac9eee46025396063eb4ef831f1cd61f4",
+    "03_queries.sql": "307ee0f8808a0154318e36fc891a6720017c0ebecbb9b23d5da568ff606500db",
+    "04_tests.sql": "c99235ec45febc1ccd6f680a3ae43c303b946dd9d0b603aa8eacbfc31c8959ca",
+    "README.md": "a5c9c93c9fb8e8cd07cd0646d8906ca44e7fa95a52b8acf67250b02f7be62f03",
+    "reset.sql": "fad941b9868b49529bd68bf5eb7c1b108de6f8543ff77a65c40f0e0fc83c5970",
+    "analysis/db.py": "5d810dfcc03d9881389be19168deb14f957c79c60d4ed3e131b94f993e3257f4",
+    "analysis/model.py": "08445e6af47ddd868c8134fb2e5447cb4efabce15b8215cce0c3580ece065ed5",
+    "analysis/plot_analytics.py": "e2008e7303ad3a8833e38da1804720eafd4daa4badc53fef920ffadce7997008",
+    "analysis/README.md": "09b4da9fa71f0d6ecec5aeb7bda2022551ac6369d34c65badae5ead6beb17a6c",
+    "analysis/__init__.py": "e1110747fa2ed87161a0c38739882f1505e52dffab0ac504d0b79001541a578d",
+    "demo/D1_common_student.sql": "dfb12ad47547d7d0a09c35d340c464a3094668fa603a7e5dc1bc0f2e8634a2c2",
+    "demo/D2_topcit_mileage.sql": "8e2e84030a37b65598af0f53e7e83e884383b8c581c8bff763aff45a3964c387",
+    "demo/D3_budget_survey.sql": "87aa2139d3837e36ccab527e654ef17b0001aa1133dbae6d9c77369d5a97ff65",
+    "demo/D4_access.sql": "6637c49747076065609ce49cabae735ac32978c878bbd46b413bf5e32a679dfd",
+    "demo/_setup.sql": "77766a91d794002b992ed2e5aabf2a8a8b951eaee5ce28d0e2d9c1de9500b83f",
+    "docs/README.md": "a66a6d503107b9012c264a7d4919e44ba61eee08c581be5f6a5f7d10d61a9d5c",
+    "docs/system-hardening.md": "da0e38ab0aaa6d71b737a2d87b05a3a5ebfb485dd860fce5db8569db8ebf40a6",
+    "docs/검증보고서.md": "1e2a9c0b8162bfecee19d0dc721e8cfb8535146d4e41825c32db9181a6a6b7fb",
+    "docs/설계보완.md": "b8e914bc41fc651cfcd74fa3b36fc8f841968502a55fc931803f0e442a85e6bb",
+    "docs/시드데이터.md": "4bd0f9a756f30a1b96c8fb8d4fb811e70711acc73065dee25399eb26ef3a7aff",
+    "docs/data/budget.json": "ae412b337ed8fdfbbd72565a7606464c89cb6f9cd906c61fdbddf65609706a37",
+    "docs/data/satisfaction.json": "e24e7a7f046b56ce5dd7a2fd474aac892bdbca2b6b46f83f5aca208640c2efdd",
+    "docs/data/schedule.json": "d6b9bf6e10747c585e16838b397028881db82ce509dbaffd6c9c414e51863809",
+    "docs/data/students.json": "5cac1bac045493c0b1488730ad987f3c65f951c492ed6a38c970d6333db606f2",
+    "docs/tabs/budget.js": "8f8f0d0a4066812f2235dd0c09fe07ee59dc0a07fd4756fd59e2065f70a329ee",
+    "docs/tabs/satisfaction.js": "41b74df159745a0382033ec3917ee1f915c7580b4c0022c0df2438cebebe7ac3",
+    "docs/tabs/schedule.js": "8731a62f588fab6f0423f41abf237d33eb3be46ad14c93323dfd99056d240059",
+    "docs/tabs/student.js": "c4bdaa7e529e364d548f49ea97e596b571bf5be82f92f6e9dc9604e3f18a3811",
+    "migrations/apply_system_hardening.py": "8ff311497f3446ddce132256f0c1bd7e1f665608dd7f978a8e85ad241048e653",
+    "pbl3/10_pbl3_schema.sql": "7522dea85fd7ddc7cff1041fead1827510ebe3915b8795739542be06e3f7c81a",
+    "pbl3/11_pbl3_generate.sql": "5927ec614981b5b9e155d657d0348e1f469437564ba5747dca592564c4cd8f94",
+    "pbl3/12_pbl3_views.sql": "f7643dfd65dc198366dff77787777c6daf7a8c92a5f2312ead1e43ad210662fe",
+    "pbl3/13_pbl3_verify.sql": "a120245b975f52518ae26c6c5d66ae47472c5ae731cb724b26437f60171fea86",
+    "pbl3/14_followup.sql": "5d0bfa229acb05f4203d364e3510f747b5881475ee7f5135f3d09e2d43d1df2b",
+    "pbl3/14_pbl3_survey_insight.sql": "477719d6f7bb0885b3e5561e69f8ca385a76d9f3b5be228727678b197418a2b0",
+    "pbl3/15_pbl3_participation.sql": "35c63ce374ca3544f3b7a821c0e1f6d657c67db289cec46adf62fde6c341b06f",
+    "pbl3/16_pbl3_student_activity.sql": "193eb68bda2e897dbcc00b8583c25114f45fc4544a325aa45ef59728360b6417",
+    "pbl3/17_pbl3_hardening.sql": "a2326fa36992217098058328b66863d5dbb33d82944b5b13d8b8f8254e96c669",
+    "pbl3/BUDGET_WEB_README.md": "31d5b7ab2b3aaedd43f11cd9ce7e0e2d929e219b2f1f51f49eaf1daff2a5a36d",
+    "pbl3/CHANGELOG.md": "d03a464b587dbf579ce35edf82f5bf8ebecb8631e809f5f7f0d809c19ae8d26c",
+    "pbl3/export_budget_json.sql": "7fbb7e8c15862ca2c7aae929a70b4eedee3bc28bdb1795d38bae5507ad14c0b7",
+    "pbl3/export_students_json.sql": "60c824c54790b829c268bf7c766b567b674e7b5bd42b65a95dee1fbee0d513d5",
+    "pbl3/README.md": "d6f9c1800c50d70b1ce7a36af7621f2cba9168502b2ca0c4086d48ed76c0a7ce",
+    "pbl3/reset_pbl3.sql": "49b2ef34df07eeb735da2e847cf52dcd57f73faa97060fa93630d4e87328d601",
+    "pbl3/p2/demo_p2.sql": "b4563813f16e42df84f32d3b5937a063061809429729beccee86df69f8f7a48e",
+    "pbl3/p2/export_schedule_json.sql": "780a6b0c0a8872ca4637aa323bed9428dd33e587abf84a4668fb13a5540896f7",
+    "pbl3/p2/make_charts.py": "2cb31b5cd0c6f13d1b2e5b7cfc064fa8657db767ce244ce30761c9e762d030b6",
+    "pbl3/p2/participation_model.py": "a12bf7e203d51e98b0c9312afdba9778dd1eb7b9f74ce7d9d9fe0db053684b95",
+    "queries/Q01_student_info.sql": "700004b4b1fccac82d0223d1ee7c2a61d4336d7426904bf29c5f56efd4ac321d",
+    "queries/Q02_student_change_history.sql": "7f8e54a85cf7d2e3e778011262c25fe0a7cf9684edb5b44bd1da6de210897d3d",
+    "queries/Q03_topcit_score_trend.sql": "333dfecb14a1929d0c364c5b5f29ac47b68df57c4573a576203c758140e410b4",
+    "queries/Q04_topcit_average.sql": "9836cf39290530973106e8ac795c910e1bba765253d1a6d3b57c703ea1e2cf1c",
+    "queries/Q05_cumulative_mileage.sql": "9367fd0f13f5f43ab9c6e0cf5f68fa0bcb4c4c8afa24f5f93f67c9b154b093b7",
+    "queries/Q06_mileage_by_program_period.sql": "01be665cfe0444d8a19a5c3b968ac65e7d2e35f629d0cdd3671c50e9b0ce760c",
+    "queries/Q07_pending_mileage.sql": "589e80ca4ab0c7dde49d096502a0d50f90cd07abf2fc3db5436e618356add23a",
+    "queries/Q08_budget_balance.sql": "0831afce72ce26f462885053efb2edd149302576ebcf8ab5eb19d22ecc6b022f",
+    "queries/Q09_expenditure_by_professor.sql": "1cbc04428d228f02e5be9002ea10a2548f012a15e721284414043380b094da67",
+    "queries/Q10_survey_by_question.sql": "cc129825bb5f89f8e20169f731e3a05d6b717f39a5a2abad256a8f98838f8d6f",
+    "queries/Q11_survey_by_dept_grade.sql": "c4db2e889a25510e76c44527365c55db2db4125ee0a1e0c1e5c643c0699c9198",
+    "queries/Q12_change_log.sql": "160e4ca8e1453a6cb037f3411ca5d12698baf4fd3986a303f4899393dc1e6503",
+    "schema/00_init.sql": "292b380fcf11f15a35166e5634b25df534b7d63331cac599f1d2f29dd3485946",
+    "schema/01_common.sql": "5b883ef5c67e4a1d2fd92eff284d42ca5fbf83287d814a532020b41414fb56f7",
+    "schema/02_master.sql": "f006b133731282b9554d40214a294d69b894b484e5e5431501de277f8ab95388",
+    "schema/03_student.sql": "24b46b2b61b9479607cd611ab3802d65501245673485245da012af89af01d886",
+    "schema/04_topcit.sql": "cbb9e69d6dff9298a5f3ecec36171f9cf5a1636c130cfe1f6aabbf9cf93cf077",
+    "schema/05_mileage.sql": "30adb5af5c6159362e677b02f925548e5a29097f983fdfd1399b5c69ccf7e46c",
+    "schema/06_budget.sql": "ef2779669ab87fcee9eea673cce1d8fc06113eb7aa2ccf2edf92e19c41429125",
+    "schema/07_survey.sql": "1f82e80a7029710c2a984463663e900109b5ee292633d8a4198459e0172e0650",
+    "schema/07_survey_rules.sql": "9bb937631dcd23dcedd61690b60570c3d046a8aa7514592ff6e75da69d2e0417",
+    "schema/08_procedures.sql": "655477ae4a6b8ad8d94e5a96b9a2df74d6e1bb146406cbddb0a2e0f0098489eb",
+    "schema/09_analytics.sql": "e40122d7bd4dea701ee7544c39be4bdab2190e81388a69225c85d9f105df268c",
+    "schema/10_integrity.sql": "a00a6f1cfff9ce66adb856a81c8c0beb99347b10e34e2165f39ff9b967f75c47",
+    "schema/11_access_control.sql": "4ed433d5c411d35980b4cbaa7bb5d682f8665038ccf36307f26e034ddbc135f1",
+    "seed/00_guard.sql": "ff8d57da86517ea695bd3ed9636f775d3f150a45540a7ae4aca61b8f0d9f581b",
+    "seed/01_common.sql": "86f27e52446a4b9a74127b00d2a041dd7e8c66597039eb932c809e1217d29b76",
+    "seed/02_master.sql": "2a99a2e0350d5620e9c7482c8e4ad9107e969720a0328ec590953bccd84acff4",
+    "seed/03_student.sql": "5d96ee1cbcba6d9340f79e39b673d0d3185fc97eb4bc624055e62908180b4b93",
+    "seed/04_topcit.sql": "b739da804b14e662958a17279f84e777e7197681a00454969015616771e53332",
+    "seed/05_mileage.sql": "909351a56294ca714a8c90db9fc18d8ec968475ab479f207fb98e2ff1efbcded",
+    "seed/06_budget.sql": "9f7d1c693c670698776b065d860d55ad32c745a0ad6b96244dd5b002b0c9eecf",
+    "seed/07_survey.sql": "34db794384863b2911223017e66ef479322195c95485e8b5d28fd7bc428bb36c",
+    "seed/08_verify.sql": "3dddb46b93e664b8c5c89b6ab3cf3834d8dd06477fb983bc92dc2571bb2dbd83",
+    "tests/T01_duplicate_key.sql": "620dbefad51e7a75d4ceefffed08c2ccdc43aa212562e0d4d1b2c3a9caeb123f",
+    "tests/T02_fk_violation.sql": "ec8cfaaa328a19f63da706ff4dd646d79a28b7a0f810bae866115717091a3b93",
+    "tests/T03_topcit_duplicate.sql": "066a2b4ea41c4c37c98e98a02a0f9a6b2a1227b83932371bc76a55985628df91",
+    "tests/T04_range_violation.sql": "a07f749aefdeef121e037c2bfb080152fb915c8613dfa4a4dc0cf009319ee247",
+    "tests/T05_student_change_approval.sql": "48fdf2df44e8da37e784bc4498f1dcc2e90aa733a7057b6b9456f922e7c1c326",
+    "tests/T06_mileage_approval.sql": "b03e377c488a3d720cfa62524d0f3360ef27ffa1fee975c51329e52c87e2a443",
+    "tests/T07_expenditure_approval.sql": "48f84ad3d46056dac1df089b5e786d59a1db80ab9dfa9b132cb1f10de16fbced",
+    "tests/T08_budget_limit.sql": "3d745d7b734bbd0c9656df6f969d913e33c5429e946f98dd798d76dc6b6b24d6",
+    "tests/T09_survey_range_duplicate.sql": "be44dd9dce0c3b98c64657c4107e6d599ef15ca5092a159b2baba3d60557cf2a",
+    "tests/T10_access_control.sql": "c2c1149bee567cb5cf3b5953940f014da3b2e4f45bddcee60302d08f8d780c11",
+    "tests/T11_rollback.sql": "f9fab032abc409d884d92d1edc2f88a44980acac866d6eebcda99fe0f7cf12c4",
+    "tests/T12_seed_integrity.sql": "0b4382055e43029b5df9569cffff973d28882081b4ebc4a8c7409a1532cb80d0",
+    "tests/T13_analytics_access.sql": "8bfd21a308d665ce650f8eb5c7801b4ed6c967c385b73bd8f1d204357faade32",
+    "tests/_helpers.sql": "9e81271f38e67fe20df9212e003e95a69c332a7c69368c09aa13a39d81cbe434",
+    "tests/_report.sql": "17f9f61a1b8f93158d40de8be6915632fab564468eb62a5649456418f6cd222e",
+    "tests/hardening/browser_smoke.py": "f17211ed676a08edaa75e52a330b38cf9af9e57e7df95e6e4b8defaea7bea877",
+    "tests/hardening/check_migration.py": "c440c0b9ae7269f953d8179720d6d77c4ed27f979d303d92d698348209c1a8ac",
+    "tests/hardening/repeat_model.py": "c22d21bc4c0e1d6644bf474261e7c3c7443ace3dfe0266e6b681bcd8921f5f92",
+    "tests/hardening/run.py": "1194614034c4f45c7cb5a2d27c539a9d934910047e40e68fbdeca000ebe465fb",
+    "tests/hardening/source_inventory.py": "d8969e8505815179e10cf9da854ad09f53671f969ef43465e6ec3679965c5f1f",
+    "tests/hardening/verify.py": "5e3c6274f4c73b4af0517269f4ba981f251e53a11c43982a79dac2946bb75e00"
+  },
+  "audit_runner_sha256": "1194614034c4f45c7cb5a2d27c539a9d934910047e40e68fbdeca000ebe465fb"
+}

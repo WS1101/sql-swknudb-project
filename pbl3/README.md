@@ -22,6 +22,7 @@ psql -d swknu_db -f pbl3/reset_pbl3.sql
 | `11_pbl3_generate.sql` | 데이터 생성기 |
 | `12_pbl3_views.sql` | 팀 공통 분석 뷰 |
 | `13_pbl3_verify.sql` | 무결성 검사(실패 시 에러) + 분포 요약 |
+| `17_pbl3_hardening.sql` | 복합 참조·정원 동시성·학적/시간·완료 설문 보호, public과 독립 |
 
 ## 규모
 
@@ -73,6 +74,10 @@ psql -d swknu_db -f pbl3/reset_pbl3.sql
 | `v_student_activity` | 학생 | **4번**. 참여 이력, 노쇼, SMS 수신 거부일 |
 
 `mv_candidate`는 그 회차 **이전**에 관측 가능한 정보만 담습니다(직전 회차 출석·응답, 과거 참여 횟수, 당시 SMS 수신 여부 등). 결과 컬럼 `registered`, `attended`는 예정 회차에서 NULL입니다.
+
+안정성 강화에서 직전 설문의 `responded_at`이 다음 회차 시작 이후이면 특성 계산에서 제외하도록 수정했다.
+SMS 일자 경계는 Asia/Seoul을 명시한다. 최신 성능은 `verification/after/statistics.json`의 재학습 값을 사용한다.
+재참여 집계의 다중 참조 CTE는 NOT MATERIALIZED로 학생 인덱스 조건을 전달한다.
 
 ## 생성기에 심은 효과 (요약)
 

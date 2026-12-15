@@ -5,6 +5,10 @@
 - DBMS: PostgreSQL 
 - 실행 도구: **psql 필수** (`\ir`, `\if`, `\gset` 등 psql 명령 사용)
 
+최신 검증과 재현 방법은 [시스템 강화 보고서](docs/system-hardening.md),
+실측 차트·CSV·발표용 PDF는 [검증 결과](verification/report/index.html)를 확인한다.
+`verification/baseline`은 수정 전 최신 main(`42253a2`)에서 실행한 결과다.
+
 ## Run
 
 ```bash
@@ -60,19 +64,20 @@ sql-swknudb-project/
 │   ├── 06_budget.sql     -- budget_project, initial_budget, expenditure
 │   ├── 07_survey.sql     -- survey, survey_question, survey_response, survey_response_detail + 응답 검증·스냅샷 트리거
 │   ├── 08_procedures.sql -- 업무 함수: 공통(로그·권한) / 학생정보 / 마일리지 / 지출
-│   └── 09_analytics.sql  -- analytics 스키마: 분석 뷰 3개, 분석 전용 계정
+│   ├── 09_analytics.sql  -- analytics 스키마: 분석 뷰 3개, 분석 전용 계정
+│   ├── 10_integrity.sql  -- 공백·길이·시간·복합 참조, FK 인덱스
+│   └── 11_access_control.sql -- 로그인 신원 연결, RLS, 업무 함수 실행 권한
 ├── seed/
 │   ├── 00_guard.sql ~ 07_survey.sql   -- 도메인별 정상 데이터 (상태 변경은 업무 함수로 생성)
-│   ├── 08_verify.sql                   -- seed 무결성·집계 검증
-│   └── README.md
+│   └── 08_verify.sql                   -- seed 무결성·집계 검증 (docs/시드데이터.md)
 ├── queries/              -- Q01 ~ Q12
 ├── tests/                -- T01 ~ T13, _helpers.sql, _report.sql
 ├── demo/                 -- D1 ~ D4 발표용 시연, _setup.sql
-├── analysis/             -- plot_analytics.py, requirements.txt, data/, charts/
+├── analysis/             -- 실측 차트, CSV 분석, 만족도 모델·읽기 연결
 ├── docs/
 │   ├── 설계보완.md
 │   ├── 검증보고서.md
-│   ├── erd_v2.dbml
+│   ├── system-hardening.md
 │   └── screenshots/
 ├── 01_schema.sql         -- schema/ 순서대로 실행
 ├── 02_seed.sql           -- seed/ 순서대로 실행
@@ -105,11 +110,12 @@ sql-swknudb-project/
 ## Status
 | 항목 | 결과 |
 |---|---|
-| 테이블 32, 분석 뷰 3, FK 43 | 완료 |
+| public 테이블 33, 분석 뷰 3, FK 45 | 완료 (로그인 신원 연결 포함) |
 | 업무 함수 15 | 완료 |
 | Seed + 무결성 검증 | 통과 |
 | Q01~Q12 | 완료 |
-| 테스트 T01~T13 | 결과표 PASS 154 + NOTICE PASS 31, 실패 0 |
+| 테스트 T01~T13 | PASS 155 + NOTICE PASS 31 = 186, 실패 0 |
+| 종합 검증 | 534 통과, 실패 0 (기준 main의 공통 483개 중 실패 93개 재현 후 수정) |
 | 분석 뷰·분석 계정·차트 | 완료 |
 
 예상값과 실제값 비교는 `docs/검증보고서.md`.
@@ -132,7 +138,7 @@ analytics (뷰, 개인정보 제외)
 ```
 
 - 뷰는 조회할 때마다 원본에서 계산 → 항상 최신, 같은 기준
-- `analytics_reader` 계정은 analytics 뷰만 조회. public 스키마 사용 권한이 없어 연락처·계정·로그에 접근 불가 (T13, D4)
+- `analytics_reader`는 허용된 analytics 컬럼과 미션 3 합성 관측 데이터만 조회한다. public 업무 테이블·연락처·계정·로그·분석 뷰의 원본 학번·pbl3_truth는 차단한다. T13과 실제 LOGIN 연결 테스트로 검증한다.
 - 예측 모델 결과 테이블은 데이터 규모·학기 범위 한계로 이번 범위에서 제외
 
 ## Common rules
@@ -163,9 +169,25 @@ analytics (뷰, 개인정보 제외)
 
 ## Not implemented
 - 학생 연락처·이메일 암호화 (가상 데이터)
-- 업무 조회의 학생 본인 범위 제한을 DB 권한·RLS로 차단 (쿼리 수준으로 구현, T10)
-- 업무 테이블 직접 UPDATE 차단 (업무 함수를 거칠 때만 규칙 적용)
 - 지출 취소 함수 (상태값만 존재)
 - 교수 로그인 계정
-- 프로그램 참여자 테이블 (참여는 마일리지 승인·설문 응답으로만 추정)
-- 예측 모델과 결과 테이블
+- 미션 2 public 프로그램 참여자 테이블 (미션 3 pbl3에는 회차·신청·출석이 별도 존재)
+- 미션 2 운영 데이터 예측 모델 (미션 3 합성 데이터의 참여·재참여 모델과 구별)
+
+학생 범위 제한과 업무 직접 UPDATE 차단은 `schema/11_access_control.sql`에서 구현했다.
+실제 DB 로그인과 `app_user`를 DBA가 연결해야 적용되며, 사용자가 지정한 ID나 GUC로 신원을 정하지 않는다.
+기존 단일 공유 DB 로그인으로 여러 사용자를 구별하는 인증 서버는 이 저장소에 없다.
+
+## 자동 종합 검증
+
+전용 PostgreSQL 테스트 클러스터에서 실행한다. 명령은 매번 새 `hardening_*` DB를 만들며 기존 DB를 초기화하지 않는다.
+
+```powershell
+pip install -r analysis/requirements.txt
+$env:HARDENING_ADMIN_DSN = 'host=127.0.0.1 port=55439 user=postgres dbname=postgres'
+python tests/hardening/verify.py --out verification/after
+python analysis/plot_analytics.py --current verification/after --baseline verification/baseline --out verification/report
+```
+
+동시성 검증은 서로 다른 PostgreSQL backend PID를 사용한다. 원본 데이터·학습 입력은 합성 데이터이며,
+테스트 성공 여부·실행 시간·분포·모델 성능은 실제 실행 결과다. CI에서도 같은 명령을 실행하고 결과를 artifact로 보관한다.

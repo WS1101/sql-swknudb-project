@@ -1,0 +1,173 @@
+{
+  "database": "hardening_c92423b616e6",
+  "runs": [
+    {
+      "name": "reset",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 2.0985151999630034,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "legacy_tests",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.5251746999565512,
+      "table_pass": 155,
+      "notice_pass": 31
+    },
+    {
+      "name": "queries",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.13263299991376698,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "assertion_exit_gate",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.09791350015439093,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D1_common_student",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.11048579984344542,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D2_topcit_mileage",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.10869140014983714,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D3_budget_survey",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.12116639991290867,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D4_access",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.13125289999879897,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_pbl3",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 25.649620600044727,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "public_production_guard",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.09280170011334121,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "pbl3_production_guard",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.08712760009802878,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_public_independence",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 2.0555225999560207,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "participation_model",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 12.427049800055102,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "model_repeatability",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 11.767770999809727,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "satisfaction_model",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 3.750351299997419,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_budget",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.11010439996607602,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_students",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.2989773999433964,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_schedule",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.24624849995598197,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "frontend",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.09026359999552369,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "hardening",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 22.01132130017504,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "source_inventory",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.5971512000542134,
+      "table_pass": 0,
+      "notice_pass": 0
+    }
+  ]
+}

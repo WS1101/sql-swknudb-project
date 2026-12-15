@@ -1,0 +1,80 @@
+{
+  "checks": [
+    {
+      "name": "syntax:budget.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:satisfaction.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:schedule.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:student.js",
+      "passed": true
+    },
+    {
+      "name": "asset:style.css",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/satisfaction.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/schedule.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/budget.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/student.js",
+      "passed": true
+    },
+    {
+      "name": "asset:style.css",
+      "passed": true
+    },
+    {
+      "name": "json:budget.json",
+      "passed": true
+    },
+    {
+      "name": "json:satisfaction.json",
+      "passed": true
+    },
+    {
+      "name": "json:schedule.json",
+      "passed": true
+    },
+    {
+      "name": "json:students.json",
+      "passed": true
+    },
+    {
+      "name": "export:budget",
+      "passed": true
+    },
+    {
+      "name": "export:students",
+      "passed": true
+    },
+    {
+      "name": "export:schedule",
+      "passed": true
+    },
+    {
+      "name": "student:form_html_injection",
+      "passed": false,
+      "detail": "AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /<img\\b/i. Input:\n\n'<div class=\"alert warn\"><span class=\"ic\" aria-hidden=\"true\">!</span><div><p><strong>학번 <IMG SRC=X ONERROR=\"GLOBALTHIS.COMPROMISED=TRUE\">을 찾을 수 없습니다.</strong></p><div class=\"sub\">예시 버튼을 눌러보거나 9자리 학번을 입력하세요.</div></div></div>'\n"
+    }
+  ],
+  "passed": 17,
+  "failed": 1
+}
+

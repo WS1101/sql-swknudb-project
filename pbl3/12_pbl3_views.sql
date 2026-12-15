@@ -1,24 +1,14 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 12_pbl3_views.sql : 팀 공통 분석 뷰 (pbl3만 읽음, 정답지 pbl3_truth는 사용하지 않음)
--- 담당: 서우진
---   mv_candidate          회차 × 대상 학생 1행. 2번(참여 원인) 모델 입력, 4번(학생) 집계 재료
---   v_session_overview    회차 1행. 대상 인원·수업 충돌률·신청·출석·만족도·비용
---   v_response_scored     응답 1행. 문항분류별 점수 가로 펼침 + 일괄 응답 표시 (1번)
---   v_program_cost        프로그램 1행. 비용·고유 출석자·만족 출석자·재참여자 단가 (3번)
---   v_student_activity    학생 1행. 참여 이력·이탈 신호 (4번)
+-- 공통 분석 뷰. pbl3만 읽고 pbl3_truth는 모델 입력에서 제외한다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
 
 DROP MATERIALIZED VIEW IF EXISTS pbl3.mv_candidate CASCADE;
 
--- ---------------------------------------------------------------------
--- 회차 × 대상 학생
---   대상: 회차 일자에 1~4학년이고 휴학·자퇴 상태가 아닌 학생
---   모든 컬럼은 그 회차 "이전"에 관측 가능한 정보만 사용 (예측에 미래 정보가 새지 않도록)
---   SCHEDULED 회차도 포함 → registered/attended가 NULL인 행이 예측 대상
--- ---------------------------------------------------------------------
+-- 회차 × 대상 학생. 특성은 회차 시작 전에 관측 가능한 정보만 사용한다.
+-- 예정 회차는 결과(registered/attended)를 NULL로 두어 예측 대상으로 구분한다.
 CREATE MATERIALIZED VIEW pbl3.mv_candidate AS
 WITH sess AS (
     SELECT s.*, p.program_type_code, p.series_key,
@@ -33,18 +23,25 @@ WITH sess AS (
       JOIN pbl3.academic_term t ON s.session_date BETWEEN t.start_date AND t.end_date
       LEFT JOIN pbl3.program_session prev ON prev.program_id = s.program_id AND prev.session_no = s.session_no - 1
 ), prev_avg AS (
-    SELECT sv.session_id, avg(d.score) AS avg_content
+    SELECT nxt.session_id, avg(d.score) AS avg_content
       FROM pbl3.survey sv
+      JOIN pbl3.program_session prev ON prev.session_id=sv.session_id
+      JOIN pbl3.program_session nxt ON nxt.program_id=prev.program_id AND nxt.session_no=prev.session_no+1
       JOIN pbl3.survey_response rs ON rs.survey_id = sv.survey_id AND rs.is_completed
       JOIN pbl3.survey_response_detail d ON d.response_id = rs.response_id
       JOIN pbl3.survey_question q ON q.question_id = d.question_id AND q.category_code = 'CONTENT'
-     GROUP BY sv.session_id
+     WHERE rs.responded_at < (nxt.session_date+nxt.start_time) AT TIME ZONE 'Asia/Seoul'
+     GROUP BY nxt.session_id
 ), own_content AS (
-    SELECT sv.session_id, rs.student_no, d.score
+    SELECT nxt.session_id, rs.student_no, avg(d.score) AS score
       FROM pbl3.survey sv
+      JOIN pbl3.program_session prev ON prev.session_id=sv.session_id
+      JOIN pbl3.program_session nxt ON nxt.program_id=prev.program_id AND nxt.session_no=prev.session_no+1
       JOIN pbl3.survey_response rs ON rs.survey_id = sv.survey_id AND rs.is_completed
       JOIN pbl3.survey_response_detail d ON d.response_id = rs.response_id
       JOIN pbl3.survey_question q ON q.question_id = d.question_id AND q.category_code = 'CONTENT'
+     WHERE rs.responded_at < (nxt.session_date+nxt.start_time) AT TIME ZONE 'Asia/Seoul'
+     GROUP BY nxt.session_id,rs.student_no
 ), hist AS (
     SELECT pp.student_no, s.session_date, pp.attendance_status
       FROM pbl3.program_participant pp
@@ -72,7 +69,7 @@ SELECT se.session_id, st.student_no,
        NOT EXISTS (SELECT 1 FROM pbl3.student_info_change_request r
                     WHERE r.student_no = st.student_no AND r.field_name = 'sms_opt_in'
                       AND r.new_value = 'false' AND r.status = 'APPROVED'
-                      AND r.processed_at < se.session_date)   AS sms_opt_in_at,
+                      AND r.processed_at < se.session_date::timestamp AT TIME ZONE 'Asia/Seoul') AS sms_opt_in_at,
        -- 결과 (SCHEDULED 회차는 NULL)
        CASE WHEN se.session_status = 'COMPLETED' THEN pp.student_no IS NOT NULL END              AS registered,
        CASE WHEN se.session_status = 'COMPLETED' THEN COALESCE(pp.attendance_status = 'ATTENDED', FALSE) END AS attended
@@ -82,8 +79,8 @@ SELECT se.session_id, st.student_no,
  CROSS JOIN LATERAL (SELECT pbl3.fn_grade_at(st.admission_date, st.admission_type, se.session_date) AS grade_at) g
   LEFT JOIN pbl3.program_participant pp      ON pp.session_id = se.session_id AND pp.student_no = st.student_no
   LEFT JOIN pbl3.program_participant pp_prev ON pp_prev.session_id = se.prev_session_id AND pp_prev.student_no = st.student_no
-  LEFT JOIN own_content oc ON oc.session_id = se.prev_session_id AND oc.student_no = st.student_no
-  LEFT JOIN prev_avg pa    ON pa.session_id = se.prev_session_id
+  LEFT JOIN own_content oc ON oc.session_id = se.session_id AND oc.student_no = st.student_no
+  LEFT JOIN prev_avg pa    ON pa.session_id = se.session_id
  CROSS JOIN LATERAL (
     SELECT count(*) FILTER (WHERE hh.attendance_status = 'ATTENDED') AS past_attended,
            count(*)                                                AS past_registered,
@@ -100,10 +97,8 @@ CREATE INDEX ix_p3_mv_candidate_student ON pbl3.mv_candidate (student_no);
 COMMENT ON MATERIALIZED VIEW pbl3.mv_candidate IS
     '회차×대상학생. 회차 이전 관측 정보만 포함. 데이터 재생성 후 REFRESH MATERIALIZED VIEW 필요';
 
--- ---------------------------------------------------------------------
 -- 회차 요약
--- ---------------------------------------------------------------------
-CREATE VIEW pbl3.v_session_overview AS
+CREATE OR REPLACE VIEW pbl3.v_session_overview AS
 WITH c AS (
     SELECT session_id, count(*) AS eligible,
            avg(class_conflict::INT) AS conflict_rate,
@@ -154,10 +149,8 @@ SELECT s.session_id, s.program_id, p.program_name, p.program_type_code, p.series
   LEFT JOIN sc   ON sc.session_id = s.session_id
   LEFT JOIN cost ON cost.session_id = s.session_id;
 
--- ---------------------------------------------------------------------
 -- 응답 1행: 분류별 점수 + 일괄 응답 여부 + 다음 회차 재참여 여부
--- ---------------------------------------------------------------------
-CREATE VIEW pbl3.v_response_scored AS
+CREATE OR REPLACE VIEW pbl3.v_response_scored AS
 SELECT rs.response_id, sv.session_id, sv.program_id, s.session_no, rs.student_no,
        rs.grade_at_response, rs.dept_code_at_response, rs.responded_at, rs.started_at, rs.is_completed,
        EXTRACT(EPOCH FROM rs.responded_at - rs.started_at)::NUMERIC(8,1) AS duration_sec,
@@ -182,14 +175,9 @@ SELECT rs.response_id, sv.session_id, sv.program_id, s.session_no, rs.student_no
   LEFT JOIN pbl3.survey_question q ON q.question_id = d.question_id
  GROUP BY rs.response_id, rs.started_at, sv.session_id, sv.program_id, s.session_no, nxt.session_id, nxt.session_status;
 
--- ---------------------------------------------------------------------
--- 프로그램 비용 효율 (3번)
---   만족 출석자: 일괄 응답을 제외한 완료 응답에서 내용(CONTENT) 평균 4 이상
---     (5개 분류 평균 4 이상은 운영 점수가 낮아 해당자가 너무 적고 단가가 불안정했음)
---   프로그램 유형마다 비용 구조가 달라(캠프 vs 특강) 비교는 같은 유형끼리 하는 것을 권장
---   재참여자: 같은 프로그램에 2회 이상 출석
--- ---------------------------------------------------------------------
-CREATE VIEW pbl3.v_program_cost AS
+-- 비용 효율: 만족 출석자는 일괄 응답을 제외한 CONTENT 평균 4점 이상, 재참여자는 2회 이상 출석자이다.
+-- 비용 구조가 같은 프로그램 유형 안에서 비교한다.
+CREATE OR REPLACE VIEW pbl3.v_program_cost AS
 WITH cost AS (
     SELECT program_id, sum(amount) AS approved_cost
       FROM pbl3.expenditure WHERE status = 'APPROVED' GROUP BY program_id
@@ -225,10 +213,8 @@ SELECT p.program_id, p.program_name, p.program_type_code, p.series_key, p.organi
   LEFT JOIN sat st ON st.program_id = a.program_id AND st.student_no = a.student_no
  GROUP BY p.program_id, c.approved_cost;
 
--- ---------------------------------------------------------------------
 -- 학생 활동 요약 (4번)
--- ---------------------------------------------------------------------
-CREATE VIEW pbl3.v_student_activity AS
+CREATE OR REPLACE VIEW pbl3.v_student_activity AS
 WITH h AS (
     SELECT pp.student_no,
            count(*) AS registered,

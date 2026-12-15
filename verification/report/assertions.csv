@@ -1,0 +1,535 @@
+﻿name,category,passed,milliseconds,detail
+performance:followup_completes_within_timeout,performance,True,0.004,True
+PK:pbl3.academic_event,integrity,True,0.007,True
+PK-not-null:pbl3.academic_event,integrity,True,0.002,True
+PK:pbl3.academic_term,integrity,True,0.004,True
+PK-not-null:pbl3.academic_term,integrity,True,0.001,True
+PK:pbl3.budget_item,integrity,True,0.002,True
+PK-not-null:pbl3.budget_item,integrity,True,0.001,True
+PK:pbl3.campus,integrity,True,0.002,True
+PK-not-null:pbl3.campus,integrity,True,0.001,True
+PK:pbl3.course_timetable,integrity,True,0.003,True
+PK-not-null:pbl3.course_timetable,integrity,True,0.001,True
+PK:pbl3.department,integrity,True,0.001,True
+PK-not-null:pbl3.department,integrity,True,0.0,True
+PK:pbl3.expenditure,integrity,True,0.001,True
+PK-not-null:pbl3.expenditure,integrity,True,0.0,True
+PK:pbl3.generation_meta,integrity,True,0.002,True
+PK-not-null:pbl3.generation_meta,integrity,True,0.001,True
+PK:pbl3.mileage_criteria,integrity,True,0.002,True
+PK-not-null:pbl3.mileage_criteria,integrity,True,0.001,True
+PK:pbl3.p2_effect,integrity,True,0.002,True
+PK-not-null:pbl3.p2_effect,integrity,True,0.001,True
+PK:pbl3.p2_model_run,integrity,True,0.001,True
+PK-not-null:pbl3.p2_model_run,integrity,True,0.0,True
+PK:pbl3.p2_session_factor,integrity,True,0.002,True
+PK-not-null:pbl3.p2_session_factor,integrity,True,0.001,True
+PK:pbl3.p2_slot_forecast,integrity,True,0.002,True
+PK-not-null:pbl3.p2_slot_forecast,integrity,True,0.0,True
+PK:pbl3.p2_whatif_target,integrity,True,0.001,True
+PK-not-null:pbl3.p2_whatif_target,integrity,True,0.0,True
+PK:pbl3.participation_coverage,integrity,True,0.002,True
+PK-not-null:pbl3.participation_coverage,integrity,True,0.0,True
+PK:pbl3.program,integrity,True,0.002,True
+PK-not-null:pbl3.program,integrity,True,0.0,True
+PK:pbl3.program_participant,integrity,True,0.002,True
+PK-not-null:pbl3.program_participant,integrity,True,0.001,True
+PK:pbl3.program_session,integrity,True,0.002,True
+PK-not-null:pbl3.program_session,integrity,True,0.0,True
+PK:pbl3.program_type,integrity,True,0.002,True
+PK-not-null:pbl3.program_type,integrity,True,0.001,True
+PK:pbl3.student,integrity,True,0.003,True
+PK-not-null:pbl3.student,integrity,True,0.001,True
+PK:pbl3.student_info_change_request,integrity,True,0.002,True
+PK-not-null:pbl3.student_info_change_request,integrity,True,0.0,True
+PK:pbl3.survey,integrity,True,0.002,True
+PK-not-null:pbl3.survey,integrity,True,0.001,True
+PK:pbl3.survey_insight_setting,integrity,True,0.003,True
+PK-not-null:pbl3.survey_insight_setting,integrity,True,0.001,True
+PK:pbl3.survey_participation_setting,integrity,True,0.002,True
+PK-not-null:pbl3.survey_participation_setting,integrity,True,0.001,True
+PK:pbl3.survey_question,integrity,True,0.002,True
+PK-not-null:pbl3.survey_question,integrity,True,0.001,True
+PK:pbl3.survey_question_category,integrity,True,0.002,True
+PK-not-null:pbl3.survey_question_category,integrity,True,0.0,True
+PK:pbl3.survey_response,integrity,True,0.002,True
+PK-not-null:pbl3.survey_response,integrity,True,0.001,True
+PK:pbl3.survey_response_detail,integrity,True,0.002,True
+PK-not-null:pbl3.survey_response_detail,integrity,True,0.0,True
+PK:pbl3_truth.attendee_satisfaction,integrity,True,0.001,True
+PK-not-null:pbl3_truth.attendee_satisfaction,integrity,True,0.0,True
+PK:pbl3_truth.coef,integrity,True,0.001,True
+PK-not-null:pbl3_truth.coef,integrity,True,0.0,True
+PK:pbl3_truth.program_latent,integrity,True,0.001,True
+PK-not-null:pbl3_truth.program_latent,integrity,True,0.0,True
+PK:pbl3_truth.student_latent,integrity,True,0.001,True
+PK-not-null:pbl3_truth.student_latent,integrity,True,0.0,True
+PK:pbl3_truth.type_grade_affinity,integrity,True,0.001,True
+PK-not-null:pbl3_truth.type_grade_affinity,integrity,True,0.0,True
+PK:public.academic_term,integrity,True,0.001,True
+PK-not-null:public.academic_term,integrity,True,0.0,True
+PK:public.admin,integrity,True,0.002,True
+PK-not-null:public.admin,integrity,True,0.0,True
+PK:public.app_user,integrity,True,0.001,True
+PK-not-null:public.app_user,integrity,True,0.001,True
+PK:public.attachment,integrity,True,0.002,True
+PK-not-null:public.attachment,integrity,True,0.0,True
+PK:public.budget_item,integrity,True,0.001,True
+PK-not-null:public.budget_item,integrity,True,0.0,True
+PK:public.budget_project,integrity,True,0.002,True
+PK-not-null:public.budget_project,integrity,True,0.0,True
+PK:public.campus,integrity,True,0.001,True
+PK-not-null:public.campus,integrity,True,0.0,True
+PK:public.change_log,integrity,True,0.001,True
+PK-not-null:public.change_log,integrity,True,0.0,True
+PK:public.college,integrity,True,0.001,True
+PK-not-null:public.college,integrity,True,0.0,True
+PK:public.db_principal,integrity,True,0.002,True
+PK-not-null:public.db_principal,integrity,True,0.0,True
+PK:public.department,integrity,True,0.002,True
+PK-not-null:public.department,integrity,True,0.001,True
+PK:public.expenditure,integrity,True,0.002,True
+PK-not-null:public.expenditure,integrity,True,0.001,True
+PK:public.expenditure_subject_type,integrity,True,0.002,True
+PK-not-null:public.expenditure_subject_type,integrity,True,0.001,True
+PK:public.initial_budget,integrity,True,0.003,True
+PK-not-null:public.initial_budget,integrity,True,0.001,True
+PK:public.mileage_application,integrity,True,0.003,True
+PK-not-null:public.mileage_application,integrity,True,0.0,True
+PK:public.mileage_criteria,integrity,True,0.002,True
+PK-not-null:public.mileage_criteria,integrity,True,0.0,True
+PK:public.permission,integrity,True,0.002,True
+PK-not-null:public.permission,integrity,True,0.0,True
+PK:public.professor,integrity,True,0.001,True
+PK-not-null:public.professor,integrity,True,0.0,True
+PK:public.program,integrity,True,0.002,True
+PK-not-null:public.program,integrity,True,0.001,True
+PK:public.program_type,integrity,True,0.002,True
+PK-not-null:public.program_type,integrity,True,0.001,True
+PK:public.role,integrity,True,0.001,True
+PK-not-null:public.role,integrity,True,0.0,True
+PK:public.role_permission,integrity,True,0.001,True
+PK-not-null:public.role_permission,integrity,True,0.0,True
+PK:public.student,integrity,True,0.002,True
+PK-not-null:public.student,integrity,True,0.0,True
+PK:public.student_info_change_request,integrity,True,0.002,True
+PK-not-null:public.student_info_change_request,integrity,True,0.0,True
+PK:public.survey,integrity,True,0.001,True
+PK-not-null:public.survey,integrity,True,0.0,True
+PK:public.survey_question,integrity,True,0.002,True
+PK-not-null:public.survey_question,integrity,True,0.0,True
+PK:public.survey_question_category,integrity,True,0.001,True
+PK-not-null:public.survey_question_category,integrity,True,0.0,True
+PK:public.survey_response,integrity,True,0.001,True
+PK-not-null:public.survey_response,integrity,True,0.001,True
+PK:public.survey_response_detail,integrity,True,0.003,True
+PK-not-null:public.survey_response_detail,integrity,True,0.001,True
+PK:public.topcit_exam_round,integrity,True,0.001,True
+PK-not-null:public.topcit_exam_round,integrity,True,0.0,True
+PK:public.topcit_mileage_criteria,integrity,True,0.001,True
+PK-not-null:public.topcit_mileage_criteria,integrity,True,0.0,True
+PK:public.topcit_score,integrity,True,0.002,True
+PK-not-null:public.topcit_score,integrity,True,0.0,True
+PK:public.user_role,integrity,True,0.001,True
+PK-not-null:public.user_role,integrity,True,0.0,True
+orphan:fk_p3_course_dept,integrity,True,0.001,True
+FK-index:fk_p3_course_dept,performance,True,0.0,True
+orphan:fk_p3_course_term,integrity,True,0.001,True
+FK-index:fk_p3_course_term,performance,True,0.001,True
+orphan:fk_p3_department_campus,integrity,True,0.001,True
+FK-index:fk_p3_department_campus,performance,True,0.001,True
+orphan:fk_p3_exp_item,integrity,True,0.001,True
+FK-index:fk_p3_exp_item,performance,True,0.0,True
+orphan:fk_p3_exp_program,integrity,True,0.0,True
+FK-index:fk_p3_exp_program,performance,True,0.001,True
+orphan:fk_p3_exp_session,integrity,True,0.001,True
+FK-index:fk_p3_exp_session,performance,True,0.0,True
+orphan:fk_p3_exp_session_program,integrity,True,0.0,True
+FK-index:fk_p3_exp_session_program,performance,True,0.0,True
+orphan:fk_p3_mc_program,integrity,True,0.0,True
+FK-index:fk_p3_mc_program,performance,True,0.0,True
+orphan:p2_effect_run_id_fkey,integrity,True,0.001,True
+FK-index:p2_effect_run_id_fkey,performance,True,0.001,True
+orphan:p2_session_factor_run_id_fkey,integrity,True,0.0,True
+FK-index:p2_session_factor_run_id_fkey,performance,True,0.0,True
+orphan:p2_session_factor_session_id_fkey,integrity,True,0.0,True
+FK-index:p2_session_factor_session_id_fkey,performance,True,0.001,True
+orphan:p2_slot_forecast_run_id_fkey,integrity,True,0.0,True
+FK-index:p2_slot_forecast_run_id_fkey,performance,True,0.0,True
+orphan:p2_slot_forecast_session_id_fkey,integrity,True,0.0,True
+FK-index:p2_slot_forecast_session_id_fkey,performance,True,0.0,True
+orphan:p2_whatif_target_session_id_fkey,integrity,True,0.0,True
+FK-index:p2_whatif_target_session_id_fkey,performance,True,0.001,True
+orphan:fk_p3_program_type,integrity,True,0.001,True
+FK-index:fk_p3_program_type,performance,True,0.0,True
+orphan:fk_p3_participant_session,integrity,True,0.001,True
+FK-index:fk_p3_participant_session,performance,True,0.001,True
+orphan:fk_p3_participant_student,integrity,True,0.001,True
+FK-index:fk_p3_participant_student,performance,True,0.0,True
+orphan:fk_p3_session_campus,integrity,True,0.001,True
+FK-index:fk_p3_session_campus,performance,True,0.001,True
+orphan:fk_p3_session_program,integrity,True,0.001,True
+FK-index:fk_p3_session_program,performance,True,0.001,True
+orphan:fk_p3_student_department,integrity,True,0.001,True
+FK-index:fk_p3_student_department,performance,True,0.001,True
+orphan:fk_p3_sicr_student,integrity,True,0.001,True
+FK-index:fk_p3_sicr_student,performance,True,0.0,True
+orphan:fk_p3_survey_program,integrity,True,0.001,True
+FK-index:fk_p3_survey_program,performance,True,0.0,True
+orphan:fk_p3_survey_session,integrity,True,0.001,True
+FK-index:fk_p3_survey_session,performance,True,0.0,True
+orphan:fk_p3_survey_session_program,integrity,True,0.0,True
+FK-index:fk_p3_survey_session_program,performance,True,0.0,True
+orphan:fk_p3_question_category,integrity,True,0.0,True
+FK-index:fk_p3_question_category,performance,True,0.0,True
+orphan:fk_p3_question_survey,integrity,True,0.0,True
+FK-index:fk_p3_question_survey,performance,True,0.0,True
+orphan:fk_p3_response_dept,integrity,True,0.0,True
+FK-index:fk_p3_response_dept,performance,True,0.0,True
+orphan:fk_p3_response_student,integrity,True,0.0,True
+FK-index:fk_p3_response_student,performance,True,0.0,True
+orphan:fk_p3_response_survey,integrity,True,0.0,True
+FK-index:fk_p3_response_survey,performance,True,0.0,True
+orphan:fk_p3_detail_question,integrity,True,0.001,True
+FK-index:fk_p3_detail_question,performance,True,0.0,True
+orphan:fk_p3_detail_response,integrity,True,0.001,True
+FK-index:fk_p3_detail_response,performance,True,0.0,True
+orphan:fk_p3t_satisfaction_participant,integrity,True,0.001,True
+FK-index:fk_p3t_satisfaction_participant,performance,True,0.0,True
+orphan:fk_p3t_program,integrity,True,0.001,True
+FK-index:fk_p3t_program,performance,True,0.0,True
+orphan:fk_p3t_student,integrity,True,0.001,True
+FK-index:fk_p3t_student,performance,True,0.001,True
+orphan:fk_p3t_affinity_type,integrity,True,0.001,True
+FK-index:fk_p3t_affinity_type,performance,True,0.001,True
+orphan:fk_admin_app_user,integrity,True,0.0,True
+FK-index:fk_admin_app_user,performance,True,0.0,True
+orphan:fk_attachment_mileage_application,integrity,True,0.001,True
+FK-index:fk_attachment_mileage_application,performance,True,0.0,True
+orphan:fk_change_log_processed_by,integrity,True,0.001,True
+FK-index:fk_change_log_processed_by,performance,True,0.0,True
+orphan:db_principal_user_id_fkey,integrity,True,0.001,True
+FK-index:db_principal_user_id_fkey,performance,True,0.0,True
+orphan:fk_department_campus,integrity,True,0.0,True
+FK-index:fk_department_campus,performance,True,0.0,True
+orphan:fk_department_college,integrity,True,0.0,True
+FK-index:fk_department_college,performance,True,0.001,True
+orphan:fk_expenditure_approved_by,integrity,True,0.0,True
+FK-index:fk_expenditure_approved_by,performance,True,0.001,True
+orphan:fk_expenditure_created_by,integrity,True,0.0,True
+FK-index:fk_expenditure_created_by,performance,True,0.0,True
+orphan:fk_expenditure_initial_budget,integrity,True,0.0,True
+FK-index:fk_expenditure_initial_budget,performance,True,0.0,True
+orphan:fk_expenditure_professor,integrity,True,0.001,True
+FK-index:fk_expenditure_professor,performance,True,0.0,True
+orphan:fk_expenditure_program,integrity,True,0.001,True
+FK-index:fk_expenditure_program,performance,True,0.0,True
+orphan:fk_expenditure_subject_type,integrity,True,0.001,True
+FK-index:fk_expenditure_subject_type,performance,True,0.001,True
+orphan:fk_initial_budget_budget_item,integrity,True,0.0,True
+FK-index:fk_initial_budget_budget_item,performance,True,0.0,True
+orphan:fk_initial_budget_created_by,integrity,True,0.0,True
+FK-index:fk_initial_budget_created_by,performance,True,0.001,True
+orphan:fk_initial_budget_project,integrity,True,0.001,True
+FK-index:fk_initial_budget_project,performance,True,0.0,True
+orphan:fk_mileage_application_approved_by_app_user,integrity,True,0.0,True
+FK-index:fk_mileage_application_approved_by_app_user,performance,True,0.0,True
+orphan:fk_mileage_application_program,integrity,True,0.001,True
+FK-index:fk_mileage_application_program,performance,True,0.0,True
+orphan:fk_mileage_application_registered_by_app_user,integrity,True,0.0,True
+FK-index:fk_mileage_application_registered_by_app_user,performance,True,0.0,True
+orphan:fk_mileage_application_student,integrity,True,0.001,True
+FK-index:fk_mileage_application_student,performance,True,0.001,True
+orphan:fk_mileage_application_topcit_score,integrity,True,0.001,True
+FK-index:fk_mileage_application_topcit_score,performance,True,0.001,True
+orphan:fk_mileage_score_owner,integrity,True,0.001,True
+FK-index:fk_mileage_score_owner,performance,True,0.0,True
+orphan:fk_mileage_criteria_program,integrity,True,0.001,True
+FK-index:fk_mileage_criteria_program,performance,True,0.0,True
+orphan:fk_program_program_type,integrity,True,0.001,True
+FK-index:fk_program_program_type,performance,True,0.0,True
+orphan:fk_role_permission_permission,integrity,True,0.0,True
+FK-index:fk_role_permission_permission,performance,True,0.0,True
+orphan:fk_role_permission_role,integrity,True,0.0,True
+FK-index:fk_role_permission_role,performance,True,0.0,True
+orphan:fk_student_app_user,integrity,True,0.001,True
+FK-index:fk_student_app_user,performance,True,0.0,True
+orphan:fk_student_department,integrity,True,0.0,True
+FK-index:fk_student_department,performance,True,0.0,True
+orphan:fk_sicr_processed_by,integrity,True,0.0,True
+FK-index:fk_sicr_processed_by,performance,True,0.0,True
+orphan:fk_sicr_student,integrity,True,0.0,True
+FK-index:fk_sicr_student,performance,True,0.001,True
+orphan:fk_survey_program,integrity,True,0.001,True
+FK-index:fk_survey_program,performance,True,0.0,True
+orphan:fk_survey_question_category,integrity,True,0.0,True
+FK-index:fk_survey_question_category,performance,True,0.0,True
+orphan:fk_survey_question_survey,integrity,True,0.0,True
+FK-index:fk_survey_question_survey,performance,True,0.0,True
+orphan:fk_survey_response_department,integrity,True,0.001,True
+FK-index:fk_survey_response_department,performance,True,0.0,True
+orphan:fk_survey_response_student,integrity,True,0.001,True
+FK-index:fk_survey_response_student,performance,True,0.001,True
+orphan:fk_survey_response_survey,integrity,True,0.001,True
+FK-index:fk_survey_response_survey,performance,True,0.001,True
+orphan:fk_survey_detail_question,integrity,True,0.001,True
+FK-index:fk_survey_detail_question,performance,True,0.001,True
+orphan:fk_survey_detail_response,integrity,True,0.001,True
+FK-index:fk_survey_detail_response,performance,True,0.0,True
+orphan:fk_topcit_score_created_by_app_user,integrity,True,0.001,True
+FK-index:fk_topcit_score_created_by_app_user,performance,True,0.0,True
+orphan:fk_topcit_score_department,integrity,True,0.0,True
+FK-index:fk_topcit_score_department,performance,True,0.0,True
+orphan:fk_topcit_score_student,integrity,True,0.0,True
+FK-index:fk_topcit_score_student,performance,True,0.0,True
+orphan:fk_topcit_score_topcit_exam_round,integrity,True,0.001,True
+FK-index:fk_topcit_score_topcit_exam_round,performance,True,0.001,True
+orphan:fk_topcit_score_updated_by_app_user,integrity,True,0.001,True
+FK-index:fk_topcit_score_updated_by_app_user,performance,True,0.001,True
+orphan:fk_user_role_granted_by,integrity,True,0.001,True
+FK-index:fk_user_role_granted_by,performance,True,0.001,True
+orphan:fk_user_role_role,integrity,True,0.001,True
+FK-index:fk_user_role_role,performance,True,0.001,True
+orphan:fk_user_role_user,integrity,True,0.001,True
+FK-index:fk_user_role_user,performance,True,0.001,True
+identity:pbl3.academic_event.event_id,integrity,True,0.002,True
+identity:pbl3.academic_term.term_id,integrity,True,0.001,True
+identity:pbl3.course_timetable.course_id,integrity,True,0.001,True
+identity:pbl3.expenditure.expenditure_id,integrity,True,0.001,True
+identity:pbl3.p2_model_run.run_id,integrity,True,0.001,True
+identity:pbl3.program.program_id,integrity,True,0.001,True
+identity:pbl3.program_session.session_id,integrity,True,0.001,True
+identity:pbl3.student_info_change_request.request_id,integrity,True,0.001,True
+identity:pbl3.survey.survey_id,integrity,True,0.001,True
+identity:pbl3.survey_question.question_id,integrity,True,0.001,True
+identity:pbl3.survey_response.response_id,integrity,True,0.001,True
+identity:public.academic_term.term_id,integrity,True,0.001,True
+identity:public.attachment.attachment_id,integrity,True,0.001,True
+identity:public.budget_item.budget_item_id,integrity,True,0.001,True
+identity:public.budget_project.project_id,integrity,True,0.001,True
+identity:public.change_log.log_id,integrity,True,0.001,True
+identity:public.expenditure.expenditure_id,integrity,True,0.001,True
+identity:public.mileage_application.application_id,integrity,True,0.001,True
+identity:public.permission.permission_id,integrity,True,0.001,True
+identity:public.program.program_id,integrity,True,0.001,True
+identity:public.role.role_id,integrity,True,0.001,True
+identity:public.student_info_change_request.request_id,integrity,True,0.001,True
+identity:public.survey.survey_id,integrity,True,0.001,True
+identity:public.survey_question.question_id,integrity,True,0.001,True
+identity:public.survey_response.response_id,integrity,True,0.001,True
+identity:public.topcit_exam_round.round_id,integrity,True,0.001,True
+identity:public.topcit_mileage_criteria.criteria_id,integrity,True,0.001,True
+identity:public.topcit_score.score_id,integrity,True,0.001,True
+public.completed_reopen,integrity,True,47.795,"{'sqlstate': '23514', 'constraint': None}"
+public.completed_student_swap,integrity,True,42.861,"{'sqlstate': '23514', 'constraint': None}"
+public.completed_survey_swap,integrity,True,44.132,"{'sqlstate': '23514', 'constraint': None}"
+public.question_parent_swap,integrity,True,46.374,"{'sqlstate': '23514', 'constraint': None}"
+public.request_blank,integrity,True,48.094,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_new_value'}"
+public.request_oversize,integrity,True,47.777,"{'sqlstate': '23514', 'constraint': 'ck_sicr_value_length'}"
+public.request_invalid_bool,integrity,True,46.003,"{'sqlstate': 'P0001', 'constraint': None}"
+pbl3.scale_null_bypass,integrity,True,46.175,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.negative_mileage,integrity,True,46.951,"{'sqlstate': '23514', 'constraint': 'ck_p3_mc_positive'}"
+pbl3.wrong_survey_program,integrity,True,50.298,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.wrong_expenditure_program,integrity,True,48.857,"{'sqlstate': '23503', 'constraint': 'fk_p3_exp_session_program'}"
+pbl3.cross_survey_detail,integrity,True,51.375,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.scheduled_participant,integrity,True,48.653,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.before_admission_participant,integrity,True,51.817,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.nonattendee_response,integrity,True,50.121,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.question_parent_swap,integrity,True,47.734,"{'sqlstate': '23514', 'constraint': None}"
+public.question_type_with_responses,integrity,True,48.548,"{'sqlstate': '23514', 'constraint': None}"
+public.detail_move_from_completed,integrity,True,53.526,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.completed_detail_delete,integrity,True,47.024,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.completed_reopen,integrity,True,47.028,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.completed_insert_incomplete,integrity,True,52.704,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.attendance_before_registration,integrity,True,50.307,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.parent_to_scheduled,integrity,True,48.463,"{'sqlstate': '23514', 'constraint': None}"
+pbl3.capacity_reduction,integrity,True,49.075,"{'sqlstate': '23514', 'constraint': None}"
+public.negative_mileage,integrity,True,46.732,"{'sqlstate': '23514', 'constraint': 'ck_student_cumulative_mileage'}"
+public.topcit_negative,integrity,True,47.256,"{'sqlstate': '23514', 'constraint': 'ck_topcit_score_total_score'}"
+public.topcit_overflow,integrity,True,47.866,"{'sqlstate': '23514', 'constraint': 'ck_topcit_score_total_score'}"
+public.zero_expenditure,integrity,True,46.941,"{'sqlstate': '23514', 'constraint': 'ck_expenditure_amount'}"
+public.amount_overflow,integrity,True,44.037,"{'sqlstate': '22003', 'constraint': None}"
+public.log_update,integrity,True,56.252,"{'sqlstate': 'P0001', 'constraint': None}"
+public.log_delete,integrity,True,48.865,"{'sqlstate': 'P0001', 'constraint': None}"
+blank:pbl3.academic_event.event_name,integrity,True,46.381,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_event_name'}"
+blank:pbl3.academic_event.event_type,integrity,True,46.391,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_event_type'}"
+blank:pbl3.academic_term.term_code,integrity,True,44.921,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_term_code'}"
+blank:pbl3.budget_item.item_code,integrity,True,41.626,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_item_code'}"
+blank:pbl3.budget_item.item_name,integrity,True,43.467,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_item_name'}"
+blank:pbl3.campus.campus_code,integrity,True,44.419,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_code'}"
+blank:pbl3.campus.campus_name,integrity,True,45.382,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_name'}"
+blank:pbl3.course_timetable.course_label,integrity,True,43.877,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_course_label'}"
+blank:pbl3.course_timetable.dept_code,integrity,True,43.712,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code'}"
+blank:pbl3.department.campus_code,integrity,True,40.943,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_code'}"
+blank:pbl3.department.dept_code,integrity,True,43.981,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code'}"
+blank:pbl3.department.dept_name,integrity,True,41.065,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_name'}"
+blank:pbl3.expenditure.budget_item_code,integrity,True,44.228,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_budget_item_code'}"
+blank:pbl3.expenditure.description,integrity,True,45.89,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_description'}"
+blank:pbl3.expenditure.status,integrity,True,55.043,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_status'}"
+blank:pbl3.generation_meta.generator_ver,integrity,True,43.595,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_generator_ver'}"
+blank:pbl3.participation_coverage.data_source,integrity,True,52.416,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_data_source'}"
+blank:pbl3.participation_coverage.evidence,integrity,True,42.184,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_evidence'}"
+blank:pbl3.program.program_name,integrity,True,43.814,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_name'}"
+blank:pbl3.program.program_type_code,integrity,True,48.31,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_code'}"
+blank:pbl3.program.series_key,integrity,True,166.279,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_series_key'}"
+blank:pbl3.program_participant.attendance_status,integrity,True,44.098,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.program_participant.student_no,integrity,True,39.927,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.program_session.delivery_mode,integrity,True,41.323,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_delivery_mode'}"
+blank:pbl3.program_session.location_name,integrity,True,40.681,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_location_name'}"
+blank:pbl3.program_session.session_status,integrity,True,39.682,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.program_type.program_type_code,integrity,True,44.939,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_code'}"
+blank:pbl3.program_type.program_type_name,integrity,True,41.668,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_name'}"
+blank:pbl3.student.admission_type,integrity,True,47.822,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_admission_type'}"
+blank:pbl3.student.dept_code,integrity,True,43.155,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code'}"
+blank:pbl3.student.enrollment_status,integrity,True,46.375,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_enrollment_status'}"
+blank:pbl3.student.student_no,integrity,True,42.481,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_student_no'}"
+blank:pbl3.student_info_change_request.field_name,integrity,True,44.158,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_field_name'}"
+blank:pbl3.student_info_change_request.new_value,integrity,True,43.068,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_new_value'}"
+blank:pbl3.student_info_change_request.status,integrity,True,43.117,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_status'}"
+blank:pbl3.student_info_change_request.student_no,integrity,True,43.764,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_student_no'}"
+blank:pbl3.survey.status,integrity,True,43.863,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_status'}"
+blank:pbl3.survey.survey_name,integrity,True,43.635,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_survey_name'}"
+blank:pbl3.survey_insight_setting.speed_mode,integrity,True,43.054,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_speed_mode'}"
+blank:pbl3.survey_question.category_code,integrity,True,44.894,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.survey_question.question_text,integrity,True,46.337,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.survey_question.question_type,integrity,True,45.08,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.survey_question_category.category_code,integrity,True,42.832,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_category_code'}"
+blank:pbl3.survey_question_category.category_name,integrity,True,43.851,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_category_name'}"
+blank:pbl3.survey_response.dept_code_at_response,integrity,True,45.772,"{'sqlstate': '23514', 'constraint': None}"
+blank:pbl3.survey_response.student_no,integrity,True,44.057,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.academic_term.term_code,integrity,True,42.172,"{'sqlstate': '23514', 'constraint': 'ck_academic_term_code'}"
+blank:public.admin.staff_no,integrity,True,41.841,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_staff_no'}"
+blank:public.admin.user_type,integrity,True,42.127,"{'sqlstate': '23514', 'constraint': 'ck_admin_user_type'}"
+blank:public.app_user.login_id,integrity,True,42.35,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_login_id'}"
+blank:public.app_user.password_hash,integrity,True,43.526,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_password_hash'}"
+blank:public.app_user.user_id,integrity,True,43.901,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_user_id'}"
+blank:public.app_user.user_name,integrity,True,41.222,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_user_name'}"
+blank:public.app_user.user_type,integrity,True,42.261,"{'sqlstate': '23514', 'constraint': 'ck_app_user_user_type'}"
+blank:public.attachment.file_name,integrity,True,44.072,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_file_name'}"
+blank:public.attachment.file_path,integrity,True,46.16,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_file_path'}"
+blank:public.budget_item.item_code,integrity,True,40.914,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_item_code'}"
+blank:public.budget_item.item_name,integrity,True,41.622,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_item_name'}"
+blank:public.budget_project.project_name,integrity,True,43.305,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_project_name'}"
+blank:public.budget_project.status,integrity,True,40.881,"{'sqlstate': '23514', 'constraint': 'ck_budget_project_status'}"
+blank:public.campus.campus_code,integrity,True,47.655,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_code'}"
+blank:public.campus.campus_name,integrity,True,40.645,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_name'}"
+blank:public.change_log.action_type,integrity,True,44.097,"{'sqlstate': 'P0001', 'constraint': None}"
+blank:public.change_log.processed_by,integrity,True,42.149,"{'sqlstate': 'P0001', 'constraint': None}"
+blank:public.change_log.target_id,integrity,True,43.557,"{'sqlstate': 'P0001', 'constraint': None}"
+blank:public.change_log.target_type,integrity,True,44.018,"{'sqlstate': 'P0001', 'constraint': None}"
+blank:public.college.college_code,integrity,True,40.474,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_college_code'}"
+blank:public.college.college_name,integrity,True,46.209,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_college_name'}"
+blank:public.db_principal.user_id,integrity,True,47.878,empty table; catalog only
+blank:public.department.campus_code,integrity,True,44.836,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_campus_code'}"
+blank:public.department.college_code,integrity,True,41.275,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_college_code'}"
+blank:public.department.dept_code,integrity,True,43.729,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code'}"
+blank:public.department.dept_name,integrity,True,40.55,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_name'}"
+blank:public.expenditure.created_by,integrity,True,43.242,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_created_by'}"
+blank:public.expenditure.description,integrity,True,40.771,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_description'}"
+blank:public.expenditure.professor_id,integrity,True,45.322,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_professor_id'}"
+blank:public.expenditure.status,integrity,True,41.482,"{'sqlstate': '23514', 'constraint': 'ck_expenditure_processing'}"
+blank:public.expenditure.subject_type_code,integrity,True,42.367,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_subject_type_code'}"
+blank:public.expenditure_subject_type.subject_type_code,integrity,True,41.373,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_subject_type_code'}"
+blank:public.expenditure_subject_type.subject_type_name,integrity,True,150.183,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_subject_type_name'}"
+blank:public.initial_budget.created_by,integrity,True,43.166,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_created_by'}"
+blank:public.initial_budget.status,integrity,True,41.919,"{'sqlstate': '23514', 'constraint': 'ck_initial_budget_status'}"
+blank:public.mileage_application.registered_by,integrity,True,42.666,"{'sqlstate': '23514', 'constraint': 'ck_mileage_application_student_registration'}"
+blank:public.mileage_application.registration_path,integrity,True,42.422,"{'sqlstate': '23514', 'constraint': 'ck_mileage_application_registration_path'}"
+blank:public.mileage_application.source_type,integrity,True,43.634,"{'sqlstate': '23514', 'constraint': 'ck_mileage_application_source_reference'}"
+blank:public.mileage_application.status,integrity,True,143.854,"{'sqlstate': '23514', 'constraint': 'ck_mileage_application_processing'}"
+blank:public.mileage_application.student_no,integrity,True,45.056,"{'sqlstate': '23514', 'constraint': 'ck_mileage_application_student_registration'}"
+blank:public.permission.permission_code,integrity,True,155.118,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_permission_code'}"
+blank:public.permission.permission_name,integrity,True,42.983,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_permission_name'}"
+blank:public.professor.professor_id,integrity,True,43.156,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_professor_id'}"
+blank:public.professor.professor_name,integrity,True,45.892,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_professor_name'}"
+blank:public.program.program_name,integrity,True,44.132,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_name'}"
+blank:public.program.program_type_code,integrity,True,41.977,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_code'}"
+blank:public.program_type.program_type_code,integrity,True,38.959,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_code'}"
+blank:public.program_type.program_type_name,integrity,True,40.162,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_program_type_name'}"
+blank:public.role.role_name,integrity,True,38.007,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_role_name'}"
+blank:public.student.admission_type,integrity,True,40.904,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_admission_type'}"
+blank:public.student.dept_code,integrity,True,40.431,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code'}"
+blank:public.student.enrollment_status,integrity,True,40.886,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_enrollment_status'}"
+blank:public.student.student_no,integrity,True,44.661,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_student_no'}"
+blank:public.student.user_type,integrity,True,47.505,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_user_type'}"
+blank:public.student_info_change_request.field_name,integrity,True,47.27,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_field_name'}"
+blank:public.student_info_change_request.new_value,integrity,True,45.33,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_new_value'}"
+blank:public.student_info_change_request.status,integrity,True,44.005,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_status'}"
+blank:public.student_info_change_request.student_no,integrity,True,43.133,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_student_no'}"
+blank:public.survey.status,integrity,True,43.531,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_status'}"
+blank:public.survey.survey_name,integrity,True,46.283,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_survey_name'}"
+blank:public.survey_question.category_code,integrity,True,50.143,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.survey_question.question_text,integrity,True,46.606,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.survey_question.question_type,integrity,True,48.252,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.survey_question_category.category_code,integrity,True,44.475,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_category_code'}"
+blank:public.survey_question_category.category_name,integrity,True,50.294,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_category_name'}"
+blank:public.survey_response.dept_code_at_response,integrity,True,46.048,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.survey_response.student_no,integrity,True,47.19,"{'sqlstate': '23514', 'constraint': None}"
+blank:public.topcit_exam_round.round_name,integrity,True,42.599,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_round_name'}"
+blank:public.topcit_score.created_by,integrity,True,45.707,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_created_by'}"
+blank:public.topcit_score.dept_code_at_exam,integrity,True,48.864,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_dept_code_at_exam'}"
+blank:public.topcit_score.student_no,integrity,True,49.509,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_student_no'}"
+blank:public.user_role.user_id,integrity,True,45.325,"{'sqlstate': '23514', 'constraint': 'ck_nonblank_user_id'}"
+business:mileage_cache,integrity,True,43.505,True
+business:budget_limit,integrity,True,43.484,True
+business:no_join_inflation_students,integrity,True,44.588,True
+business:no_join_inflation_sessions,integrity,True,45.223,True
+business:no_join_inflation_cost,integrity,True,50.541,True
+business:latest_completed,integrity,True,47.128,True
+business:weighted_mean,integrity,True,49.519,True
+business:p3_survey_program,integrity,True,47.872,True
+business:p3_exp_program,integrity,True,45.447,True
+business:p3_attendee_response,integrity,True,50.566,True
+business:p3_detail_survey,integrity,True,64.706,True
+business:truth_attendee_coverage,integrity,True,48.461,True
+business:scheduled_has_no_results,integrity,True,96.455,True
+business:feature_response_time_cutoff,integrity,True,48.651,True
+ACID:log_failure_atomicity,transaction,True,51.757,"injected failure restored application, aggregate and log"
+ACID:explicit_rollback,transaction,True,52.869,
+analysis:followup_independent_oracle,analysis,True,1715.341,"{'responses': 3660, 'definitions': 2, 'oracle': 'raw students, sessions and actual attendance; no candidate/view labels'}"
+security:authenticated_identity_binding,security,True,0.002,True
+security:unfiltered_student_select,security,True,58.558,True
+security:own_rows:topcit_score,security,True,81.842,True
+security:own_rows:mileage_application,security,True,71.586,True
+security:own_rows:student_info_change_request,security,True,47.685,True
+security:direct_student_update,security,True,45.44,"{'sqlstate': '42501', 'constraint': None}"
+security:other_request_update,security,True,42.736,"{'sqlstate': '42501', 'constraint': None}"
+security:role_escalation,security,True,43.277,"{'sqlstate': '42501', 'constraint': None}"
+security:binding_spoof,security,True,43.503,"{'sqlstate': '42501', 'constraint': None}"
+security:hash_read,security,True,42.555,"{'sqlstate': '42501', 'constraint': None}"
+security:log_forge,security,True,148.883,"{'sqlstate': '42501', 'constraint': None}"
+security:log_delete,security,True,41.529,"{'sqlstate': '42501', 'constraint': None}"
+security:log_truncate,security,True,41.286,"{'sqlstate': '42501', 'constraint': None}"
+security:set_executor,security,True,40.772,"{'sqlstate': '42501', 'constraint': None}"
+security:set_master,security,True,42.687,"{'sqlstate': '42501', 'constraint': None}"
+security:approval_spoof,security,True,46.24,"{'sqlstate': '42501', 'constraint': None}"
+security:request_spoof,security,True,45.616,"{'sqlstate': '42501', 'constraint': None}"
+security:self_approval,security,True,58.251,"{'sqlstate': '42501', 'constraint': None}"
+security:guc_spoof,security,True,59.194,
+security:inactive_read,security,True,69.86,True
+security:inactive_request,security,True,49.086,"{'sqlstate': '42501', 'constraint': None}"
+security:general_all_student_read,security,True,55.93,True
+security:general_cannot_approve_mileage,security,True,46.632,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:select * from public.student,security,True,39.293,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:select * from pbl3_truth.coef,security,True,43.678,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:select student_no from analytics.v_student_features,security,True,44.457,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:update pbl3.student set grade=1,security,True,41.659,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:delete from pbl3.program,security,True,44.666,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst:select * from public.change_log,security,True,41.164,"{'sqlstate': '42501', 'constraint': None}"
+security:analyst_allowed:select approved_mileage from analytics.v_student_features,security,True,51.14,True
+security:analyst_allowed:select * from pbl3.v_program_cost,security,True,67.905,True
+security:analyst_allowed:select * from pbl3.fn_survey_quality(),security,True,110.691,True
+security:legitimate_self_request,security,True,49.459,
+security:original_Q01_as_student,security,True,165.532,
+security:legitimate_general_student_approval,security,True,56.747,
+security:legitimate_master_approval,security,True,56.903,
+security:temporary_table_shadow,security,True,60.326,
+race:same_mileage,concurrency,True,129.092,"[{'pid': 9768, 'outcome': 'committed'}, {'pid': 19988, 'outcome': 'P0001'}]"
+race:different_mileage_same_student,concurrency,True,112.678,"[{'pid': 4232, 'outcome': 'committed'}, {'pid': 16728, 'outcome': 'committed'}]"
+race:same_student_request,concurrency,True,108.139,"[{'pid': 20656, 'outcome': 'committed'}, {'pid': 35132, 'outcome': 'P0001'}]"
+race:same_expenditure,concurrency,True,110.45,"[{'pid': 21840, 'outcome': 'P0001'}, {'pid': 34088, 'outcome': 'committed'}]"
+race:budget:READ COMMITTED,concurrency,True,118.427,"[{'pid': 24416, 'outcome': 'committed'}, {'pid': 29904, 'outcome': 'P0001'}]"
+race:budget:REPEATABLE READ,concurrency,True,121.172,"[{'pid': 33344, 'outcome': 'committed'}, {'pid': 14708, 'outcome': '40001'}]"
+race:capacity,concurrency,True,127.889,"[{'pid': 35804, 'outcome': 'committed'}, {'pid': 9256, 'outcome': '23514'}]"
+race:duplicate_survey,concurrency,True,205.626,"[{'pid': 19816, 'outcome': '23505'}, {'pid': 28336, 'outcome': 'committed'}]"
+race:survey_complete_vs_detail_delete,concurrency,True,201.665,"[{'pid': 30220, 'outcome': 'committed'}, {'pid': 26792, 'outcome': 'P0001'}]"

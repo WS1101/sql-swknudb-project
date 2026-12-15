@@ -1,5 +1,4 @@
--- T10_access_control.sql | 학생 본인·관리자·비활성 계정의 조회 범위 검사.
--- 담당: 서우진
+-- 학생 본인·관리자·비활성 계정의 조회 범위 검사.
 -- 조회 쿼리에서 권한 조건을 확인한다. 테이블 직접 조회에 대한 DB 계정 권한 제한은 별개이다.
 
 \set ON_ERROR_STOP on
@@ -7,12 +6,7 @@
 BEGIN;
 \ir _helpers.sql
 
--- 준비
---   학생 A, B (STUDENT 역할: STUDENT_READ_SELF)
---   학생 C   (STUDENT 역할, 비활성 계정)
---   학생 D   (역할 없음)
---   관리자 M (STUDENT_READ_ALL 있음)
---   관리자 N (역할 없음)
+-- 학생 A·B: 본인 조회, C: 비활성, D: 무권한. 관리자 M: 전체 조회, N: 무권한.
 INSERT INTO college (college_code, college_name) VALUES ('T10C', '테스트대학');
 INSERT INTO campus (campus_code, campus_name) VALUES ('T10P', '테스트캠퍼스');
 INSERT INTO department (dept_code, dept_name, college_code, campus_code, track_type)
@@ -46,7 +40,7 @@ SELECT u.no, r.role_id
                ('99910003', 'T10_STUDENT'), ('99910901', 'T10_READER')) AS u(no, role_name)
   JOIN role r ON r.role_name = u.role_name;
 
--- Q01 [2]의 조회 범위 조건과 같은 함수: 요청자가 대상 학생 행을 몇 개 볼 수 있는지
+-- Q01의 권한 조건으로 조회 가능한 행 수를 계산한다.
 CREATE FUNCTION pg_temp.q01_visible(p_requester text, p_student_no text)
 RETURNS int AS $f$
     WITH requester_permission AS (
@@ -94,19 +88,16 @@ BEGIN
     n := pg_temp.q01_visible('00000000', '99910001');
     PERFORM pg_temp.t_check('8. 없는 사용자 → 학생 A: 0행', n = 0, n || '행');
 
-    -- 9. 관리자 M의 권한을 회수하면 즉시 0행
     DELETE FROM user_role WHERE user_id = '99910901';
     n := pg_temp.q01_visible('99910901', '99910002');
     PERFORM pg_temp.t_check('9. 관리자 M 역할 회수 후 → 학생 B: 0행', n = 0, n || '행');
 
-    -- 10. 관리자 M 계정 비활성화 상태에서 역할을 다시 줘도 0행
     INSERT INTO user_role (user_id, role_id)
     SELECT '99910901', role_id FROM role WHERE role_name = 'T10_READER';
     UPDATE app_user SET is_active = false WHERE user_id = '99910901';
     n := pg_temp.q01_visible('99910901', '99910002');
     PERFORM pg_temp.t_check('10. 비활성 관리자 M (역할 있음) → 학생 B: 0행', n = 0, n || '행');
 
-    -- 11. seed 데이터 기준: 학생 20230001이 20230002 조회 → 0행, 일반관리자 90000002 → 1행
     IF EXISTS (SELECT 1 FROM student WHERE student_no IN ('20230001', '20230002'))
        AND EXISTS (SELECT 1 FROM app_user WHERE user_id = '90000002') THEN
         PERFORM pg_temp.t_check('11. [seed] 20230001 → 20230002: 0행',
@@ -119,7 +110,6 @@ BEGIN
         PERFORM pg_temp.t_check('11~13. [seed] seed 데이터 없음 - 건너뜀', true, 'seed 미적용');
     END IF;
 
-    -- 14·15. 마일리지 대기 목록(Q07 조건): 학생은 0행, 조회 권한 관리자만
     PERFORM pg_temp.t_check('14. 학생 A는 마일리지 처리 권한 없음 (Q07 0행)',
         NOT EXISTS (SELECT 1 FROM user_role ur
                       JOIN role_permission rp ON rp.role_id = ur.role_id
@@ -127,10 +117,10 @@ BEGIN
                      WHERE ur.user_id = '99910001'
                        AND p.permission_code IN ('MILEAGE_MANAGE', 'MILEAGE_READ_ALL')));
 
-    -- 15. 미구현 범위 확인: 조건 없이 직접 SELECT하면 조회된다 (DB 차원 차단 없음)
+    -- 소유자는 RLS를 우회한다. 실제 LOGIN의 조회·위조·직접 수정은 hardening/run.py에서 검사한다.
     SELECT count(*) INTO n FROM student WHERE student_no = '99910002';
-    PERFORM pg_temp.t_check('15. [미구현 확인] 조회 범위 조건 없이 직접 SELECT → 1행 조회됨',
-        n = 1, 'DB 계정 권한·RLS 차단은 구현 범위 밖 (README 미구현 범위). 애플리케이션 또는 RLS 필요');
+    PERFORM pg_temp.t_check('15. DBA 유지보수 조회: 대상 학생 1행',
+        n = 1, 'DBA 실행 검증. 실제 로그인 접근 차단은 tests/hardening/run.py로 별도 검증');
 END;
 $t$;
 

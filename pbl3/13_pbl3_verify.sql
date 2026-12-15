@@ -1,7 +1,7 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
 \pset pager off
--- 13_pbl3_verify.sql : PBL3 데이터 무결성 검사 + 분포 요약
+-- PBL3 데이터 무결성 검사 + 분포 요약
 -- 무결성 위반이 하나라도 있으면 에러로 멈춘다.
 
 DO $$

@@ -1,0 +1,18 @@
+{
+  "branch": "test/system-hardening",
+  "legacy_sql_passed": 186,
+  "hardening_passed": 534,
+  "hardening_failed": 0,
+  "baseline_failed_common": 93,
+  "frontend_passed": 18,
+  "browser_passed": 6,
+  "independent_concurrency_scenarios": 9,
+  "model_repeatability": true,
+  "migration_data_preserved": true,
+  "migration_rejection_atomic": true,
+  "normal_restart_durable": true,
+  "standalone_utc_feature_hash_equal": true,
+  "presentation_pdf_pages": 5,
+  "report_links_valid": true,
+  "local_only": true
+}

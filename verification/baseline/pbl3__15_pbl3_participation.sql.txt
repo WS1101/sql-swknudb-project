@@ -1,0 +1,23 @@
+BEGIN
+SET
+DROP VIEW
+DROP TABLE
+DROP MATERIALIZED VIEW
+DROP TABLE
+CREATE TABLE
+INSERT 0 10
+SELECT 297125
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMENT
+DROP VIEW
+CREATE VIEW
+GRANT
+COMMIT
+
+psql:pbl3/15_pbl3_participation.sql:21: NOTICE:  drop cascades to view pbl3_truth.v_p2_recovery
+psql:pbl3/15_pbl3_participation.sql:185: NOTICE:  view "v_p2_recovery" does not exist, skipping

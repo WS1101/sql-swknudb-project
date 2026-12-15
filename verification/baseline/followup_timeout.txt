@@ -1,0 +1,20 @@
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\User\DataGripProjects\sql-swknudb-project-hardening\analysis\model.py", line 103, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "C:\Users\User\DataGripProjects\sql-swknudb-project-hardening\analysis\model.py", line 93, in main
+    _,r,c=load_analysis(QualityConfig(),a.source,datetime.fromisoformat(a.asof+'T23:59:59+09:00'),include_participation=True)
+          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\DataGripProjects\sql-swknudb-project-hardening\analysis\db.py", line 81, in load_analysis
+    followup=frame(conn,f'SELECT * FROM {s}.fn_survey_followup(%s,%s)',
+                   (asof or datetime.now(timezone.utc),source))
+  File "C:\Users\User\DataGripProjects\sql-swknudb-project-hardening\analysis\db.py", line 53, in frame
+    cur.execute(sql, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\User\DataGripProjects\sql-swknudb-project\.local\python\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.QueryCanceled: canceling statement due to statement timeout
+CONTEXT:  SQL function "fn_survey_followup" statement 1

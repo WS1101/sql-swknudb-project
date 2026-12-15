@@ -1,0 +1,7 @@
+{
+  "programs_matched": 35,
+  "valid_responses_matched": 3660,
+  "model_metrics_reproduced": true,
+  "student_overlap": 0,
+  "input": "published snapshot vs live SQL and fresh recovered model"
+}

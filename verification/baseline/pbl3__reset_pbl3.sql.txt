@@ -1,0 +1,221 @@
+DROP SCHEMA
+DROP SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+COMMENT
+COMMENT
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+COMMENT
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+GRANT
+GRANT
+GRANT
+REVOKE
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 24
+INSERT 0 2
+INSERT 0 8
+INSERT 0 8
+INSERT 0 8
+INSERT 0 6
+INSERT 0 6
+INSERT 0 6
+INSERT 0 1596
+INSERT 0 1596
+UPDATE 1596
+UPDATE 7
+INSERT 0 117
+UPDATE 117
+INSERT 0 1268
+CREATE TABLE
+INSERT 0 35
+INSERT 0 35
+INSERT 0 35
+INSERT 0 35
+INSERT 0 184
+INSERT 0 179
+INSERT 0 1074
+SELECT 217322
+CREATE INDEX
+ANALYZE
+CREATE PROCEDURE
+CALL
+INSERT 0 402
+INSERT 0 15
+DROP PROCEDURE
+COMMIT
+ANALYZE
+BEGIN
+SET
+DROP MATERIALIZED VIEW
+SELECT 223257
+CREATE INDEX
+CREATE INDEX
+COMMENT
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+GRANT
+COMMIT
+BEGIN
+SET
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+GRANT
+GRANT
+COMMIT
+BEGIN
+SET
+DROP VIEW
+DROP TABLE
+DROP MATERIALIZED VIEW
+DROP TABLE
+CREATE TABLE
+INSERT 0 10
+SELECT 297125
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMENT
+DROP VIEW
+CREATE VIEW
+GRANT
+COMMIT
+BEGIN
+SET
+DROP VIEW
+CREATE VIEW
+COMMENT
+GRANT
+COMMIT
+Pager usage is off.
+DO
+===== 건수 =====
+       item       |  rows  
+------------------+--------
+ 학생             |   1596
+   재학 중        |   1187
+ 프로그램(시리즈) |     35
+ 회차             |    184
+   예정 회차      |      5
+ 회차×대상학생    | 223257
+ 신청             |   6759
+   출석           |   5376
+ 만족도 응답      |   3921
+   응답 상세      |  20034
+ 지출             |    417
+ 수업 시간표      |   1268
+ SMS 수신 거부    |    117
+(13 rows)
+
+===== 학생별 출석 횟수 분포 (긴 꼬리) =====
+  bucket   | students 
+-----------+----------
+ 0회       |      514
+ 1~2회     |      463
+ 3~5회     |      316
+ 6~10회    |      185
+ 11회 이상 |      118
+(5 rows)
+
+===== 만족도 점수 분포 =====
+ category_code | avg  | s1 | s2  |  s3  |  s4  |  s5  
+---------------+------+----+-----+------+------+------
+ CONTENT       | 3.87 | 15 | 198 | 1025 | 1721 |  962
+ FACILITY      | 3.85 |  1 | 165 | 1029 | 1700 |  819
+ INSTRUCTOR    | 4.15 |  2 |  64 |  668 | 1746 | 1373
+ OPERATION     | 3.29 | 51 | 597 | 1654 | 1150 |  332
+ SCHEDULE      | 3.87 | 20 | 180 |  950 | 1629 |  881
+(5 rows)
+
+===== 단순 비교: 수업 충돌 여부별 신청률·출석률 (원인 분해 전 참고값) =====
+ class_conflict | candidates | register_pct | show_pct 
+----------------+------------+--------------+----------
+ f              |     143707 |         4.09 |     80.9
+ t              |      73615 |         1.19 |     70.3
+(2 rows)
+
+
+psql:pbl3/10_pbl3_schema.sql:14: NOTICE:  schema "pbl3_truth" does not exist, skipping
+psql:pbl3/10_pbl3_schema.sql:15: NOTICE:  schema "pbl3" does not exist, skipping
+psql:pbl3/12_pbl3_views.sql:14: NOTICE:  materialized view "mv_candidate" does not exist, skipping
+psql:pbl3/14_pbl3_survey_insight.sql:18: NOTICE:  table "survey_insight_setting" does not exist, skipping
+psql:pbl3/14_pbl3_survey_insight.sql:35: NOTICE:  table "participation_coverage" does not exist, skipping
+psql:pbl3/14_pbl3_survey_insight.sql:259: NOTICE:  table "survey_participation_setting" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:20: NOTICE:  view "v_p2_recommendation" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:21: NOTICE:  table "p2_slot_forecast" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:21: NOTICE:  table "p2_session_factor" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:21: NOTICE:  table "p2_effect" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:21: NOTICE:  table "p2_model_run" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:22: NOTICE:  materialized view "mv_p2_whatif" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:23: NOTICE:  table "p2_whatif_target" does not exist, skipping
+psql:pbl3/15_pbl3_participation.sql:185: NOTICE:  view "v_p2_recovery" does not exist, skipping
+psql:pbl3/16_pbl3_student_activity.sql:16: NOTICE:  view "v_student_term_activity" does not exist, skipping
+psql:pbl3/13_pbl3_verify.sql:68: NOTICE:  PBL3 verification passed.

@@ -1,5 +1,4 @@
--- T03_topcit_duplicate.sql | 동일 학생·회차 중복 점수 등록 검사.
--- 담당: 김건희
+-- 동일 학생·회차 중복 점수 등록 검사.
 -- 중복은 거부하고, 다른 회차 등록 및 응시 당시 학과·학년 보존은 허용한다.
 -- 마일리지 점수 구간 중복도 검사한다.
 
@@ -8,7 +7,6 @@
 BEGIN;
 \ir _helpers.sql
 
--- 준비
 INSERT INTO college (college_code, college_name) VALUES ('T03C', '테스트대학');
 INSERT INTO campus (campus_code, campus_name) VALUES ('T03P', '테스트캠퍼스');
 INSERT INTO department (dept_code, dept_name, college_code, campus_code, track_type)
@@ -32,7 +30,6 @@ BEGIN
     SELECT round_id INTO r1 FROM topcit_exam_round WHERE round_name = 'T03_ROUND_1';
     SELECT round_id INTO r2 FROM topcit_exam_round WHERE round_name = 'T03_ROUND_2';
 
-    -- 1. 정상 등록 (학년·학과 생략 → 트리거가 채움)
     PERFORM pg_temp.t_expect_ok('1. 1회차 점수 등록 (학년·학과 생략)',
         format($q$INSERT INTO topcit_score (student_no, round_id, total_score, created_by)
                   VALUES ('99993001', %s, 300, '99993901')$q$, r1));
@@ -40,17 +37,14 @@ BEGIN
       FROM topcit_score WHERE student_no = '99993001' AND round_id = r1;
     PERFORM pg_temp.t_check('2. 응시 시점 학년·학과 자동 입력 (2/T03D)', v_txt = '2/T03D', v_txt);
 
-    -- 3. 같은 학생·같은 회차 재등록
     PERFORM pg_temp.t_expect_error('3. 같은 학생·같은 회차 재등록',
         format($q$INSERT INTO topcit_score (student_no, round_id, total_score, created_by)
                   VALUES ('99993001', %s, 450, '99993901')$q$, r1), '23505');
 
-    -- 4. 기존 점수 유지 (450으로 바뀌지 않음)
     PERFORM pg_temp.t_check('4. 기존 점수 300 유지',
         (SELECT total_score = 300 FROM topcit_score WHERE student_no = '99993001' AND round_id = r1),
         (SELECT 'total_score=' || total_score FROM topcit_score WHERE student_no = '99993001' AND round_id = r1));
 
-    -- 5. 진급 후 다른 회차는 등록 가능 → 다회차 이력, 회차별 학년이 다르게 보존
     UPDATE student SET grade = 3 WHERE student_no = '99993001';
     PERFORM pg_temp.t_expect_ok('5. 같은 학생·다른 회차 등록 (다회차 이력)',
         format($q$INSERT INTO topcit_score (student_no, round_id, total_score, created_by)
@@ -61,12 +55,11 @@ BEGIN
     PERFORM pg_temp.t_check('6. 진급 후에도 1회차 학년 2 유지, 2회차는 3',
         v_txt = 'T03_ROUND_1:2, T03_ROUND_2:3', v_txt);
 
-    -- 7. 회차명 중복
     PERFORM pg_temp.t_expect_error('7. 같은 회차명 재등록',
         $q$INSERT INTO topcit_exam_round (round_name, exam_date) VALUES ('T03_ROUND_1', '2026-12-01')$q$,
         '23505');
 
-    -- 8~13. 마일리지 구간 [min, max) — seed 기준을 지우고 이 테스트용 구간으로 확인 (ROLLBACK됨)
+    -- [min, max) 경계 검증용으로 시드 기준을 교체한다. 테스트 후 롤백한다.
     DELETE FROM topcit_mileage_criteria;
     PERFORM pg_temp.t_expect_ok('8. 경계가 맞닿은 구간 [0,150), [150,250) 등록',
         $q$INSERT INTO topcit_mileage_criteria (min_score, max_score, mileage_awarded)
@@ -91,7 +84,6 @@ BEGIN
         (SELECT 'mileage=' || mileage_awarded FROM topcit_mileage_criteria
           WHERE int4range(min_score, max_score, '[)') @> 1000));
 
-    -- 14. 전체 DB에 학생·회차 중복 점수 없음 (seed 포함)
     PERFORM pg_temp.t_check('14. 전체 TOPCIT 점수 중 학생·회차 중복 0건',
         NOT EXISTS (SELECT 1 FROM topcit_score GROUP BY student_no, round_id HAVING count(*) > 1));
 END;

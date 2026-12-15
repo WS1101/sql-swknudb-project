@@ -1,7 +1,4 @@
-// 2번 회차 일정 점검 (서우진)
-// 데이터: data/schedule.json  ←  pbl3/p2/export_schedule_json.sql 로 DB에서 내보냄
-//   원본 테이블: pbl3.p2_slot_forecast(시간대별 예상 인원), pbl3.p2_session_factor(요인 분해),
-//               pbl3.p2_model_run(검증 성능), pbl3.v_session_overview(실제 신청·출석)
+// 회차 일정 점검. data/schedule.json은 pbl3/p2/export_schedule_json.sql로 내보낸다.
 App.register({
   id: 'schedule',
   label: '회차 일정 점검',
@@ -10,6 +7,9 @@ App.register({
   ready: true,
   data: 'data/schedule.json',
   render(root, D) {
+    const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
     const WD = ['', '월', '화', '수', '목', '금', '토', '일'];
     const fmtDate = d => { const x = new Date(d + 'T00:00:00'); return `${x.getMonth() + 1}/${x.getDate()}(${WD[x.getDay() === 0 ? 7 : x.getDay()]})`; };
     const n0 = v => Math.round(v).toLocaleString('ko-KR');
@@ -61,7 +61,7 @@ App.register({
         const c = s.slots.find(x => x.cur);
         const b = document.createElement('button');
         b.className = 'item'; b.dataset.id = s.id;
-        b.innerHTML = `<b>${s.program.replace(/ 20\d\d$/, '')}</b><span>${s.no}회차 · ${fmtDate(s.date)} ${s.start}</span>
+        b.innerHTML = `<b>${escape(s.program.replace(/ 20\d\d$/, ''))}</b><span>${s.no}회차 · ${fmtDate(s.date)} ${escape(s.start)}</span>
           <em class="chip ${level(c.conf)}">수업 중 ${Math.round(c.conf * 100)}%</em>`;
         b.onclick = () => select(s.id);
         box.append(b);
@@ -77,14 +77,14 @@ App.register({
 
     function draw() {
       const s = cur, c = s.slots.find(x => x.cur);
-      el('head').innerHTML = `<h1>${s.program} · ${s.no}회차</h1>
-        <div class="meta"><span>${fmtDate(s.date)} ${s.start}–${s.end}</span><span>${s.loc}</span>
+      el('head').innerHTML = `<h1>${escape(s.program)} · ${s.no}회차</h1>
+        <div class="meta"><span>${fmtDate(s.date)} ${escape(s.start)}–${escape(s.end)}</span><span>${escape(s.loc)}</span>
         <span>대상 학생 <b class="num">${n0(c.elig)}</b>명 · 정원 <span class="num">${s.cap}</span>명</span>
         <span class="badge">${s.status === 'SCHEDULED' ? '예정' : '지난 회차'}</span></div>`;
 
       const lv = level(c.conf);
       const grades = Object.entries(c.grades).sort().filter(([, v]) => v > 0)
-        .map(([g, v]) => `<span class="gchip">${g}학년 <b class="num">${Math.round(v * 100)}%</b></span>`).join('');
+        .map(([g, v]) => `<span class="gchip">${escape(g)}학년 <b class="num">${Math.round(v * 100)}%</b></span>`).join('');
       const msg = lv === 'ok' ? '<strong>대상 학생 대부분이 이 시간에 수업이 없습니다.</strong>'
                               : `<strong>대상 학생의 ${Math.round(c.conf * 100)}%가 이 시간에 전공 수업 중입니다.</strong>`;
       el('alert').innerHTML = `<div class="alert ${lv}" role="status"><span class="ic" aria-hidden="true">${lv === 'ok' ? '✓' : '!'}</span>
@@ -93,7 +93,7 @@ App.register({
       const d = pick.att - c.att;
       const card = (x, label, sel) => `<div class="opt ${sel ? 'sel' : ''}">
         <div class="lbl"><span>${label}</span>${sel ? `<span class="delta ${Math.round(d) === 0 ? 'zero' : ''}">${d >= 0 ? '+' : ''}${Math.round(d)}명</span>` : ''}</div>
-        <div class="when">${fmtDate(x.date)} ${x.t}</div>
+        <div class="when">${fmtDate(x.date)} ${escape(x.t)}</div>
         <div class="big">${n0(x.att)}<small>명 예상 출석</small></div>
         <div class="facts"><span>예상 신청 <b class="num">${n0(x.reg)}</b>명</span><span>수업 중인 학생 <b class="num">${Math.round(x.conf * 100)}%</b></span>
         ${!sel && s.actualAtt != null ? `<span>실제 출석 <b class="num">${s.actualAtt}</b>명</span>` : ''}${x.exam ? '<span>시험기간</span>' : ''}</div></div>`;
@@ -104,7 +104,7 @@ App.register({
       const atts = s.slots.map(x => x.att), lo = Math.min(...atts), hi = Math.max(...atts);
       const steps = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'];
       const g = el('slots');
-      g.innerHTML = '<div></div>' + times.map(t => `<div class="hd">${t}</div>`).join('');
+      g.innerHTML = '<div></div>' + times.map(t => `<div class="hd">${escape(t)}</div>`).join('');
       for (let w = 1; w <= 5; w++) {
         g.insertAdjacentHTML('beforeend', `<div class="rh">${WD[w]}</div>`);
         for (const t of times) {
@@ -130,7 +130,7 @@ App.register({
       const PLAIN = { class_conflict: '수업 시간과 겹침', near_exam: '시험기간', cross_campus: '다른 캠퍼스에서 진행',
         time_of_day: '요일·시간대', vacation: '방학', fatigue: '회차가 거듭되며 감소', word_of_mouth: '직전 회차 평가가 낮음' };
       s.factors.forEach(f => { f.label = PLAIN[f.k] || f.label; });
-      const row = (f, cls, sign) => `<div class="f ${cls}"><span class="n">${f.label}</span>
+      const row = (f, cls, sign) => `<div class="f ${cls}"><span class="n">${escape(f.label)}</span>
         <span class="bar"><i style="width:${Math.abs(f.lost) / mx * 100}%"></i></span><span class="v">${sign}${Math.round(Math.abs(f.lost))}명</span></div>`;
       el('factors').innerHTML = (loss.map(f => row(f, '', '−')).join('') || '<p class="note">눈에 띄게 신청을 줄이는 요인이 없습니다.</p>')
         + gain.map(f => row({ ...f, label: f.k === 'word_of_mouth' ? '직전 회차 좋은 평가' : f.label }, 'gain', '+')).join('');

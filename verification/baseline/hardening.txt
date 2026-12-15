@@ -1,0 +1,96 @@
+C:\Users\User\DataGripProjects\sql-swknudb-project-hardening\verification\baseline: 390 passed, 93 failed
+FAIL performance:followup_completes_within_timeout AssertionError: condition was false
+FAIL PK:pbl3.generation_meta AssertionError: condition was false
+FAIL PK:pbl3_truth.coef AssertionError: condition was false
+FAIL FK-index:fk_p3_exp_item AssertionError: condition was false
+FAIL FK-index:p2_session_factor_session_id_fkey AssertionError: condition was false
+FAIL FK-index:p2_slot_forecast_session_id_fkey AssertionError: condition was false
+FAIL FK-index:fk_p3_session_campus AssertionError: condition was false
+FAIL FK-index:fk_p3_response_dept AssertionError: condition was false
+FAIL FK-index:fk_department_campus AssertionError: condition was false
+FAIL FK-index:fk_department_college AssertionError: condition was false
+FAIL FK-index:fk_expenditure_approved_by AssertionError: condition was false
+FAIL FK-index:fk_expenditure_created_by AssertionError: condition was false
+FAIL FK-index:fk_expenditure_subject_type AssertionError: condition was false
+FAIL FK-index:fk_initial_budget_budget_item AssertionError: condition was false
+FAIL FK-index:fk_initial_budget_created_by AssertionError: condition was false
+FAIL FK-index:fk_mileage_application_approved_by_app_user AssertionError: condition was false
+FAIL FK-index:fk_mileage_application_registered_by_app_user AssertionError: condition was false
+FAIL FK-index:fk_role_permission_permission AssertionError: condition was false
+FAIL FK-index:fk_sicr_processed_by AssertionError: condition was false
+FAIL FK-index:fk_survey_response_student AssertionError: condition was false
+FAIL FK-index:fk_survey_response_survey AssertionError: condition was false
+FAIL FK-index:fk_topcit_score_created_by_app_user AssertionError: condition was false
+FAIL FK-index:fk_topcit_score_updated_by_app_user AssertionError: condition was false
+FAIL FK-index:fk_user_role_granted_by AssertionError: condition was false
+FAIL FK-index:fk_user_role_role AssertionError: condition was false
+FAIL public.completed_reopen AssertionError: invalid operation was accepted
+FAIL public.completed_student_swap AssertionError: invalid operation was accepted
+FAIL public.completed_survey_swap AssertionError: invalid operation was accepted
+FAIL public.question_parent_swap AssertionError: invalid operation was accepted
+FAIL public.request_blank AssertionError: invalid operation was accepted
+FAIL public.request_oversize AssertionError: invalid operation was accepted
+FAIL pbl3.scale_null_bypass AssertionError: invalid operation was accepted
+FAIL pbl3.negative_mileage AssertionError: invalid operation was accepted
+FAIL pbl3.wrong_survey_program AssertionError: invalid operation was accepted
+FAIL pbl3.wrong_expenditure_program AssertionError: invalid operation was accepted
+FAIL pbl3.cross_survey_detail AssertionError: invalid operation was accepted
+FAIL pbl3.scheduled_participant AssertionError: invalid operation was accepted
+FAIL pbl3.before_admission_participant AssertionError: invalid operation was accepted
+FAIL pbl3.nonattendee_response AssertionError: invalid operation was accepted
+FAIL pbl3.question_parent_swap AssertionError: invalid operation was accepted
+FAIL public.question_type_with_responses AssertionError: invalid operation was accepted
+FAIL public.detail_move_from_completed AssertionError: invalid operation was accepted
+FAIL pbl3.completed_detail_delete AssertionError: invalid operation was accepted
+FAIL pbl3.completed_reopen AssertionError: invalid operation was accepted
+FAIL pbl3.completed_insert_incomplete AssertionError: invalid operation was accepted
+FAIL pbl3.attendance_before_registration AssertionError: invalid operation was accepted
+FAIL pbl3.parent_to_scheduled AssertionError: invalid operation was accepted
+FAIL pbl3.capacity_reduction AssertionError: invalid operation was accepted
+FAIL blank:pbl3.academic_event.event_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.budget_item.item_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.campus.campus_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.course_timetable.course_label AssertionError: invalid operation was accepted
+FAIL blank:pbl3.department.dept_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.expenditure.description AssertionError: invalid operation was accepted
+FAIL blank:pbl3.generation_meta.generator_ver AssertionError: invalid operation was accepted
+FAIL blank:pbl3.participation_coverage.evidence AssertionError: invalid operation was accepted
+FAIL blank:pbl3.program.program_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.program.series_key AssertionError: invalid operation was accepted
+FAIL blank:pbl3.program_session.location_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.program_type.program_type_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.student_info_change_request.new_value AssertionError: invalid operation was accepted
+FAIL blank:pbl3.survey.survey_name AssertionError: invalid operation was accepted
+FAIL blank:pbl3.survey_question.question_text AssertionError: invalid operation was accepted
+FAIL blank:pbl3.survey_question_category.category_name AssertionError: invalid operation was accepted
+FAIL blank:public.app_user.login_id AssertionError: invalid operation was accepted
+FAIL blank:public.app_user.password_hash AssertionError: invalid operation was accepted
+FAIL blank:public.app_user.user_name AssertionError: invalid operation was accepted
+FAIL blank:public.attachment.file_name AssertionError: invalid operation was accepted
+FAIL blank:public.attachment.file_path AssertionError: invalid operation was accepted
+FAIL blank:public.budget_item.item_code AssertionError: invalid operation was accepted
+FAIL blank:public.budget_item.item_name AssertionError: invalid operation was accepted
+FAIL blank:public.budget_project.project_name AssertionError: invalid operation was accepted
+FAIL blank:public.campus.campus_name AssertionError: invalid operation was accepted
+FAIL blank:public.college.college_name AssertionError: invalid operation was accepted
+FAIL blank:public.department.dept_name AssertionError: invalid operation was accepted
+FAIL blank:public.expenditure.description AssertionError: invalid operation was accepted
+FAIL blank:public.expenditure_subject_type.subject_type_name AssertionError: invalid operation was accepted
+FAIL blank:public.permission.permission_code AssertionError: invalid operation was accepted
+FAIL blank:public.permission.permission_name AssertionError: invalid operation was accepted
+FAIL blank:public.professor.professor_name AssertionError: invalid operation was accepted
+FAIL blank:public.program.program_name AssertionError: invalid operation was accepted
+FAIL blank:public.program_type.program_type_name AssertionError: invalid operation was accepted
+FAIL blank:public.role.role_name AssertionError: invalid operation was accepted
+FAIL blank:public.student_info_change_request.new_value AssertionError: invalid operation was accepted
+FAIL blank:public.survey.survey_name AssertionError: invalid operation was accepted
+FAIL blank:public.survey_question.question_text AssertionError: invalid operation was accepted
+FAIL blank:public.survey_question_category.category_name AssertionError: invalid operation was accepted
+FAIL blank:public.topcit_exam_round.round_name AssertionError: invalid operation was accepted
+FAIL business:feature_response_time_cutoff AssertionError: condition was false
+FAIL analysis:followup_independent_oracle QueryCanceled: canceling statement due to statement timeout
+CONTEXT:  SQL function "fn_survey_followup" statement 1
+FAIL security:authenticated_identity_binding AssertionError: condition was false
+FAIL race:budget:REPEATABLE READ AssertionError: [{'pid': 36508, 'outcome': 'committed'}, {'pid': 17064, 'outcome': 'committed'}]
+FAIL race:capacity AssertionError: [{'pid': 37676, 'outcome': 'committed'}, {'pid': 39428, 'outcome': 'committed'}]
+

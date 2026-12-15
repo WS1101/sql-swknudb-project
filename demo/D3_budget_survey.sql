@@ -1,4 +1,4 @@
--- D3_budget_survey.sql : 예산·만족도 시연 (임영효)
+-- 예산·만족도 시연
 -- 실행: psql -d swknu_demo -f demo/D3_budget_survey.sql
 -- 시연 데이터는 마지막 ROLLBACK으로 되돌린다.
 

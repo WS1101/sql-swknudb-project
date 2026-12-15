@@ -1,0 +1,3804 @@
+{
+  "utc": "2026-12-05T15:46:51.309710+00:00",
+  "commit": "42253a2989e3ac3db766bef1dd4af83065186c82",
+  "dirty": true,
+  "postgresql": "PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit",
+  "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source": "repository synthetic seed; measurements are from actual executions",
+  "passed": 390,
+  "failed": 93,
+  "results": [
+    {
+      "name": "performance:followup_completes_within_timeout",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.014,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "PK:pbl3.academic_event",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.004,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.academic_event",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.academic_term",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.academic_term",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.budget_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.budget_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.course_timetable",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.course_timetable",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.expenditure",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.expenditure",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.generation_meta",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 0.009,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "PK-not-null:pbl3.generation_meta",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.p2_effect",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.p2_effect",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.p2_model_run",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.p2_model_run",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.p2_session_factor",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.p2_session_factor",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.p2_slot_forecast",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.p2_slot_forecast",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.p2_whatif_target",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.p2_whatif_target",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.participation_coverage",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.participation_coverage",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.program_participant",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.program_participant",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.program_session",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.program_session",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.student_info_change_request",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.student_info_change_request",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_insight_setting",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_insight_setting",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_participation_setting",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_participation_setting",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3.survey_response_detail",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3.survey_response_detail",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3_truth.attendee_satisfaction",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3_truth.attendee_satisfaction",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3_truth.coef",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 0.008,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "PK-not-null:pbl3_truth.coef",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3_truth.program_latent",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3_truth.program_latent",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3_truth.student_latent",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3_truth.student_latent",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:pbl3_truth.type_grade_affinity",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:pbl3_truth.type_grade_affinity",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.academic_term",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.academic_term",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.admin",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.admin",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.attachment",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.attachment",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.budget_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.budget_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.budget_project",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.budget_project",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.change_log",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.change_log",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.college",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.college",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.expenditure",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.expenditure",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.expenditure_subject_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.expenditure_subject_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.initial_budget",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.initial_budget",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.mileage_application",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.mileage_application",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.permission",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.permission",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.professor",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.professor",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.role_permission",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.role_permission",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.student_info_change_request",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.student_info_change_request",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.survey_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.survey_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.survey_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.survey_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.survey_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.survey_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.survey_response_detail",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.survey_response_detail",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK:public.topcit_exam_round",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.topcit_exam_round",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.topcit_mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.topcit_mileage_criteria",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.topcit_score",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.topcit_score",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "PK:public.user_role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.002,
+      "detail": true
+    },
+    {
+      "name": "PK-not-null:public.user_role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_course_dept",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_course_dept",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_course_term",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_course_term",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_department_campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_department_campus",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_exp_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_exp_item",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.006,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_p3_exp_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_exp_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_exp_session",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_exp_session",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_mc_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_mc_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:p2_effect_run_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_effect_run_id_fkey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:p2_session_factor_run_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_session_factor_run_id_fkey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:p2_session_factor_session_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_session_factor_session_id_fkey",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.008,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:p2_slot_forecast_run_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_slot_forecast_run_id_fkey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:p2_slot_forecast_session_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_slot_forecast_session_id_fkey",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.006,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:p2_whatif_target_session_id_fkey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:p2_whatif_target_session_id_fkey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_program_type",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_participant_session",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_participant_session",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_participant_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_participant_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_session_campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_session_campus",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_p3_session_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_session_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_student_department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_student_department",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_sicr_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_sicr_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_survey_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_survey_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_survey_session",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_survey_session",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_question_category",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_question_survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_question_survey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_response_dept",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_response_dept",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_p3_response_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_response_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_response_survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_response_survey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_detail_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_detail_question",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3_detail_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3_detail_response",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3t_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3t_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_p3t_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_p3t_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_admin_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_admin_app_user",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_attachment_mileage_application",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_attachment_mileage_application",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_change_log_processed_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_change_log_processed_by",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_department_campus",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_department_campus",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.007,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_department_college",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_department_college",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_expenditure_approved_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_approved_by",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_expenditure_created_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_created_by",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_expenditure_initial_budget",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_initial_budget",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_expenditure_professor",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_professor",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_expenditure_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_expenditure_subject_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_expenditure_subject_type",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_initial_budget_budget_item",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_initial_budget_budget_item",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_initial_budget_created_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_initial_budget_created_by",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_initial_budget_project",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_initial_budget_project",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_mileage_application_approved_by_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_application_approved_by_app_user",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_mileage_application_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.101,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_application_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_mileage_application_registered_by_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_application_registered_by_app_user",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_mileage_application_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_application_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_mileage_application_topcit_score",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_application_topcit_score",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_mileage_criteria_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_mileage_criteria_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_program_program_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_program_program_type",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_role_permission_permission",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_role_permission_permission",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_role_permission_role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_role_permission_role",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_student_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_student_app_user",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_student_department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_student_department",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_sicr_processed_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_sicr_processed_by",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.003,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_sicr_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_sicr_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_program",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_question_category",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_question_category",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_question_survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_question_survey",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_response_department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_response_department",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_response_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_response_student",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_survey_response_survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_response_survey",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.002,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_survey_detail_question",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_detail_question",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_survey_detail_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_survey_detail_response",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_topcit_score_created_by_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_topcit_score_created_by_app_user",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.002,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_topcit_score_department",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_topcit_score_department",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_topcit_score_student",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_topcit_score_student",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_topcit_score_topcit_exam_round",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_topcit_score_topcit_exam_round",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "orphan:fk_topcit_score_updated_by_app_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_topcit_score_updated_by_app_user",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_user_role_granted_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_user_role_granted_by",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.005,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_user_role_role",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_user_role_role",
+      "category": "performance",
+      "passed": false,
+      "milliseconds": 0.004,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "orphan:fk_user_role_user",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "FK-index:fk_user_role_user",
+      "category": "performance",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.academic_event.event_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.003,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.academic_term.term_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.course_timetable.course_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.expenditure.expenditure_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.p2_model_run.run_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.program.program_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.program_session.session_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.student_info_change_request.request_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.survey.survey_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.survey_question.question_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:pbl3.survey_response.response_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.academic_term.term_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.attachment.attachment_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.budget_item.budget_item_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.budget_project.project_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.change_log.log_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.expenditure.expenditure_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.mileage_application.application_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.permission.permission_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.program.program_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.role.role_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.student_info_change_request.request_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.survey.survey_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "identity:public.survey_question.question_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.survey_response.response_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.topcit_exam_round.round_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "identity:public.topcit_mileage_criteria.criteria_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.0,
+      "detail": true
+    },
+    {
+      "name": "identity:public.topcit_score.score_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 0.001,
+      "detail": true
+    },
+    {
+      "name": "public.completed_reopen",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.146,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.completed_student_swap",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.845,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.completed_survey_swap",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 46.671,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.question_parent_swap",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 48.006,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.request_blank",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 61.31,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.request_oversize",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 61.455,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.request_invalid_bool",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.093,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "pbl3.scale_null_bypass",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.841,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.negative_mileage",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.301,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.wrong_survey_program",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 153.174,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.wrong_expenditure_program",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.579,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.cross_survey_detail",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.723,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.scheduled_participant",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.213,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.before_admission_participant",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 49.307,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.nonattendee_response",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 49.571,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.question_parent_swap",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.756,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.question_type_with_responses",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.318,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.detail_move_from_completed",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.893,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.completed_detail_delete",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.88,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.completed_reopen",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.487,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.completed_insert_incomplete",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.009,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.attendance_before_registration",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.681,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.parent_to_scheduled",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.68,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "pbl3.capacity_reduction",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 46.955,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "public.negative_mileage",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.249,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_student_cumulative_mileage"
+      }
+    },
+    {
+      "name": "public.topcit_negative",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 42.191,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_topcit_score_total_score"
+      }
+    },
+    {
+      "name": "public.topcit_overflow",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.115,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_topcit_score_total_score"
+      }
+    },
+    {
+      "name": "public.zero_expenditure",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.373,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_expenditure_amount"
+      }
+    },
+    {
+      "name": "public.amount_overflow",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 44.057,
+      "detail": {
+        "sqlstate": "22003",
+        "constraint": null
+      }
+    },
+    {
+      "name": "public.log_update",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.142,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "public.log_delete",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 53.305,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "blank:pbl3.academic_event.event_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 46.567,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.academic_event.event_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.136,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_event_type"
+      }
+    },
+    {
+      "name": "blank:pbl3.academic_term.term_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.386,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_term_code"
+      }
+    },
+    {
+      "name": "blank:pbl3.budget_item.item_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.772,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_exp_item"
+      }
+    },
+    {
+      "name": "blank:pbl3.budget_item.item_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.808,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.campus.campus_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.143,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_department_campus"
+      }
+    },
+    {
+      "name": "blank:pbl3.campus.campus_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.028,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.course_timetable.course_label",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.042,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.course_timetable.dept_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.643,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_course_dept"
+      }
+    },
+    {
+      "name": "blank:pbl3.department.campus_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.539,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_department_campus"
+      }
+    },
+    {
+      "name": "blank:pbl3.department.dept_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 42.534,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_student_department"
+      }
+    },
+    {
+      "name": "blank:pbl3.department.dept_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.052,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.expenditure.budget_item_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.706,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_exp_item"
+      }
+    },
+    {
+      "name": "blank:pbl3.expenditure.description",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.972,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.expenditure.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 151.685,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_exp_status"
+      }
+    },
+    {
+      "name": "blank:pbl3.generation_meta.generator_ver",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.827,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.participation_coverage.data_source",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 42.396,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "participation_coverage_data_source_check"
+      }
+    },
+    {
+      "name": "blank:pbl3.participation_coverage.evidence",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.149,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.program.program_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 42.545,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.program.program_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.9,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_program_type"
+      }
+    },
+    {
+      "name": "blank:pbl3.program.series_key",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.727,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.program_participant.attendance_status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.844,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_participant_attended"
+      }
+    },
+    {
+      "name": "blank:pbl3.program_participant.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.454,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_participant_student"
+      }
+    },
+    {
+      "name": "blank:pbl3.program_session.delivery_mode",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.689,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_session_mode"
+      }
+    },
+    {
+      "name": "blank:pbl3.program_session.location_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.567,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.program_session.session_status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 44.375,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_session_status"
+      }
+    },
+    {
+      "name": "blank:pbl3.program_type.program_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.746,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_program_type"
+      }
+    },
+    {
+      "name": "blank:pbl3.program_type.program_type_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.502,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.student.admission_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.136,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_student_admission"
+      }
+    },
+    {
+      "name": "blank:pbl3.student.dept_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.188,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_student_department"
+      }
+    },
+    {
+      "name": "blank:pbl3.student.enrollment_status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.184,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_student_status"
+      }
+    },
+    {
+      "name": "blank:pbl3.student.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.22,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3t_student"
+      }
+    },
+    {
+      "name": "blank:pbl3.student_info_change_request.field_name",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.953,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_sicr_field"
+      }
+    },
+    {
+      "name": "blank:pbl3.student_info_change_request.new_value",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.857,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.student_info_change_request.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.975,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_sicr_status"
+      }
+    },
+    {
+      "name": "blank:pbl3.student_info_change_request.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.579,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_sicr_student"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 43.991,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_survey_status"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey.survey_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.658,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.survey_insight_setting.speed_mode",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.844,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "survey_insight_setting_speed_mode_check"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey_question.category_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.046,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_question_category"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey_question.question_text",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.665,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.survey_question.question_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 159.773,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_p3_question_scale"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey_question_category.category_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 153.912,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_question_category"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey_question_category.category_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 156.456,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:pbl3.survey_response.dept_code_at_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.539,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_response_dept"
+      }
+    },
+    {
+      "name": "blank:pbl3.survey_response.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.866,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_p3_response_student"
+      }
+    },
+    {
+      "name": "blank:public.academic_term.term_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.839,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_academic_term_code"
+      }
+    },
+    {
+      "name": "blank:public.admin.staff_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.668,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_admin_app_user"
+      }
+    },
+    {
+      "name": "blank:public.admin.user_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 51.758,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_admin_user_type"
+      }
+    },
+    {
+      "name": "blank:public.app_user.login_id",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.524,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.app_user.password_hash",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.27,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.app_user.user_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.372,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_user_role_user"
+      }
+    },
+    {
+      "name": "blank:public.app_user.user_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.202,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.app_user.user_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.114,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_app_user_user_type"
+      }
+    },
+    {
+      "name": "blank:public.attachment.file_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 151.099,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.attachment.file_path",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 49.235,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.budget_item.item_code",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 151.182,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.budget_item.item_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 43.657,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.budget_project.project_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.142,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.budget_project.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 44.901,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_budget_project_status"
+      }
+    },
+    {
+      "name": "blank:public.campus.campus_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.007,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_department_campus"
+      }
+    },
+    {
+      "name": "blank:public.campus.campus_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.324,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.change_log.action_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.143,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "blank:public.change_log.processed_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.904,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "blank:public.change_log.target_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.268,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "blank:public.change_log.target_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.518,
+      "detail": {
+        "sqlstate": "P0001",
+        "constraint": null
+      }
+    },
+    {
+      "name": "blank:public.college.college_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.363,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_department_college"
+      }
+    },
+    {
+      "name": "blank:public.college.college_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 46.369,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.department.campus_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 44.08,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_department_campus"
+      }
+    },
+    {
+      "name": "blank:public.department.college_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 49.011,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_department_college"
+      }
+    },
+    {
+      "name": "blank:public.department.dept_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 53.376,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_student_department"
+      }
+    },
+    {
+      "name": "blank:public.department.dept_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 59.17,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.expenditure.created_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 52.31,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_expenditure_created_by"
+      }
+    },
+    {
+      "name": "blank:public.expenditure.description",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 50.563,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.expenditure.professor_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.029,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_expenditure_professor"
+      }
+    },
+    {
+      "name": "blank:public.expenditure.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.712,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_expenditure_processing"
+      }
+    },
+    {
+      "name": "blank:public.expenditure.subject_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.034,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_expenditure_subject_type"
+      }
+    },
+    {
+      "name": "blank:public.expenditure_subject_type.subject_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.709,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_expenditure_subject_type"
+      }
+    },
+    {
+      "name": "blank:public.expenditure_subject_type.subject_type_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 49.588,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.initial_budget.created_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.918,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_initial_budget_created_by"
+      }
+    },
+    {
+      "name": "blank:public.initial_budget.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 45.789,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_initial_budget_status"
+      }
+    },
+    {
+      "name": "blank:public.mileage_application.registered_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.008,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_mileage_application_student_registration"
+      }
+    },
+    {
+      "name": "blank:public.mileage_application.registration_path",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 49.046,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_mileage_application_registration_path"
+      }
+    },
+    {
+      "name": "blank:public.mileage_application.source_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 44.814,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_mileage_application_source_reference"
+      }
+    },
+    {
+      "name": "blank:public.mileage_application.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.018,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_mileage_application_processing"
+      }
+    },
+    {
+      "name": "blank:public.mileage_application.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.165,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_mileage_application_student_registration"
+      }
+    },
+    {
+      "name": "blank:public.permission.permission_code",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 48.402,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.permission.permission_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 48.501,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.professor.professor_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.822,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_expenditure_professor"
+      }
+    },
+    {
+      "name": "blank:public.professor.professor_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 44.195,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.program.program_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.176,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.program.program_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.838,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_program_program_type"
+      }
+    },
+    {
+      "name": "blank:public.program_type.program_type_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.164,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_program_program_type"
+      }
+    },
+    {
+      "name": "blank:public.program_type.program_type_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 45.838,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.role.role_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.022,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.student.admission_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 46.27,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_student_admission_type"
+      }
+    },
+    {
+      "name": "blank:public.student.dept_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.578,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_student_department"
+      }
+    },
+    {
+      "name": "blank:public.student.enrollment_status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 49.041,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_student_enrollment_status"
+      }
+    },
+    {
+      "name": "blank:public.student.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.339,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_sicr_student"
+      }
+    },
+    {
+      "name": "blank:public.student.user_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.497,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_student_user_type"
+      }
+    },
+    {
+      "name": "blank:public.student_info_change_request.field_name",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.534,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_sicr_field_name"
+      }
+    },
+    {
+      "name": "blank:public.student_info_change_request.new_value",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 49.791,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.student_info_change_request.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 55.899,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_sicr_status"
+      }
+    },
+    {
+      "name": "blank:public.student_info_change_request.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 54.463,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_sicr_student"
+      }
+    },
+    {
+      "name": "blank:public.survey.status",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.747,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_survey_status"
+      }
+    },
+    {
+      "name": "blank:public.survey.survey_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.875,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.survey_question.category_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.0,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_survey_question_category"
+      }
+    },
+    {
+      "name": "blank:public.survey_question.question_text",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 48.777,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.survey_question.question_type",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.919,
+      "detail": {
+        "sqlstate": "23514",
+        "constraint": "ck_survey_question_scale"
+      }
+    },
+    {
+      "name": "blank:public.survey_question_category.category_code",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 49.723,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_survey_question_category"
+      }
+    },
+    {
+      "name": "blank:public.survey_question_category.category_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 48.477,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.survey_response.dept_code_at_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 53.644,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_survey_response_department"
+      }
+    },
+    {
+      "name": "blank:public.survey_response.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 48.622,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_survey_response_student"
+      }
+    },
+    {
+      "name": "blank:public.topcit_exam_round.round_name",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 47.517,
+      "detail": "AssertionError: invalid operation was accepted"
+    },
+    {
+      "name": "blank:public.topcit_score.created_by",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.796,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_topcit_score_created_by_app_user"
+      }
+    },
+    {
+      "name": "blank:public.topcit_score.dept_code_at_exam",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.285,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_topcit_score_department"
+      }
+    },
+    {
+      "name": "blank:public.topcit_score.student_no",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 154.084,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_topcit_score_student"
+      }
+    },
+    {
+      "name": "blank:public.user_role.user_id",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.72,
+      "detail": {
+        "sqlstate": "23503",
+        "constraint": "fk_user_role_user"
+      }
+    },
+    {
+      "name": "business:mileage_cache",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.128,
+      "detail": true
+    },
+    {
+      "name": "business:budget_limit",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 161.608,
+      "detail": true
+    },
+    {
+      "name": "business:no_join_inflation_students",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.645,
+      "detail": true
+    },
+    {
+      "name": "business:no_join_inflation_sessions",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.985,
+      "detail": true
+    },
+    {
+      "name": "business:no_join_inflation_cost",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 54.559,
+      "detail": true
+    },
+    {
+      "name": "business:latest_completed",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 50.815,
+      "detail": true
+    },
+    {
+      "name": "business:weighted_mean",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 57.636,
+      "detail": true
+    },
+    {
+      "name": "business:p3_survey_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 49.299,
+      "detail": true
+    },
+    {
+      "name": "business:p3_exp_program",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 47.7,
+      "detail": true
+    },
+    {
+      "name": "business:p3_attendee_response",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 54.503,
+      "detail": true
+    },
+    {
+      "name": "business:p3_detail_survey",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 70.08,
+      "detail": true
+    },
+    {
+      "name": "business:truth_attendee_coverage",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 56.161,
+      "detail": true
+    },
+    {
+      "name": "business:scheduled_has_no_results",
+      "category": "integrity",
+      "passed": true,
+      "milliseconds": 105.957,
+      "detail": true
+    },
+    {
+      "name": "business:feature_response_time_cutoff",
+      "category": "integrity",
+      "passed": false,
+      "milliseconds": 58.892,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "ACID:log_failure_atomicity",
+      "category": "transaction",
+      "passed": true,
+      "milliseconds": 58.099,
+      "detail": "injected failure restored application, aggregate and log"
+    },
+    {
+      "name": "ACID:explicit_rollback",
+      "category": "transaction",
+      "passed": true,
+      "milliseconds": 54.739,
+      "detail": null
+    },
+    {
+      "name": "analysis:followup_independent_oracle",
+      "category": "analysis",
+      "passed": false,
+      "milliseconds": 5067.11,
+      "detail": "QueryCanceled: canceling statement due to statement timeout\nCONTEXT:  SQL function \"fn_survey_followup\" statement 1"
+    },
+    {
+      "name": "security:authenticated_identity_binding",
+      "category": "security",
+      "passed": false,
+      "milliseconds": 0.01,
+      "detail": "AssertionError: condition was false"
+    },
+    {
+      "name": "race:same_mileage",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 119.757,
+      "detail": [
+        {
+          "pid": 25764,
+          "outcome": "committed"
+        },
+        {
+          "pid": 12040,
+          "outcome": "P0001"
+        }
+      ]
+    },
+    {
+      "name": "race:different_mileage_same_student",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 125.32,
+      "detail": [
+        {
+          "pid": 2308,
+          "outcome": "committed"
+        },
+        {
+          "pid": 20192,
+          "outcome": "committed"
+        }
+      ]
+    },
+    {
+      "name": "race:same_student_request",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 121.722,
+      "detail": [
+        {
+          "pid": 19944,
+          "outcome": "P0001"
+        },
+        {
+          "pid": 33424,
+          "outcome": "committed"
+        }
+      ]
+    },
+    {
+      "name": "race:same_expenditure",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 121.349,
+      "detail": [
+        {
+          "pid": 18340,
+          "outcome": "P0001"
+        },
+        {
+          "pid": 6220,
+          "outcome": "committed"
+        }
+      ]
+    },
+    {
+      "name": "race:budget:READ COMMITTED",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 123.436,
+      "detail": [
+        {
+          "pid": 39108,
+          "outcome": "committed"
+        },
+        {
+          "pid": 38504,
+          "outcome": "P0001"
+        }
+      ]
+    },
+    {
+      "name": "race:budget:REPEATABLE READ",
+      "category": "concurrency",
+      "passed": false,
+      "milliseconds": 127.642,
+      "detail": "AssertionError: [{'pid': 36508, 'outcome': 'committed'}, {'pid': 17064, 'outcome': 'committed'}]"
+    },
+    {
+      "name": "race:capacity",
+      "category": "concurrency",
+      "passed": false,
+      "milliseconds": 117.965,
+      "detail": "AssertionError: [{'pid': 37676, 'outcome': 'committed'}, {'pid': 39428, 'outcome': 'committed'}]"
+    },
+    {
+      "name": "race:duplicate_survey",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 120.083,
+      "detail": [
+        {
+          "pid": 29340,
+          "outcome": "23505"
+        },
+        {
+          "pid": 26504,
+          "outcome": "committed"
+        }
+      ]
+    },
+    {
+      "name": "race:survey_complete_vs_detail_delete",
+      "category": "concurrency",
+      "passed": true,
+      "milliseconds": 122.371,
+      "detail": [
+        {
+          "pid": 11700,
+          "outcome": "23514"
+        },
+        {
+          "pid": 39336,
+          "outcome": "committed"
+        }
+      ]
+    }
+  ],
+  "file_sha256": {
+    "01_schema.sql": "dd14a4d6e62df7e5f58a2c07691c7cdcae62dbc8653ff2f6a8ad987d7add3a7b",
+    "02_seed.sql": "9e752e8b40660b0242d1157c32fb385f21e0743086a83e7bb3f4e21e558a2d69",
+    "03_queries.sql": "857de5895f728fa8cd3f0d3cdbe1781ec5655905faa2f04e3a5bfa1b1a305a26",
+    "04_tests.sql": "36a1f415f18020c83695482d2c12c1a70909faf7600ba294f3d0196bdd8985dd",
+    "README.md": "31ee1148c55a5a9849ae6b7a2b85b2b519d11b5daef9bef1776e80f3f70e00be",
+    "reset.sql": "fad941b9868b49529bd68bf5eb7c1b108de6f8543ff77a65c40f0e0fc83c5970",
+    "demo/D1_common_student.sql": "dfb12ad47547d7d0a09c35d340c464a3094668fa603a7e5dc1bc0f2e8634a2c2",
+    "demo/D2_topcit_mileage.sql": "8e2e84030a37b65598af0f53e7e83e884383b8c581c8bff763aff45a3964c387",
+    "demo/D3_budget_survey.sql": "87aa2139d3837e36ccab527e654ef17b0001aa1133dbae6d9c77369d5a97ff65",
+    "demo/D4_access.sql": "f0c786453963cf054d527dcdf75db7849ebfc1618cbbb8d6de4818266df6b763",
+    "demo/_setup.sql": "77766a91d794002b992ed2e5aabf2a8a8b951eaee5ce28d0e2d9c1de9500b83f",
+    "docs/README.md": "425bf483b5d9e3c3c4f4c8a0ab78c323f69e1a4a12741b9a65ffe5500b3e353b",
+    "docs/검증보고서.md": "8498f9e3220e903a2865a5ec117fa6faf42fb559feb2ccba0b7ded8da5713084",
+    "docs/설계보완.md": "4645153ac0b4df4382251671a06416a6b60ae09941b83610870af14ac6c626a1",
+    "docs/시드데이터.md": "4bd0f9a756f30a1b96c8fb8d4fb811e70711acc73065dee25399eb26ef3a7aff",
+    "docs/data/budget.json": "ae412b337ed8fdfbbd72565a7606464c89cb6f9cd906c61fdbddf65609706a37",
+    "docs/data/satisfaction.json": "e24e7a7f046b56ce5dd7a2fd474aac892bdbca2b6b46f83f5aca208640c2efdd",
+    "docs/data/schedule.json": "d6b9bf6e10747c585e16838b397028881db82ce509dbaffd6c9c414e51863809",
+    "docs/data/students.json": "5cac1bac045493c0b1488730ad987f3c65f951c492ed6a38c970d6333db606f2",
+    "docs/tabs/budget.js": "8f8f0d0a4066812f2235dd0c09fe07ee59dc0a07fd4756fd59e2065f70a329ee",
+    "docs/tabs/satisfaction.js": "41b74df159745a0382033ec3917ee1f915c7580b4c0022c0df2438cebebe7ac3",
+    "docs/tabs/schedule.js": "b419b926b924d73edbe08b2a0552dd75889d8431baa3add5bffe8db29f085e5e",
+    "docs/tabs/student.js": "10c3e4373d9e4e57e5368c857c5c984be079110a4c1326c657041f63a8c362b4",
+    "pbl3/10_pbl3_schema.sql": "11aa0dc54be0e53c9fbfed4b6c2399b181457065aa4d8431efdfb50d7f5a3489",
+    "pbl3/11_pbl3_generate.sql": "5927ec614981b5b9e155d657d0348e1f469437564ba5747dca592564c4cd8f94",
+    "pbl3/12_pbl3_views.sql": "be660e4d99a3e7bb69b0cefd62c6fbad8a25990a144929467b0630b7b4f3575b",
+    "pbl3/13_pbl3_verify.sql": "a120245b975f52518ae26c6c5d66ae47472c5ae731cb724b26437f60171fea86",
+    "pbl3/14_pbl3_survey_insight.sql": "5a3ca80b95e55211371c24d78bb1335daa99e77f6ccb9a18951e502a1fefab9a",
+    "pbl3/15_pbl3_participation.sql": "5b3221d215f543ae0953330ae9e3e9cde921f485bd07f7aac3b9b695909ad8d1",
+    "pbl3/16_pbl3_student_activity.sql": "193eb68bda2e897dbcc00b8583c25114f45fc4544a325aa45ef59728360b6417",
+    "pbl3/BUDGET_WEB_README.md": "b73ad6779cdee3814404d25ea1df403c62938b096646e5999f06ea28d300f535",
+    "pbl3/CHANGELOG.md": "d03a464b587dbf579ce35edf82f5bf8ebecb8631e809f5f7f0d809c19ae8d26c",
+    "pbl3/export_budget_json.sql": "7fbb7e8c15862ca2c7aae929a70b4eedee3bc28bdb1795d38bae5507ad14c0b7",
+    "pbl3/export_students_json.sql": "60c824c54790b829c268bf7c766b567b674e7b5bd42b65a95dee1fbee0d513d5",
+    "pbl3/README.md": "0853d510e5de1c3cff9ccc60ee1a785840d4003c6f813acfbfa750c48e54c5f0",
+    "pbl3/reset_pbl3.sql": "04a549cda5fca64b0dc76b8a6c68a1b1057352051b415900ab9d447fa289566e",
+    "pbl3/p2/demo_p2.sql": "b4563813f16e42df84f32d3b5937a063061809429729beccee86df69f8f7a48e",
+    "pbl3/p2/export_schedule_json.sql": "780a6b0c0a8872ca4637aa323bed9428dd33e587abf84a4668fb13a5540896f7",
+    "pbl3/p2/make_charts.py": "dd06921796607cca74ccb1345c432e846715f86f303e9655aa329f7950261949",
+    "pbl3/p2/participation_model.py": "2540900c3d8926c3f1e9302fc05f277c6a7755ef25f7817d5a407dcd9a78529d",
+    "queries/Q01_student_info.sql": "700004b4b1fccac82d0223d1ee7c2a61d4336d7426904bf29c5f56efd4ac321d",
+    "queries/Q02_student_change_history.sql": "7f8e54a85cf7d2e3e778011262c25fe0a7cf9684edb5b44bd1da6de210897d3d",
+    "queries/Q03_topcit_score_trend.sql": "333dfecb14a1929d0c364c5b5f29ac47b68df57c4573a576203c758140e410b4",
+    "queries/Q04_topcit_average.sql": "9836cf39290530973106e8ac795c910e1bba765253d1a6d3b57c703ea1e2cf1c",
+    "queries/Q05_cumulative_mileage.sql": "9367fd0f13f5f43ab9c6e0cf5f68fa0bcb4c4c8afa24f5f93f67c9b154b093b7",
+    "queries/Q06_mileage_by_program_period.sql": "01be665cfe0444d8a19a5c3b968ac65e7d2e35f629d0cdd3671c50e9b0ce760c",
+    "queries/Q07_pending_mileage.sql": "589e80ca4ab0c7dde49d096502a0d50f90cd07abf2fc3db5436e618356add23a",
+    "queries/Q08_budget_balance.sql": "0831afce72ce26f462885053efb2edd149302576ebcf8ab5eb19d22ecc6b022f",
+    "queries/Q09_expenditure_by_professor.sql": "1cbc04428d228f02e5be9002ea10a2548f012a15e721284414043380b094da67",
+    "queries/Q10_survey_by_question.sql": "cc129825bb5f89f8e20169f731e3a05d6b717f39a5a2abad256a8f98838f8d6f",
+    "queries/Q11_survey_by_dept_grade.sql": "c4db2e889a25510e76c44527365c55db2db4125ee0a1e0c1e5c643c0699c9198",
+    "queries/Q12_change_log.sql": "160e4ca8e1453a6cb037f3411ca5d12698baf4fd3986a303f4899393dc1e6503",
+    "schema/00_init.sql": "292b380fcf11f15a35166e5634b25df534b7d63331cac599f1d2f29dd3485946",
+    "schema/01_common.sql": "5b883ef5c67e4a1d2fd92eff284d42ca5fbf83287d814a532020b41414fb56f7",
+    "schema/02_master.sql": "f006b133731282b9554d40214a294d69b894b484e5e5431501de277f8ab95388",
+    "schema/03_student.sql": "24b46b2b61b9479607cd611ab3802d65501245673485245da012af89af01d886",
+    "schema/04_topcit.sql": "cbb9e69d6dff9298a5f3ecec36171f9cf5a1636c130cfe1f6aabbf9cf93cf077",
+    "schema/05_mileage.sql": "30adb5af5c6159362e677b02f925548e5a29097f983fdfd1399b5c69ccf7e46c",
+    "schema/06_budget.sql": "ef2779669ab87fcee9eea673cce1d8fc06113eb7aa2ccf2edf92e19c41429125",
+    "schema/07_survey.sql": "52306e9554b8bdc5fd84ceebc444d3b684a044aacafc4fb2196a356980f7b093",
+    "schema/08_procedures.sql": "d49fef073109fca0eda0717726916d8c0e5d66dd3cdee4875448aa8d400432a4",
+    "schema/09_analytics.sql": "36aeefeb11ffa84a5552698500ea8695caf6a8359eadd040d71e5c02e39d4e32",
+    "seed/00_guard.sql": "ff8d57da86517ea695bd3ed9636f775d3f150a45540a7ae4aca61b8f0d9f581b",
+    "seed/01_common.sql": "86f27e52446a4b9a74127b00d2a041dd7e8c66597039eb932c809e1217d29b76",
+    "seed/02_master.sql": "2a99a2e0350d5620e9c7482c8e4ad9107e969720a0328ec590953bccd84acff4",
+    "seed/03_student.sql": "5d96ee1cbcba6d9340f79e39b673d0d3185fc97eb4bc624055e62908180b4b93",
+    "seed/04_topcit.sql": "b739da804b14e662958a17279f84e777e7197681a00454969015616771e53332",
+    "seed/05_mileage.sql": "909351a56294ca714a8c90db9fc18d8ec968475ab479f207fb98e2ff1efbcded",
+    "seed/06_budget.sql": "9f7d1c693c670698776b065d860d55ad32c745a0ad6b96244dd5b002b0c9eecf",
+    "seed/07_survey.sql": "34db794384863b2911223017e66ef479322195c95485e8b5d28fd7bc428bb36c",
+    "seed/08_verify.sql": "3dddb46b93e664b8c5c89b6ab3cf3834d8dd06477fb983bc92dc2571bb2dbd83",
+    "tests/T01_duplicate_key.sql": "620dbefad51e7a75d4ceefffed08c2ccdc43aa212562e0d4d1b2c3a9caeb123f",
+    "tests/T02_fk_violation.sql": "ec8cfaaa328a19f63da706ff4dd646d79a28b7a0f810bae866115717091a3b93",
+    "tests/T03_topcit_duplicate.sql": "066a2b4ea41c4c37c98e98a02a0f9a6b2a1227b83932371bc76a55985628df91",
+    "tests/T04_range_violation.sql": "a07f749aefdeef121e037c2bfb080152fb915c8613dfa4a4dc0cf009319ee247",
+    "tests/T05_student_change_approval.sql": "48fdf2df44e8da37e784bc4498f1dcc2e90aa733a7057b6b9456f922e7c1c326",
+    "tests/T06_mileage_approval.sql": "d79d1e7aa520513c329e6e06907afbb78730ac658570549d8c2d324c2c7ac42c",
+    "tests/T07_expenditure_approval.sql": "cc7ae954a4903e34ce7d66e9ae699bc840c5822d1ae4ca354c2a2620f252d564",
+    "tests/T08_budget_limit.sql": "3d745d7b734bbd0c9656df6f969d913e33c5429e946f98dd798d76dc6b6b24d6",
+    "tests/T09_survey_range_duplicate.sql": "be44dd9dce0c3b98c64657c4107e6d599ef15ca5092a159b2baba3d60557cf2a",
+    "tests/T10_access_control.sql": "e8b2a3b8429a25b1d4f0916f593f8bf076a251a6f79b37cea70b1b5dd4017d8f",
+    "tests/T11_rollback.sql": "f9fab032abc409d884d92d1edc2f88a44980acac866d6eebcda99fe0f7cf12c4",
+    "tests/T12_seed_integrity.sql": "0b4382055e43029b5df9569cffff973d28882081b4ebc4a8c7409a1532cb80d0",
+    "tests/T13_analytics_access.sql": "6720235875f44cf3ac51dcf090b06364dd124cf1df4c75f04973bb9a67fb1a29",
+    "tests/_helpers.sql": "9e81271f38e67fe20df9212e003e95a69c332a7c69368c09aa13a39d81cbe434",
+    "tests/_report.sql": "b53f4cf7836fd3a42b5ff318f72c9fd60c4f0835119598c93d124bc1bd7ea883"
+  },
+  "audit_runner_sha256": "69e73d84b5183e7a9cd15e4484c526dfb3edf1923bb9bde2ea6bdc463649d123"
+}

@@ -1,6 +1,4 @@
-/* 공통 스타일: 모든 탭이 같이 쓴다. 색은 토큰(--*)으로만 쓰고 탭 파일에서 색 값을 직접 넣지 않는다. */
-/* 레이아웃: 회색 유틸 바 → 흰 헤더(사업단명 + 큰 메뉴) → 옅은 파랑 페이지 제목 띠 → 카드 본문
-   톤: 사업단 홈페이지처럼 흰 바탕·파랑 포인트·큰 둥근 카드, 채도는 한 단계 낮춰 차분하게 */
+/* 공통 색상은 CSS 토큰(--*)으로 관리한다. */
 :root{
   --bg:#ffffff; --band:#f2f6fc; --panel:#ffffff; --util:#f5f5f6;
   --line:#e4e8ef; --line-2:#f0f3f7;
@@ -149,7 +147,7 @@ button{font:inherit;color:inherit}
 @media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.cell{transition:none}.cell:hover{transform:none}}
 
-/* ---- 공통 틀 (index.html) ---- */
+/* 공통 페이지 틀 */
 html,body{min-height:100%}
 a.tab{text-decoration:none;cursor:pointer}
 a.tab:hover{background:var(--line-2)}
@@ -159,7 +157,7 @@ a.tab:hover{background:var(--line-2)}
 .loading,.error{color:var(--ink-3);padding:40px 0;text-align:center}
 .error{color:var(--crit)}
 
-/* ---- 준비 중 탭 안내 ---- */
+/* 준비 중 탭 안내 */
 .guide{display:flex;flex-direction:column;gap:16px;max-width:860px}
 .guide h1{font-size:22px;margin:0}
 .guide h2{font-size:15px;margin:0 0 8px}
@@ -171,8 +169,7 @@ a.tab:hover{background:var(--line-2)}
 .ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media (max-width:700px){.ph-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* 예산 화면의 색상만 보정한다. index.html에서 :host 규칙만 Shadow DOM에 연결한다.
-   배치·여백·크기·둥근 모서리·글꼴·차트 데이터와 선 색상은 기존 설정을 유지한다. */
+/* index.html이 :host 색상 규칙을 예산 Shadow DOM에 전달한다. */
 :host{
   --bg:inherit;--line:inherit;--warn:inherit;
   --pane:var(--panel);--pane2:var(--line-2);--fg:var(--ink);--muted:var(--ink-2);
@@ -230,7 +227,7 @@ a.tab:hover{background:var(--line-2)}
 :host .chartwrap svg text[fill="#cae1ff"]{fill:var(--pick)}
 :host .chartwrap svg line{stroke:var(--line)}
 
-/* 예산 화면의 부가 설명을 제외하고 지표·범례·선택 기능을 유지한다. */
+/* 예산 부가 설명 숨김 */
 :host .statsp,
 :host .disclaimer,
 :host .verdict,
@@ -241,11 +238,11 @@ a.tab:hover{background:var(--line-2)}
 :host .section .desc,
 :host .section div.mini{display:none}
 
-/* 교육별 비교 영역을 제외하고 남은 예산 지표를 한 열로 표시한다. */
+/* 예산 지표 단일 열 배치 */
 :host .bottom > .section:has(#comparisonBars){display:none}
 :host .bottom{grid-template-columns:minmax(0,1fr)}
 
-/* 학생 활동 조회: main의 전용 스타일을 이 화면 안에만 적용한다. */
+/* 학생 활동 화면 전용 스타일 */
 .stu,.stu .stu-out{display:flex;flex-direction:column;gap:16px}
 .stu .stu-form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .stu .stu-form label{font-weight:700;font-size:15px}

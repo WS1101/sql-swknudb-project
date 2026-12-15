@@ -38,7 +38,7 @@ SELECT json_build_object(
        'att', r.att, 'mil', r.mil, 'ns', r.ns, 'top', r.top_pct,
        'terms', (SELECT json_agg(json_build_array(a.term_id, a.attended_sessions, a.mileage_est) ORDER BY a.term_id)
                    FROM pbl3.v_student_term_activity a WHERE a.student_no = r.student_no),
-       'progs', (SELECT json_agg(json_build_object('p', x.program_name, 'n', x.n) ORDER BY x.last DESC)
+       'progs', (SELECT json_agg(json_build_object('p', x.program_name, 'n', x.n) ORDER BY x.last DESC,x.program_name)
                    FROM (SELECT p.program_name, count(*) AS n, max(s.session_date) AS last
                            FROM pbl3.program_participant pp
                            JOIN pbl3.program_session s USING (session_id)

@@ -1,0 +1,25 @@
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+ t_check 
+---------
+ 
+(1 row)
+
+Null display is "-".
+ 번호 | 결과 |      항목      | 상세 
+------+------+----------------+------
+    1 | FAIL | forced failure | -
+(1 row)
+
+ 전체 | 통과 | 실패 
+------+------+------
+    1 |    0 |    1
+(1 row)
+
+ROLLBACK
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/tests/_report.sql:21: ERROR:  SQL test assertions failed
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE

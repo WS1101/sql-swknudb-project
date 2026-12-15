@@ -1,0 +1,7 @@
+{
+  "database": "hardening_rejection_495648bf",
+  "expected_sqlstate": "23514",
+  "prior_function_definition_restored": true,
+  "original_rows_preserved": true,
+  "function_sha256": "1934ecc301ab3c53719db5c265e34bc51b5856500129e860ee85f0b7bf5558dc"
+}

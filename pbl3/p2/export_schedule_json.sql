@@ -40,7 +40,7 @@ sess AS (
 ), fac AS (
     SELECT f.session_id,
            json_agg(json_build_object('k', f.factor, 'label', f.label, 'lost', round(f.lost_registrations, 1),
-                                      'aff', f.affected_students) ORDER BY f.lost_registrations DESC) AS js
+                                      'aff', f.affected_students) ORDER BY f.lost_registrations DESC,f.factor) AS js
       FROM pbl3.p2_session_factor f
       JOIN r USING (run_id)
       JOIN pbl3.p2_whatif_target USING (session_id)
@@ -56,6 +56,6 @@ SELECT json_build_object(
         'loc', location_name, 'cap', capacity, 'reason', reason,
         'actualReg', CASE WHEN session_status = 'COMPLETED' THEN registered END,
         'actualAtt', CASE WHEN session_status = 'COMPLETED' THEN attended END,
-        'slots', slots.js, 'factors', fac.js) ORDER BY session_status DESC, session_date)
+        'slots', slots.js, 'factors', fac.js) ORDER BY session_status DESC, session_date,sess.session_id)
         FROM sess JOIN slots USING (session_id) JOIN fac USING (session_id)));
 \o

@@ -1,5 +1,4 @@
--- T09_survey_range_duplicate.sql | 만족도 점수 범위, 문항 유형, 완료 조건 및 재응답 검사.
--- 담당: 임영효
+-- 만족도 점수 범위, 문항 유형, 완료 조건 및 재응답 검사.
 -- 0·6점과 잘못된 답변 유형은 거부한다. 재응답은 허용하되 최신 완료 응답만 집계한다.
 
 \set ON_ERROR_STOP on
@@ -7,7 +6,6 @@
 BEGIN;
 \ir _helpers.sql
 
--- 준비: 학생 2명, 프로그램 1, 조사 2 (조사 A: 척도 2 + 주관식 1 / 조사 B: 척도 1)
 INSERT INTO college (college_code, college_name) VALUES ('T09C', '테스트대학');
 INSERT INTO campus (campus_code, campus_name) VALUES ('T09P', '테스트캠퍼스');
 INSERT INTO department (dept_code, dept_name, college_code, campus_code, track_type)
@@ -50,7 +48,6 @@ BEGIN
     SELECT question_id INTO qa3 FROM survey_question WHERE survey_id = sa AND display_order = 3;
     SELECT question_id INTO qb1 FROM survey_question WHERE survey_id = sb AND display_order = 1;
 
-    -- 1. 척도 문항 설정: SCALE인데 척도 최대값이 5가 아님
     PERFORM pg_temp.t_expect_error('1. 척도 최대값이 5가 아닌 척도 문항',
         format($q$INSERT INTO survey_question (survey_id, category_code, display_order, question_text, question_type, scale_max)
                   VALUES (%s, 'T09_CAT', 9, '10점 척도', 'SCALE', 10)$q$, sa), '23514');
@@ -62,7 +59,6 @@ BEGIN
       FROM survey_response WHERE response_id = r1;
     PERFORM pg_temp.t_check('2. 응답 시점 학년·학과 자동 입력 (3/T09D)', v_txt = '3/T09D', v_txt);
 
-    -- 3~6. 점수 범위
     PERFORM pg_temp.t_expect_error('3. 점수 0',
         format('INSERT INTO survey_response_detail (response_id, question_id, score) VALUES (%s, %s, 0)', r1, qa1), '23514');
     PERFORM pg_temp.t_expect_error('4. 점수 6',
@@ -70,7 +66,6 @@ BEGIN
     PERFORM pg_temp.t_expect_ok('5. 점수 5 (상한 경계)',
         format('INSERT INTO survey_response_detail (response_id, question_id, score) VALUES (%s, %s, 5)', r1, qa1));
 
-    -- 6~9. 답변 유형·소속
     PERFORM pg_temp.t_expect_error('6. 척도 문항에 의견만 입력',
         format($q$INSERT INTO survey_response_detail (response_id, question_id, text_answer) VALUES (%s, %s, '좋음')$q$, r1, qa2), '23514');
     PERFORM pg_temp.t_expect_error('7. 점수와 의견을 함께 입력',
@@ -82,7 +77,6 @@ BEGIN
     PERFORM pg_temp.t_expect_error('10. 다른 조사의 문항에 답변',
         format('INSERT INTO survey_response_detail (response_id, question_id, score) VALUES (%s, %s, 3)', r1, qb1), '23514');
 
-    -- 11~13. 완료 조건
     PERFORM pg_temp.t_expect_error('11. 주관식을 답하지 않고 완료 처리',
         format('UPDATE survey_response SET is_completed = true WHERE response_id = %s', r1), '23514');
     PERFORM pg_temp.t_expect_ok('12. 주관식 답변 입력',
@@ -90,13 +84,11 @@ BEGIN
     PERFORM pg_temp.t_expect_ok('13. 모든 문항 답변 후 완료 처리',
         format('UPDATE survey_response SET is_completed = true WHERE response_id = %s', r1));
 
-    -- 14·15. 완료 후 변경 금지
     PERFORM pg_temp.t_expect_error('14. 완료된 응답의 점수 수정',
         format('UPDATE survey_response_detail SET score = 4 WHERE response_id = %s AND question_id = %s', r1, qa1), 'P0001');
     PERFORM pg_temp.t_expect_error('15. 처음부터 완료 상태로 응답 등록',
         format($q$INSERT INTO survey_response (survey_id, student_no, is_completed) VALUES (%s, '99999102', true)$q$, sa), '23514');
 
-    -- 16. 중복 응답 허용: 같은 학생이 다시 응답 (2점, 2점)
     INSERT INTO survey_response (survey_id, student_no, responded_at)
     VALUES (sa, '99999101', TIMESTAMPTZ '2026-10-05 10:00+09') RETURNING response_id INTO r2;
     INSERT INTO survey_response_detail (response_id, question_id, score, text_answer) VALUES
@@ -106,12 +98,10 @@ BEGIN
         (SELECT count(*) = 2 FROM survey_response
           WHERE survey_id = sa AND student_no = '99999101' AND is_completed));
 
-    -- 17. 다른 학생의 미완료 응답 (1점) → 집계 제외 대상
     INSERT INTO survey_response (survey_id, student_no, responded_at)
     VALUES (sa, '99999102', TIMESTAMPTZ '2026-10-06 10:00+09') RETURNING response_id INTO r3;
     INSERT INTO survey_response_detail (response_id, question_id, score) VALUES (r3, qa1, 1);
 
-    -- 17. Q10과 같은 기준: 학생·조사별 최신 완료 응답만
     SELECT format('최종응답=%s 문항1평균=%s',
                   string_agg(DISTINCT f.response_id::text, ','),
                   round(avg(d.score) FILTER (WHERE d.question_id = qa1), 2))
@@ -124,7 +114,6 @@ BEGIN
     PERFORM pg_temp.t_check('17. 최종 응답은 재응답 1건, 문항1 평균 2.00 (첫 응답 5점·미완료 1점 제외)',
         v_txt = format('최종응답=%s 문항1평균=2.00', r2), v_txt);
 
-    -- 18. 비교: 기준을 바꾸면 결과가 달라짐
     SELECT format('원본평균=%s 완료평균=%s',
                   round(avg(d.score), 2),
                   round(avg(d.score) FILTER (WHERE r.is_completed), 2))

@@ -1,5 +1,4 @@
--- T04_range_violation.sql | TOPCIT 점수, 지출금액 및 기타 입력값의 범위 검사.
--- 담당: 김건희 (TOPCIT·마일리지), 임영효 (지출)
+-- TOPCIT 점수, 지출금액 및 기타 입력값의 범위 검사.
 -- TOPCIT -1·1001점과 0원 이하 지출은 거부하고 경계값은 허용한다.
 -- 만족도 점수 범위는 T09에서 확인한다.
 
@@ -8,7 +7,6 @@
 BEGIN;
 \ir _helpers.sql
 
--- 준비: 학생·관리자(지출 권한)·회차 3개·사업·예산항목·확정 예산·교수·프로그램
 INSERT INTO college (college_code, college_name) VALUES ('T04C', '테스트대학');
 INSERT INTO campus (campus_code, campus_name) VALUES ('T04P', '테스트캠퍼스');
 INSERT INTO department (dept_code, dept_name, college_code, campus_code, track_type)

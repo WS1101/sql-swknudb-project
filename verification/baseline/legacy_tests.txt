@@ -1,0 +1,496 @@
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                       항목                       |                                                  상세                                                   
+------+------+--------------------------------------------------+---------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 중복 학번으로 사용자 등록                     | 거부 [23505] app_user_pkey duplicate key value violates unique constraint "app_user_pkey"
+    2 | PASS | 2. 중복 로그인 ID로 사용자 등록                  | 거부 [23505] uq_app_user_login_id duplicate key value violates unique constraint "uq_app_user_login_id"
+    3 | PASS | 3. 중복 학번으로 학생 등록                       | 거부 [23505] student_pkey duplicate key value violates unique constraint "student_pkey"
+    4 | PASS | 4. 중복 교번으로 관리자 등록                     | 거부 [23505] admin_pkey duplicate key value violates unique constraint "admin_pkey"
+    5 | PASS | 5. 기존 사용자 행 유지 (이름·로그인 ID·유형)     | user_name=테스트학생, login_id=t01.student
+    6 | PASS | 6. 기존 학생 행 유지 (학년 2, 입학일 2025-03-01) | grade=2, admission_date=2025-03-01
+    7 | PASS | 7. 로그인 ID t01.student 행 수 = 1               | count=1
+    8 | PASS | 8. 새 학번·새 로그인 ID 등록은 허용              | 정상 실행
+    9 | PASS | 9. 전체 사용자 중 중복 로그인 ID 0건             | -
+(9 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+    9 |    9 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                              항목                              |                                                                                  상세                                                                                  
+------+------+----------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 없는 학과 코드로 학생 등록                                  | 거부 [23503] fk_student_department insert or update on table "student" violates foreign key constraint "fk_student_department"
+    2 | PASS | 2. 없는 학생으로 마일리지 신청 직접 입력                       | 거부 [23503] fk_mileage_application_student insert or update on table "mileage_application" violates foreign key constraint "fk_mileage_application_student"
+    3 | PASS | 3. 없는 프로그램으로 마일리지 신청                             | 거부 [23503] fk_mileage_application_program insert or update on table "mileage_application" violates foreign key constraint "fk_mileage_application_program"
+    4 | PASS | 4. 없는 TOPCIT 점수로 마일리지 신청                            | 거부 [23503] fk_mileage_application_topcit_score insert or update on table "mileage_application" violates foreign key constraint "fk_mileage_application_topcit_score"
+    5 | PASS | 5. 없는 학생의 TOPCIT 점수 등록                                | 거부 [23503] fk_topcit_score_student insert or update on table "topcit_score" violates foreign key constraint "fk_topcit_score_student"
+    6 | PASS | 6. 없는 프로그램으로 만족도 조사 생성                          | 거부 [23503] fk_survey_program insert or update on table "survey" violates foreign key constraint "fk_survey_program"
+    7 | PASS | 7. 관리자 계정으로 학생 행 생성 (배타성)                       | 거부 [23503] fk_student_app_user insert or update on table "student" violates foreign key constraint "fk_student_app_user"
+    8 | PASS | 8. 학생 계정으로 관리자 행 생성 (배타성)                       | 거부 [23503] fk_admin_app_user insert or update on table "admin" violates foreign key constraint "fk_admin_app_user"
+    9 | PASS | 9. 학생이 소속된 학과 삭제                                     | 거부 [23503] fk_student_department update or delete on table "department" violates foreign key constraint "fk_student_department" on table "student"
+   10 | PASS | 10. TOPCIT 이력이 있는 학생 삭제                               | 거부 [23503] fk_topcit_score_student update or delete on table "student" violates foreign key constraint "fk_topcit_score_student" on table "topcit_score"
+   11 | PASS | 11. 학과 비활성화 (is_active = false) 는 허용                  | 정상 실행
+   12 | PASS | 12. 비활성화 후에도 학생의 학과 참조 유지                      | -
+   13 | PASS | 13. 변경 로그 수정                                             | 거부 [P0001] change_log는 수정하거나 삭제할 수 없습니다
+   14 | PASS | 14. 변경 로그 삭제                                             | 거부 [P0001] change_log는 수정하거나 삭제할 수 없습니다
+   15 | PASS | 15. 업무 함수로 없는 학생 마일리지 신청                        | 거부 [P0001] 존재하지 않는 학생입니다 (00000000)
+   16 | PASS | 16. 거부 후 기존 데이터 유지 (학과·학생·점수 각 1건, 신청 0건) | -
+(16 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   16 |   16 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+DO
+Null display is "-".
+ 번호 | 결과 |                     항목                      |                                                                                 상세                                                                                  
+------+------+-----------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 1회차 점수 등록 (학년·학과 생략)           | 정상 실행
+    2 | PASS | 2. 응시 시점 학년·학과 자동 입력 (2/T03D)     | 2/T03D
+    3 | PASS | 3. 같은 학생·같은 회차 재등록                 | 거부 [23505] uq_topcit_score_student_round duplicate key value violates unique constraint "uq_topcit_score_student_round"
+    4 | PASS | 4. 기존 점수 300 유지                         | total_score=300
+    5 | PASS | 5. 같은 학생·다른 회차 등록 (다회차 이력)     | 정상 실행
+    6 | PASS | 6. 진급 후에도 1회차 학년 2 유지, 2회차는 3   | T03_ROUND_1:2, T03_ROUND_2:3
+    7 | PASS | 7. 같은 회차명 재등록                         | 거부 [23505] uq_topcit_exam_round_name duplicate key value violates unique constraint "uq_topcit_exam_round_name"
+    8 | PASS | 8. 경계가 맞닿은 구간 [0,150), [150,250) 등록 | 정상 실행
+    9 | PASS | 9. 겹치는 구간 [100,200) 등록                 | 거부 [23P01] ex_topcit_mileage_criteria_score_overlap conflicting key value violates exclusion constraint "ex_topcit_mileage_criteria_score_overlap"
+   10 | PASS | 10. 상한 없는 구간 [250, ∞) 등록              | 정상 실행
+   11 | PASS | 11. 최소 ≥ 최대인 구간                        | 거부 [23514] ck_topcit_mileage_criteria_score_range new row for relation "topcit_mileage_criteria" violates check constraint "ck_topcit_mileage_criteria_score_range"
+   12 | PASS | 12. 경계 점수 150 → 두 번째 구간(50)          | mileage=50
+   13 | PASS | 13. 만점 1000 → 상한 없는 구간(99)            | mileage=99
+   14 | PASS | 14. 전체 TOPCIT 점수 중 학생·회차 중복 0건    | -
+(14 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   14 |   14 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 0
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                   항목                    |                                                                                 상세                                                                                  
+------+------+-------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. TOPCIT 총점 1001                       | 거부 [23514] ck_topcit_score_total_score new row for relation "topcit_score" violates check constraint "ck_topcit_score_total_score"
+    2 | PASS | 2. TOPCIT 총점 -1                         | 거부 [23514] ck_topcit_score_total_score new row for relation "topcit_score" violates check constraint "ck_topcit_score_total_score"
+    3 | PASS | 3. TOPCIT 총점 0 (하한 경계)              | 정상 실행
+    4 | PASS | 4. TOPCIT 총점 1000 (상한 경계)           | 정상 실행
+    5 | PASS | 5. 기존 점수를 1001로 수정                | 거부 [23514] ck_topcit_score_total_score new row for relation "topcit_score" violates check constraint "ck_topcit_score_total_score"
+    6 | PASS | 6. 지출금액 0 (직접 입력)                 | 거부 [23514] ck_expenditure_amount new row for relation "expenditure" violates check constraint "ck_expenditure_amount"
+    7 | PASS | 7. 지출금액 -1000 (직접 입력)             | 거부 [23514] ck_expenditure_amount new row for relation "expenditure" violates check constraint "ck_expenditure_amount"
+    8 | PASS | 8. 지출금액 1원 (경계)                    | 정상 실행
+    9 | PASS | 9. 지출금액 0 (업무 함수)                 | 거부 [P0001] 지출금액은 0보다 커야 합니다
+   10 | PASS | 10. 학년 5                                | 거부 [23514] ck_student_grade new row for relation "student" violates check constraint "ck_student_grade"
+   11 | PASS | 11. 학년 0                                | 거부 [23514] ck_student_grade new row for relation "student" violates check constraint "ck_student_grade"
+   12 | PASS | 12. 마일리지 신청값 0                     | 거부 [23514] ck_mileage_application_requested_mileage new row for relation "mileage_application" violates check constraint "ck_mileage_application_requested_mileage"
+   13 | PASS | 13. 프로그램 마일리지 기준 음수           | 거부 [23514] ck_mileage_criteria_participation_mileage new row for relation "mileage_criteria" violates check constraint "ck_mileage_criteria_participation_mileage"
+   14 | PASS | 14. TOPCIT 마일리지 구간 최소 점수 -1     | 거부 [23514] ck_topcit_mileage_criteria_score_range new row for relation "topcit_mileage_criteria" violates check constraint "ck_topcit_mileage_criteria_score_range"
+   15 | PASS | 15. 거부 후 점수는 경계값 2건만 (0, 1000) | 0,1000
+   16 | PASS | 16. 거부 후 지출은 1원 1건만              | count=1
+   17 | PASS | 17. 거부 후 학년 2 유지                   | -
+(17 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   17 |   17 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+INSERT 0 1
+INSERT 0 2
+INSERT 0 0
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                     항목                      |                                                               상세                                                                
+------+------+-----------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 요청 생성 → PENDING, 기존 값 자동 입력     | PENDING / old=000-0000-5001
+    2 | PASS | 2. 대기 중에는 학생 전화번호 변경 없음        | -
+    3 | PASS | 3. 대기 중 같은 항목 재요청                   | 거부 [23505] uq_sicr_one_pending duplicate key value violates unique constraint "uq_sicr_one_pending"
+    4 | PASS | 4. 현재 값과 같은 값으로 요청                 | 거부 [P0001] 현재 값과 같은 값으로는 변경 요청할 수 없습니다
+    5 | PASS | 5. 허용되지 않는 항목(학년) 요청 - 함수       | 거부 [P0001] 변경 요청할 수 없는 항목입니다 (grade)
+    6 | PASS | 6. 허용되지 않는 항목(학년) 요청 - 직접 입력  | 거부 [23514] ck_sicr_field_name new row for relation "student_info_change_request" violates check constraint "ck_sicr_field_name"
+    7 | PASS | 7. 처리자 없이 APPROVED 상태로 직접 입력      | 거부 [23514] ck_sicr_processed new row for relation "student_info_change_request" violates check constraint "ck_sicr_processed"
+    8 | PASS | 8. 처리 권한 없는 관리자의 승인               | 거부 [42501] 해당 업무를 처리할 권한이 없습니다 (사용자 99995902, 권한 STUDENT_CHANGE_PROCESS)
+    9 | PASS | 9. 학생 본인의 승인 시도                      | 거부 [42501] 활성 관리자만 처리할 수 있습니다 (99995001)
+   10 | PASS | 10. 사유 없이 반려                            | 거부 [P0001] 반려 사유를 입력해야 합니다
+   11 | PASS | 11. 반려 → REJECTED, 처리자·사유 기록         | REJECTED / 99995901 / 확인 자료 부족
+   12 | PASS | 12. 반려 후 학생 이메일 그대로                | -
+   13 | PASS | 13. 승인 → APPROVED, 처리자 기록              | APPROVED / 99995901
+   14 | PASS | 14. 승인 후 학생 전화번호 변경                | 000-0000-5999
+   15 | PASS | 15. 요청 APPROVE 로그 (before = 대기 상태만)  | {"status": "PENDING"}
+   16 | PASS | 16. 학생 UPDATE 로그 (바뀐 항목만)            | {"after": {"phone_number": "000-0000-5999"}, "before": {"phone_number": "000-0000-5001"}}
+   17 | PASS | 17. 승인된 요청 재승인                        | 거부 [P0001] 대기 중인 요청만 승인할 수 있습니다 (현재 상태: APPROVED)
+   18 | PASS | 18. 반려된 요청 승인                          | 거부 [P0001] 대기 중인 요청만 승인할 수 있습니다 (현재 상태: REJECTED)
+   19 | PASS | 19. 요청 이후 값이 바뀐 오래된 요청 승인      | 거부 [P0001] 요청 이후 학생 정보가 변경되었습니다. 요청을 반려하고 다시 요청해야 합니다
+   20 | PASS | 20. 거부된 오래된 요청은 PENDING 유지         | -
+   21 | PASS | 21. 반려 후 같은 항목 재요청                  | 정상 실행
+   22 | PASS | 22. 요청 로그 CREATE 4 / APPROVE 1 / REJECT 1 | APPROVE:1, CREATE:4, REJECT:1
+(22 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   22 |   22 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+DO
+ROLLBACK
+BEGIN
+DO
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 0
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 6
+INSERT 0 5
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                             항목                              |                                                              상세                                                              
+------+------+---------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 지출한도가 최초예산보다 큰 예산 등록                       | 거부 [23514] ck_initial_budget_limit new row for relation "initial_budget" violates check constraint "ck_initial_budget_limit"
+    2 | PASS | 2. 누적이 한도와 정확히 같아지는 승인 (1,000,000 / 1,000,000) | 정상 실행
+    3 | PASS | 3. 한도를 1원 넘는 승인                                       | 거부 [P0001] 지출한도 초과 (기승인 1000000, 신청 1, 한도 1000000)
+    4 | PASS | 4. 차단된 지출은 PENDING 유지                                 | -
+    5 | PASS | 5. 예산 잔액은 남았지만 지출한도를 넘는 승인                  | 거부 [P0001] 지출한도 초과 (기승인 600000, 신청 100000, 한도 600000)
+    6 | PASS | 6. B 항목: 예산 잔액 400,000, 한도 잔여 0                     | 예산 잔액 400000 / 한도 잔여 0
+    7 | PASS | 7. 대기·반려 지출은 한도 계산에서 제외 (500,000 승인)         | 정상 실행
+    8 | PASS | 8. 모든 항목의 승인 합계 ≤ 지출한도                           | -
+    9 | PASS | 9. 무지출 항목 Z: 승인 0, 잔액 = 예산 500,000, 집행률 0.00    | T08_0 승인=0 잔액=0 집행률=NULL | T08_Z 승인=0 잔액=500000 집행률=0.00
+   10 | PASS | 10. 예산 0 항목: 집행률 NULL (0 나누기 에러 없음)             | T08_0 승인=0 잔액=0 집행률=NULL | T08_Z 승인=0 잔액=500000 집행률=0.00
+   11 | PASS | 11. 승인 합계 A 1,000,000 / B 600,000 / C 500,000             | A=1000000 B=600000 C=500000
+(11 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   11 |   11 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 4
+DO
+Null display is "-".
+ 번호 | 결과 |                                    항목                                     |                                                                 상세                                                                 
+------+------+-----------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 척도 최대값이 5가 아닌 척도 문항                                         | 거부 [23514] ck_survey_question_scale new row for relation "survey_question" violates check constraint "ck_survey_question_scale"
+    2 | PASS | 2. 응답 시점 학년·학과 자동 입력 (3/T09D)                                   | 3/T09D
+    3 | PASS | 3. 점수 0                                                                   | 거부 [23514] ck_survey_detail_score new row for relation "survey_response_detail" violates check constraint "ck_survey_detail_score"
+    4 | PASS | 4. 점수 6                                                                   | 거부 [23514] 문항 유형과 답변 유형이 일치하지 않습니다
+    5 | PASS | 5. 점수 5 (상한 경계)                                                       | 정상 실행
+    6 | PASS | 6. 척도 문항에 의견만 입력                                                  | 거부 [23514] 문항 유형과 답변 유형이 일치하지 않습니다
+    7 | PASS | 7. 점수와 의견을 함께 입력                                                  | 거부 [23514] 문항 유형과 답변 유형이 일치하지 않습니다
+    8 | PASS | 8. 점수 1 (하한 경계)                                                       | 정상 실행
+    9 | PASS | 9. 주관식 문항에 점수 입력                                                  | 거부 [23514] 문항 유형과 답변 유형이 일치하지 않습니다
+   10 | PASS | 10. 다른 조사의 문항에 답변                                                 | 거부 [23514] 응답과 문항은 동일한 조사에 속해야 합니다
+   11 | PASS | 11. 주관식을 답하지 않고 완료 처리                                          | 거부 [23514] 모든 문항에 답한 후 완료할 수 있습니다: 2 / 3
+   12 | PASS | 12. 주관식 답변 입력                                                        | 정상 실행
+   13 | PASS | 13. 모든 문항 답변 후 완료 처리                                             | 정상 실행
+   14 | PASS | 14. 완료된 응답의 점수 수정                                                 | 거부 [P0001] 완료된 만족도 응답의 상세는 수정할 수 없습니다
+   15 | PASS | 15. 처음부터 완료 상태로 응답 등록                                          | 거부 [23514] 응답 상세를 입력한 뒤 완료 처리해야 합니다
+   16 | PASS | 16. 같은 학생의 재응답 허용 (완료 응답 2건)                                 | -
+   17 | PASS | 17. 최종 응답은 재응답 1건, 문항1 평균 2.00 (첫 응답 5점·미완료 1점 제외)   | 최종응답=135 문항1평균=2.00
+   18 | PASS | 18. 비교: 원본 평균 2.67 (5,2,1), 완료 평균 3.50 (5,2) → 기준에 따라 달라짐 | 원본평균=2.67 완료평균=3.50
+(18 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   18 |   18 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 6
+INSERT 0 4
+INSERT 0 2
+INSERT 0 0
+INSERT 0 2
+INSERT 0 2
+INSERT 0 4
+CREATE FUNCTION
+DO
+Null display is "-".
+ 번호 | 결과 |                               항목                               |                                         상세                                          
+------+------+------------------------------------------------------------------+---------------------------------------------------------------------------------------
+    1 | PASS | 1. 학생 A → 본인(A) 조회: 1행                                    | 1행
+    2 | PASS | 2. 학생 A → 다른 학생(B) 조회: 0행                               | 0행
+    3 | PASS | 3. 학생 B → 다른 학생(A) 조회: 0행                               | 0행
+    4 | PASS | 4. 조회 권한 관리자 M → 학생 B: 1행                              | 1행
+    5 | PASS | 5. 권한 없는 관리자 N → 학생 B: 0행 (관리자라는 것만으로는 불가) | 0행
+    6 | PASS | 6. 비활성 학생 C → 본인 조회: 0행                                | 0행
+    7 | PASS | 7. 역할 없는 학생 D → 본인 조회: 0행 (계정 존재만으로는 불가)    | 0행
+    8 | PASS | 8. 없는 사용자 → 학생 A: 0행                                     | 0행
+    9 | PASS | 9. 관리자 M 역할 회수 후 → 학생 B: 0행                           | 0행
+   10 | PASS | 10. 비활성 관리자 M (역할 있음) → 학생 B: 0행                    | 0행
+   11 | PASS | 11. [seed] 20230001 → 20230002: 0행                              | -
+   12 | PASS | 12. [seed] 20230001 → 본인: 1행                                  | -
+   13 | PASS | 13. [seed] 일반관리자 90000002 → 20230002: 1행                   | -
+   14 | PASS | 14. 학생 A는 마일리지 처리 권한 없음 (Q07 0행)                   | -
+   15 | PASS | 15. [미구현 확인] 조회 범위 조건 없이 직접 SELECT → 1행 조회됨   | DB 계정 권한·RLS 차단은 구현 범위 밖 (README 미구현 범위). 애플리케이션 또는 RLS 필요
+(15 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   15 |   15 |    0
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 0
+INSERT 0 1
+INSERT 0 4
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DO
+Null display is "-".
+ 번호 | 결과 |                              항목                              |                                                   상세                                                    
+------+------+----------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------
+    1 | PASS | 1. 마일리지 승인 중 마지막 로그 단계 실패                      | 거부 [P0001] T11 강제 실패: student 로그 기록 장애
+    2 | PASS | 2. 신청 상태 PENDING 유지 (이미 바꿨던 APPROVED 취소)          | 상태=PENDING 승인자=없음
+    3 | PASS | 3. 학생 누적 마일리지 0 유지 (이미 더했던 +30 취소)            | cumulative=0
+    4 | PASS | 4. 먼저 기록됐던 신청 APPROVE 로그도 취소 (0건)                | 0건
+    5 | PASS | 5. 직권등록(등록+즉시 승인) 중 승인 단계 실패                  | 거부 [P0001] T11 강제 실패: student 로그 기록 장애
+    6 | PASS | 6. 직권등록 신청 행 자체가 없음 (등록도 취소)                  | 0건
+    7 | PASS | 7. 존재하지 않는 신청을 가리키는 로그 0건 (CREATE 로그도 취소) | 0건
+    8 | PASS | 8. 학생정보 승인 중 마지막 로그 단계 실패                      | 거부 [P0001] T11 강제 실패: student 로그 기록 장애
+    9 | PASS | 9. 요청 PENDING, 학생 이메일 원래 값 유지                      | 요청=PENDING 이메일=t11@example.invalid
+   10 | PASS | 10. 학생정보 승인 중 이메일 CHECK 위반                         | 거부 [23514] ck_student_email new row for relation "student" violates check constraint "ck_student_email"
+   11 | PASS | 11. 요청 PENDING, 이메일 유지, 승인 로그 0건                   | 요청=PENDING 이메일=t11@example.invalid 승인로그=0
+   12 | PASS | 12. 지출 승인 중 로그 단계 실패                                | 거부 [P0001] T11 강제 실패: expenditure 로그 기록 장애
+   13 | PASS | 13. 지출 PENDING 유지, 승인 합계 0 (잔액 그대로)               | 상태=PENDING 승인합계=0
+   14 | PASS | 14. 재처리: 누적 30, 신청 승인 로그 1, 학생 로그 1             | 누적=30 신청승인로그=1 학생로그=1
+   15 | PASS | 15. 재처리: 지출 APPROVED, 승인 로그 1                         | -
+   16 | PASS | 16. 누적 마일리지 캐시 = 승인 신청 합계                        | -
+(16 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   16 |   16 |    0
+(1 row)
+
+ROLLBACK
+SET
+DO
+       entity        | row_count 
+---------------------+-----------
+ admin               |         3
+ app_user            |        35
+ attachment          |        80
+ budget_project      |         2
+ change_log          |       305
+ expenditure         |        42
+ initial_budget      |        14
+ mileage_application |        84
+ professor           |         4
+ program             |        10
+ student             |        32
+ survey              |         6
+ survey_detail       |       522
+ survey_question     |        24
+ survey_response     |       132
+ topcit_exam_round   |         4
+ topcit_score        |       110
+(17 rows)
+
+Seed verification passed.
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+Null display is "-".
+ 번호 | 결과 |                            항목                             |                                         상세                                          
+------+------+-------------------------------------------------------------+---------------------------------------------------------------------------------------
+    1 | PASS | 1. analytics_reader 존재, 직접 로그인 불가(NOLOGIN)         | 존재=t 로그인=f
+    2 | PASS | 2. [분석계정] 학생 특성 뷰 조회                             | 조회 성공 32행
+    3 | PASS | 3. [분석계정] 만족도 집계 뷰 조회                           | 조회 성공 240행
+    4 | PASS | 4. [분석계정] 최신 완료 응답 뷰 조회                        | 조회 성공 128행
+    5 | PASS | 5. [분석계정] 학생 연락처 직접 조회                         | 거부 [42501] permission denied for schema public
+    6 | PASS | 6. [분석계정] 사용자 계정(비밀번호 해시) 조회               | 거부 [42501] permission denied for schema public
+    7 | PASS | 7. [분석계정] 변경 로그 조회                                | 거부 [42501] permission denied for schema public
+    8 | PASS | 8. [분석계정] 학생정보 변경 요청 조회                       | 거부 [42501] permission denied for schema public
+    9 | PASS | 9. [분석계정] 만족도 주관식 원문 조회                       | 거부 [42501] permission denied for schema public
+   10 | PASS | 10. [분석계정] 업무 함수로 마일리지 승인 시도               | 거부 [42883] function fn_approve_mileage_application(integer, unknown) does not exist
+   11 | PASS | 11. 분석 뷰에 성명·연락처·계정·주관식 원문 컬럼 없음        | 없음
+   12 | PASS | 12. 학생 특성 뷰 행 수 = 학생 수                            | 뷰 32 / 학생 32
+   13 | PASS | 13. 뷰 승인 마일리지 = student.cumulative_mileage (전 학생) | -
+   14 | PASS | 14. 최신 완료 응답 수 = 완료 응답이 있는 (조사, 학생) 수    | 뷰 128
+   15 | PASS | 15. 집계 뷰 전체 평균(합계/개수) = 원본 직접 계산 평균      | 뷰 2.99 / 원본 2.99
+   16 | PASS | 16. 테스트 후 현재 계정이 원래 계정                         | current_user = postgres
+(16 rows)
+
+ 전체 | 통과 | 실패 
+------+------+------
+   16 |   16 |    0
+(1 row)
+
+ROLLBACK
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  --- 준비 완료 ---
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 1. 직권등록 즉시 승인, 누적 30, 로그 2건
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 2. 학생 신청 PENDING, 신청 마일리지 20 자동 계산
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 3. 중복 신청 거부: 이미 대기 중이거나 승인된 프로그램 신청이 있습니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 4. 타인 명의 신청 거부: 학생은 본인 명의로만 신청할 수 있습니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 5. 입상 옵션 없음 거부: 선택한 유형의 양수 마일리지 지급 기준이 없습니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 6. 권한 없음 거부: 해당 업무를 처리할 권한이 없습니다 (사용자 99990004, 권한 MILEAGE_MANAGE)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 7. 승인 후 누적 50
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 8. 재승인 거부, 누적 50 유지: 대기 중인 마일리지 신청만 승인할 수 있습니다 (현재 상태: APPROVED)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 9-1. 사유 없는 반려 거부: 반려 사유를 입력해야 합니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 9-2. 반려 REJECTED, 누적 0 유지
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 10. 반려 후 재신청 허용, 본인 취소 CANCELLED
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 11. 승인 건 취소 거부: 대기 중인 마일리지 신청만 취소할 수 있습니다 (현재 상태: APPROVED)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 12. 회수 후 누적 20, 로그에 원래 승인자 99990003
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 13. 재회수 거부: 승인된 마일리지 신청만 회수할 수 있습니다 (현재 상태: REVOKED)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  신청 이후 지급 기준이 변경되었습니다 (신청 시점 30, 현재 50). 신청 시점 값으로 승인합니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 14. 기준 변경 후에도 신청 시점 30으로 승인
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 15-1. TOPCIT 260점 → 75점 적립, 누적 95
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 15-2. 다른 학생 점수 신청 거부: TOPCIT 점수의 학생과 마일리지 신청 학생이 일치하지 않습니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  PASS 16. 누적 마일리지 캐시 = 승인 합계 (s1, s2)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T06_mileage_approval.sql:276: NOTICE:  === 결과: 실패 0건 ===
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  --- 준비 완료 ---
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 1. 지출 등록 → PENDING
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 2. 미확정 예산 승인 거부: 확정된 예산항목만 지출 승인할 수 있습니다 (현재 상태: UNCONFIRMED)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 3. 최초예산 확정
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 4. 지출 승인, 로그 2건
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 5. 재승인 거부: 대기 중인 지출만 승인할 수 있습니다 (현재 상태: APPROVED)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  지출한도의 90% 이상을 사용했습니다 (누적 900000, 한도 1000000)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 6. 90% 도달 승인 (바로 위에 경고 메시지가 있어야 함)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 7. 한도 초과 거부, 상태 PENDING 유지: 지출한도 초과 (기승인 900000, 신청 200000, 한도 1000000)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 8-1. 사유 없는 반려 거부: 반려 사유를 입력해야 합니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 8-2. 반려 → REJECTED
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 9. 권한 없음 거부: 해당 업무를 처리할 권한이 없습니다 (사용자 99990002, 권한 EXPENDITURE_MANAGE)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 10. 기간 밖 지출 거부: 지출일자가 사업 기간을 벗어났습니다 (2100-01-01)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 11. 0원 지출 거부: 지출금액은 0보다 커야 합니다
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  PASS 12. 승인 합계 900,000 / 잔액 100000
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T07_expenditure_approval.sql:193: NOTICE:  === 결과: 실패 0건 ===
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T08_budget_limit.sql:148: NOTICE:  지출한도의 90% 이상을 사용했습니다 (누적 1000000, 한도 1000000)
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/tests/T08_budget_limit.sql:148: NOTICE:  지출한도의 90% 이상을 사용했습니다 (누적 600000, 한도 600000)

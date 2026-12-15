@@ -1,5 +1,4 @@
--- T08_budget_limit.sql | 지출한도 초과, 승인 지출이 없는 항목 및 집행률 계산 검사.
--- 담당: 임영효
+-- 지출한도 초과, 승인 지출이 없는 항목 및 집행률 계산 검사.
 -- 한도와 같은 금액까지 승인하고, 초과분은 PENDING으로 남겨야 한다.
 -- 승인 금액만 누적하고, 예산이 0원인 경우 0으로 나누지 않도록 확인한다.
 
@@ -8,12 +7,7 @@
 BEGIN;
 \ir _helpers.sql
 
--- 준비: 예산·지출 권한 관리자, 사업 1, 항목 5
---   T08_A : 예산 1,000,000 / 한도 1,000,000  → 경계·초과
---   T08_B : 예산 1,000,000 / 한도   600,000  → 잔액은 남아도 한도로 차단
---   T08_C : 예산 1,000,000 / 한도 1,000,000  → 대기·반려는 한도 계산에서 제외
---   T08_Z : 예산   500,000 / 한도   500,000  → 승인 지출 없는 항목
---   T08_0 : 예산         0 / 한도         0  → 집행률 0 나누기 방지
+
 INSERT INTO app_user (user_id, login_id, password_hash, user_name, user_type)
 VALUES ('99998901', 't08.admin', crypt('x', gen_salt('bf')), '테스트관리자', 'ADMIN');
 INSERT INTO admin (staff_no) VALUES ('99998901');
@@ -61,27 +55,23 @@ BEGIN
     PERFORM fn_confirm_initial_budget(v_proj, i_z, '99998901');
     PERFORM fn_confirm_initial_budget(v_proj, i_0, '99998901');
 
-    -- 1. 지출한도 > 최초예산 은 등록 불가
     PERFORM pg_temp.t_expect_error('1. 지출한도가 최초예산보다 큰 예산 등록',
         format($q$INSERT INTO initial_budget (project_id, budget_item_id, initial_amount, expenditure_limit, created_by)
                   SELECT %s, budget_item_id, 100, 200, '99998901' FROM budget_item WHERE item_code = 'T08_X'$q$,
                v_proj), '23514');
 
-    -- 2·3. A: 600,000 + 400,000 = 한도 1,000,000 정확히 → 허용
     e := fn_create_expenditure(v_proj, i_a, '2099-03-01', 'MAJOR', 'T08PROF', 600000, 'A-1', '99998901');
     PERFORM fn_approve_expenditure(e, '99998901');
     e := fn_create_expenditure(v_proj, i_a, '2099-03-02', 'MAJOR', 'T08PROF', 400000, 'A-2', '99998901');
     PERFORM pg_temp.t_expect_ok('2. 누적이 한도와 정확히 같아지는 승인 (1,000,000 / 1,000,000)',
         format('SELECT fn_approve_expenditure(%s, %L)', e, '99998901'));
 
-    -- 3. A: 1원 초과 → 차단, 상태 PENDING 유지
     e := fn_create_expenditure(v_proj, i_a, '2099-03-03', 'MAJOR', 'T08PROF', 1, 'A-3', '99998901');
     PERFORM pg_temp.t_expect_error('3. 한도를 1원 넘는 승인',
         format('SELECT fn_approve_expenditure(%s, %L)', e, '99998901'), 'P0001');
     PERFORM pg_temp.t_check('4. 차단된 지출은 PENDING 유지',
         (SELECT status = 'PENDING' FROM expenditure WHERE expenditure_id = e));
 
-    -- 5·6. B: 한도 600,000 < 예산 1,000,000. 600,000 승인 후 100,000 → 예산 잔액 400,000이 남아도 차단
     e := fn_create_expenditure(v_proj, i_b, '2099-04-01', 'MAJOR', 'T08PROF', 600000, 'B-1', '99998901');
     PERFORM fn_approve_expenditure(e, '99998901');
     e := fn_create_expenditure(v_proj, i_b, '2099-04-02', 'MAJOR', 'T08PROF', 100000, 'B-2', '99998901');
@@ -99,7 +89,6 @@ BEGIN
     PERFORM pg_temp.t_check('6. B 항목: 예산 잔액 400,000, 한도 잔여 0',
         v_txt = '예산 잔액 400000 / 한도 잔여 0', v_txt);
 
-    -- 7. C: 대기 900,000·반려 200,000은 한도 계산 제외 → 500,000 승인 허용
     e := fn_create_expenditure(v_proj, i_c, '2099-05-01', 'MAJOR', 'T08PROF', 900000, 'C-대기', '99998901');
     e := fn_create_expenditure(v_proj, i_c, '2099-05-02', 'MAJOR', 'T08PROF', 200000, 'C-반려', '99998901');
     PERFORM fn_reject_expenditure(e, '99998901', '테스트 반려');
@@ -107,7 +96,6 @@ BEGIN
     PERFORM pg_temp.t_expect_ok('7. 대기·반려 지출은 한도 계산에서 제외 (500,000 승인)',
         format('SELECT fn_approve_expenditure(%s, %L)', e, '99998901'));
 
-    -- 8. 승인 지출 합계가 모든 항목에서 한도 이하
     PERFORM pg_temp.t_check('8. 모든 항목의 승인 합계 ≤ 지출한도',
         NOT EXISTS (
             SELECT 1 FROM initial_budget ib
@@ -118,7 +106,6 @@ BEGIN
              GROUP BY ib.project_id, ib.budget_item_id, ib.expenditure_limit
             HAVING COALESCE(sum(x.amount), 0) > ib.expenditure_limit));
 
-    -- 9~11. Q08과 같은 계산식: 항목별로 먼저 합산 → LEFT JOIN → NULLIF
     SELECT string_agg(format('%s 승인=%s 잔액=%s 집행률=%s',
                              bi.item_code, COALESCE(a.amt, 0),
                              ib.initial_amount - COALESCE(a.amt, 0),

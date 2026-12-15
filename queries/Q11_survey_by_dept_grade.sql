@@ -1,15 +1,8 @@
 \encoding UTF8
--- Q11_survey_by_dept_grade.sql | 학과·학년별 점수 통계와 주관식 의견 조회.
--- 담당: 임영효
+-- 학과·학년별 점수 통계와 주관식 의견 조회.
 -- q11_min_group: 의견 공개 최소 응답자 수(기본 3)
 -- 학생·조사별 최신 완료 응답만 사용하고, 응답 당시 학과·학년으로 집계한다.
 -- 개인정보는 출력하지 않으며, 소수 인원의 학과·학년 정보는 가린다.
--- 예상 결과(초기 데이터 기준)
---   [1] 학과×학년 16칸 모두 응답자 8, 점수응답수 24
---       학과 소계: CS 3.01 / SW 2.98 / SIT 2.98 / AI 3.01 (각 응답자 32, 점수 96)
---       학년 소계: 1학년 2.99 / 2학년 3.00 / 3학년 3.01 / 4학년 2.98 (각 32, 96)
---       전체: 응답자 128, 점수응답수 384, 평균 2.99
---   [2] 의견 4종류, 최종 응답 128건 (미완료·이전 응답의 의견은 제외)
 
 \if :{?q11_min_group}
 \else
@@ -19,7 +12,7 @@
 
 \echo '=== Q11 학과별·학년별 만족도 / 의견 공개 최소 응답자:' :q11_min_group
 
--- [1] 척도 점수 (숫자)
+-- [1] 척도 점수
 WITH final_response AS (
     SELECT DISTINCT ON (r.survey_id, r.student_no)
            r.response_id, r.survey_id,
@@ -57,7 +50,7 @@ SELECT CASE
  )
  ORDER BY GROUPING(sc.dept_code), sc.dept_code, GROUPING(sc.grade), sc.grade;
 
--- [2] 주관식 의견 (텍스트)
+-- [2] 주관식 의견
 WITH final_response AS (
     SELECT DISTINCT ON (r.survey_id, r.student_no)
            r.response_id, r.survey_id,

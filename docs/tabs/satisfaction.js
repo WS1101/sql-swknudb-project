@@ -1,4 +1,4 @@
-// 만족도 진단: 프로그램별 핵심 지표와 전체 응답 품질·재참여 집계만 표시한다.
+// 프로그램별 만족도와 전체 응답 품질·재참여 집계
 (() => {
   'use strict';
 
@@ -24,7 +24,7 @@
     straight_only: '동일 점수 반복만 탐지', fast_straight: '빠른 응답 + 동일 점수 반복'
   };
 
-  // 막대는 명시된 0 기준 축을 사용한다. 정확한 값은 숫자와 title로 함께 제공한다.
+  // 막대 축은 0부터 시작하며 정확한 값은 숫자·title로 제공한다.
   function bars(rows, {max, ticks, unit = '', digits = 2, caption}) {
     if (!rows.length || !valid(max) || max <= 0) return '<p class="note">표시할 차트 데이터가 없습니다.</p>';
     return `<figure class="s-chart"><figcaption>${escape(caption)}</figcaption>

@@ -1,7 +1,5 @@
-"""2번 발표용 차트 (PNG). participation_model.py 실행 후 사용.
-
-  bash pbl3/p2/run_participation.sh 가 모델 → 차트 순서로 함께 실행한다.
-  출력: pbl3/p2/charts/*.png
+"""참여 모델 결과를 발표용 PNG(pbl3/p2/charts/*.png)로 저장한다.
+run_participation.sh가 모델 학습 후 실행한다.
 """
 from __future__ import annotations
 
@@ -18,7 +16,6 @@ from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 
-# 색: 기준 팔레트 (categorical slot 1·2, 중립 텍스트, 순차 파랑)
 SURFACE = '#fcfcfb'
 INK = '#0b0b0b'
 INK2 = '#52514e'
@@ -45,7 +42,7 @@ def setup_font() -> None:
 
 def q(db: str, sql: str, allow_fail: bool = False) -> pd.DataFrame | None:
     r = subprocess.run(['psql', '-X', '-q', '-d', db, '-c', f'COPY ({sql}) TO STDOUT CSV HEADER'],
-                       capture_output=True, text=True)
+                       capture_output=True, encoding='utf-8')
     if r.returncode != 0:
         if allow_fail:
             return None
@@ -62,7 +59,6 @@ def clean(ax, grid_axis='y') -> None:
     ax.tick_params(length=0)
 
 
-# ---------------------------------------------------------------------------
 def chart_algo(db: str, out: Path) -> None:
     """알고리즘 특강: 실제 신청 + 수업 충돌로 잃은 신청"""
     d = q(db, '''SELECT o.session_no, o.weekday_iso, to_char(o.start_time,'HH24:MI') AS t, o.registered,

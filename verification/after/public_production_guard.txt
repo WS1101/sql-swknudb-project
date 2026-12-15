@@ -1,0 +1,4 @@
+ERROR: reset is allowed only for an explicitly confirmed non-production database
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/reset.sql:23: ERROR:  Reset guard rejected execution
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE

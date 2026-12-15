@@ -1,0 +1,8 @@
+{
+  "standalone_without_public_tables": true,
+  "timezone": "UTC",
+  "candidate_rows": 223257,
+  "feature_hash_matches_reference": true,
+  "candidate_hash": "6ac360cc01b15d726e101f392c438507",
+  "database": "hardening_standalone_b3865d29"
+}

@@ -1,4 +1,4 @@
--- D1_common_student.sql : 공통·학생 시연 (서우진)
+-- 공통·학생 시연
 -- 실행: psql -d swknu_demo -f demo/D1_common_student.sql
 -- 시연 데이터는 마지막 ROLLBACK으로 되돌린다.
 

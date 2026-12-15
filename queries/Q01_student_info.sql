@@ -1,18 +1,7 @@
 \encoding UTF8
--- Q01_student_info.sql | 학생 기본정보 조회. 본인 또는 STUDENT_READ_ALL 권한이 있는 관리자만 결과를 볼 수 있다.
--- 담당: 서우진
+-- 학생 기본정보: 본인 또는 STUDENT_READ_ALL 권한 관리자만 조회 가능.
 -- q01_student_no: 대상 학번(기본 20230001), q01_requester: 요청자 ID(기본 20230001)
--- 비활성 계정은 제외한다. 이 제한은 조회 쿼리에 적용되며, 직접 테이블 조회 권한까지 막지는 않는다.
--- 예상 결과(초기 데이터 기준)
---   [1] 조회 허용: true
---   [2] 1행
---       20230001 가상학생01 / 국립공주대학교 / 천안캠퍼스 / 컴퓨터공학과(ENG) / 4학년 / ENROLLED
---       학적변동 없음 / NEW 2023-03-01
---       휴대폰 000-0000-9001   ← 9/2 승인 반영. 10/3 반려된 9101은 미반영
---       SMS true
---       이메일 student01@example.com   ← 10/13 요청은 대기라 미반영
---       누적 마일리지 310 (SW 가치확산 활동 입상 60 + TOPCIT 2026_2 500점 250)
---   다른 학생(20230002)이 요청하면 [1] false, [2] 0행
+-- 비활성 계정은 제외하며, DB 로그인별 접근은 11_access_control.sql의 RLS로 제한한다.
 
 \if :{?q01_student_no}
 \else
@@ -26,7 +15,7 @@
 
 \echo '=== Q01 학생 기본정보 / 대상:' :q01_student_no '/ 요청자:' :q01_requester
 
--- [1] 조회 허용 여부 (조회 허용 여부)
+-- [1] 조회 허용 여부
 WITH requester_permission AS (
     SELECT p.permission_code
       FROM app_user u

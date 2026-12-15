@@ -1,20 +1,12 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 14_pbl3_survey_insight.sql : 1번(만족도 품질·재참여) 분석 함수의 pbl3 버전
--- 원본: schema/10_survey_insight.sql, schema/11_survey_participation_link.sql (1번 담당)
---
--- 원칙
---   - 원본 analytics 함수는 건드리지 않는다. 같은 이름·같은 반환 형식의 함수를 pbl3 스키마에 둔다.
---     → analysis/db.py는 source='pbl3'일 때 스키마 이름만 pbl3로 바꿔 호출하면 된다.
---   - 품질 판정 로직(빠른 응답·동일 점수·감점·의심 판정)은 원본을 그대로 옮겼다.
---   - 바뀐 것은 데이터 위치뿐이다: public 설문 → pbl3 설문, survey_response_observation → pbl3.survey_response.started_at,
---     합성 출석/기회 → pbl3.program_participant / pbl3.mv_candidate
---   - 재참여 정의 한 가지만 다르다 (아래 fn_survey_followup 주석 참고).
+-- pbl3 만족도 품질·재참여 분석. 업무 analytics와 독립적으로 제공한다.
+-- 품질 판정은 기존 만족도 확장 기준을 유지하며 재참여는 후속 회차 출석으로 판정한다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
 
--- 1. 품질 기준 (원본 analytics.survey_insight_setting과 동일)
+-- 품질 기준
 DROP TABLE IF EXISTS pbl3.survey_insight_setting CASCADE;
 CREATE TABLE pbl3.survey_insight_setting (
     setting_id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (setting_id = 1),
@@ -45,7 +37,7 @@ SELECT 'pbl3', TIMESTAMPTZ '2025-03-01 00:00+09', (as_of_date + TIME '23:59') AT
        'pbl3 생성기: 기준일까지 모든 회차의 신청·출석·대상 학생 생성 완료'
   FROM pbl3.generation_meta;
 
--- 2. 프로그램 (원본 v_survey_insight_program)
+-- 프로그램
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_program AS
 SELECT p.program_id, p.program_name, p.program_date, 'pbl3'::TEXT AS data_source,
        (SELECT count(DISTINCT pp.student_no)
@@ -54,8 +46,7 @@ SELECT p.program_id, p.program_name, p.program_date, 'pbl3'::TEXT AS data_source
          WHERE s.program_id = p.program_id AND pp.attendance_status = 'ATTENDED') AS attendance_count
   FROM pbl3.program p;
 
--- 3. 응답 단위 기초 (원본 v_survey_insight_base와 같은 컬럼)
---   pbl3는 (조사, 학생) UNIQUE라 모든 응답이 최신 응답이다
+-- 응답 기초. (조사, 학생) UNIQUE이므로 모든 응답이 최신 응답이다.
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_base AS
 SELECT r.response_id, r.survey_id, s.program_id, p.program_name, p.data_source,
        r.student_no, r.dept_code_at_response AS dept_code, r.grade_at_response AS grade,
@@ -83,7 +74,7 @@ SELECT r.response_id, r.survey_id, s.program_id, p.program_name, p.data_source,
   LEFT JOIN pbl3.survey_question q ON q.question_id = d.question_id
  GROUP BY r.response_id, s.program_id, p.program_name, p.data_source, sv.session_id;
 
--- 4. 응답별 품질 (원본 analytics.fn_survey_quality와 동일 로직)
+-- 응답별 품질
 CREATE OR REPLACE FUNCTION pbl3.fn_survey_quality(p_config JSONB DEFAULT '{}', p_source TEXT DEFAULT 'pbl3')
 RETURNS TABLE (
     response_id BIGINT, survey_id INT, program_id INT, program_name VARCHAR(100),
@@ -172,7 +163,7 @@ BEGIN
     FROM scored x;
 END $$;
 
--- 5. 프로그램별 원본/제외/가중 평균 (원본과 동일. attendance_count는 pbl3 출석으로 채움)
+-- 프로그램별 원본·의심 응답 제외·품질 가중 평균
 CREATE OR REPLACE FUNCTION pbl3.fn_survey_summary(p_config JSONB DEFAULT '{}', p_source TEXT DEFAULT 'pbl3')
 RETURNS TABLE(program_id INT,program_name VARCHAR(100),attendance_count BIGINT,response_count BIGINT,
     suspicious_count BIGINT,unknown_count BIGINT,original_mean DOUBLE PRECISION,
@@ -195,7 +186,7 @@ FROM pbl3.v_survey_insight_program p LEFT JOIN agg a USING(program_id)
 WHERE p_source = 'pbl3'
 $$;
 
--- 6. 응답×문항분류 점수 (원본 v_survey_insight_category)
+-- 응답 × 문항분류 점수
 CREATE OR REPLACE VIEW pbl3.v_survey_insight_category AS
 SELECT b.response_id, b.program_id, b.data_source, q.category_code, c.category_name,
        sum(d.score) AS score_sum, count(d.score) AS score_count
@@ -206,54 +197,13 @@ SELECT b.response_id, b.program_id, b.data_source, q.category_code, c.category_n
  WHERE b.is_latest AND b.is_completed AND q.question_type = 'SCALE'
  GROUP BY b.response_id, b.program_id, b.data_source, q.category_code, c.category_name;
 
--- 7. 출석 학생 수 (원본 v_program_attendance_count)
+-- 출석 학생 수
 CREATE OR REPLACE VIEW pbl3.v_program_attendance_count AS
 SELECT program_id, data_source, attendance_count FROM pbl3.v_survey_insight_program;
 
--- 8. 응답 후 90일 재참여 (원본 analytics.fn_survey_followup 구조 유지)
---   원본과 다른 점 하나: 원본은 프로그램이 1회짜리라 "다른 프로그램" 출석만 재참여로 셌다.
---   pbl3는 프로그램이 여러 회차이므로, 응답 이후의 "다음 회차(같은 프로그램 포함)" 출석을 재참여로 센다.
---   p_include_same_program = FALSE 로 주면 원본 정의(다른 프로그램만)로 계산한다.
---   기회(분모) = 응답 이후 90일 안에 열린 회차 중 그 학생이 대상이었던 회차 (pbl3.mv_candidate)
-CREATE OR REPLACE FUNCTION pbl3.fn_survey_followup(p_asof TIMESTAMPTZ, p_source TEXT DEFAULT 'pbl3',
-                                                   p_include_same_program BOOLEAN DEFAULT TRUE)
-RETURNS TABLE(response_id BIGINT,followup_status TEXT,rejoined BOOLEAN,opportunity_count BIGINT)
-LANGUAGE sql STABLE SET search_path = pg_catalog, pbl3 AS $$
-WITH b AS (
-    SELECT x.response_id, x.student_no, x.program_id, x.submitted_at, x.submitted_at + interval '90 days' AS horizon
-      FROM pbl3.v_survey_insight_base x
-     WHERE p_source = 'pbl3' AND x.is_latest AND x.is_completed
-), ev AS (
-    SELECT c.student_no, c.program_id, c.session_id,
-           (c.session_date + c.start_time) AT TIME ZONE 'Asia/Seoul' AS scheduled_at,
-           c.attended
-      FROM pbl3.mv_candidate c
-     WHERE c.session_status = 'COMPLETED'
-), facts AS (
-    SELECT b.response_id, b.submitted_at, b.horizon,
-           EXISTS (SELECT 1 FROM ev
-                    WHERE ev.student_no = b.student_no AND ev.attended
-                      AND (p_include_same_program OR ev.program_id <> b.program_id)
-                      AND ev.scheduled_at > b.submitted_at AND ev.scheduled_at <= least(b.horizon, p_asof)) AS positive,
-           (SELECT count(*) FROM ev
-             WHERE ev.student_no = b.student_no
-               AND (p_include_same_program OR ev.program_id <> b.program_id)
-               AND ev.scheduled_at > b.submitted_at AND ev.scheduled_at <= least(b.horizon, p_asof)) AS opportunities
-      FROM b
-), states AS (
-    SELECT f.*, CASE
-        WHEN p_asof IS NULL OR NOT isfinite(p_asof) OR f.submitted_at < c.observed_from THEN '기록 범위 불명'
-        WHEN least(c.observed_through, p_asof) < f.horizon THEN '관찰 기간 부족'
-        WHEN f.opportunities = 0 THEN '후속 기회 없음'
-        ELSE '관찰 완료' END AS state
-      FROM facts f
-     CROSS JOIN pbl3.participation_coverage c
-)
-SELECT s.response_id, s.state,
-       CASE WHEN s.state = '관찰 완료' THEN s.positive END,
-       s.opportunities
-  FROM states s
-$$;
+-- 응답 후 90일 내 대상 회차 출석을 재참여로 센다(같은 프로그램 포함).
+-- p_include_same_program=FALSE이면 다른 프로그램만 포함하며, 기회는 mv_candidate에서 계산한다.
+\ir 14_followup.sql
 
 -- db.py가 연결 여부를 확인할 때 쓰는 표 (pbl3는 항상 연결 상태)
 DROP TABLE IF EXISTS pbl3.survey_participation_setting CASCADE;

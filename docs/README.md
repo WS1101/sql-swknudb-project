@@ -23,7 +23,7 @@ python3 -m http.server 8000 -d docs
 | `style.css` | 공통 | 색·글꼴·카드·경고·큰 숫자 등 공통 클래스 |
 | `tabs/satisfaction.js` + `data/satisfaction.json` | 1번 | 만족도 진단 |
 | `tabs/schedule.js` + `data/schedule.json` | 2번 (서우진) | 회차 일정 점검 |
-| `tabs/budget.js` + `data/budget.json` | 3번 | 예산 효율 |
+| `tabs/budget.js` | 3번 | HTML 내부의 교육 성과·비용 가상 예시. DB 지출 집계와 별개 |
 | `tabs/student.js` + `data/students.json` | 서우진 | 학생 활동 조회 (사업단 자문 요청) |
 
 각자 자기 `tabs/*.js`와 `data/*.json`만 고치면 merge 충돌이 나지 않습니다.
@@ -52,3 +52,8 @@ python3 -m http.server 8000 -d docs
 저장소 **Settings → Pages → Build and deployment**에서 Branch를 `main`, 폴더를 `/docs`로 저장하면 몇 분 뒤 `https://<계정>.github.io/<저장소>/`에 올라갑니다. 무료 계정은 **공개 저장소**에서만 Pages를 쓸 수 있습니다.
 
 데이터를 바꾸면 export SQL을 다시 실행하고 `docs/data/*.json`을 커밋하면 됩니다.
+
+현재 예산 화면은 `data/budget.json`을 읽지 않습니다. DB 기반 지출 집계·검증 차트는
+[자동 생성 검증 보고서](../verification/report/index.html)에서 확인합니다.
+학생 화면의 “관리자 전용” 문구는 정적 GitHub Pages 인증을 구현하지 않습니다.
+정적 학생 JSON은 합성 데이터 전용이며 실제 학생 식별 정보의 공개 저장소 게시 용도가 아닙니다.

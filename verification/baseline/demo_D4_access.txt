@@ -1,0 +1,59 @@
+Pager usage is off.
+Null display is "-".
+BEGIN;
+BEGIN
+
+========== [1] 분석 계정으로 전환 ==========
+SET LOCAL ROLE analytics_reader;
+SET
+SELECT current_user;
+   current_user   
+------------------
+ analytics_reader
+(1 row)
+
+
+--- 분석 뷰는 조회됨 (이름·연락처 없음)
+SELECT student_no, dept_name, grade, approved_mileage, topcit_latest_score, avg_satisfaction
+
+  FROM analytics.v_student_features ORDER BY student_no LIMIT 5;
+ student_no |      dept_name       | grade | approved_mileage | topcit_latest_score | avg_satisfaction 
+------------+----------------------+-------+------------------+---------------------+------------------
+ 20230001   | 컴퓨터공학과         |     4 |              310 |                 500 |             2.92
+ 20230002   | 소프트웨어학과       |     4 |              185 |                 509 |             2.92
+ 20230003   | 스마트정보기술공학과 |     4 |                0 |                 518 |             2.92
+ 20230004   | 인공지능학부         |     4 |                0 |                 527 |             3.17
+ 20230005   | 컴퓨터공학과         |     4 |              275 |                 500 |             3.00
+(5 rows)
+
+
+--- 학생 연락처 직접 조회 → 권한 없음
+SELECT student_no, phone_number, email FROM public.student LIMIT 1;
+--- 계정·비밀번호 해시 조회 → 권한 없음
+SELECT login_id, password_hash FROM public.app_user LIMIT 1;
+--- 변경 로그 조회 → 권한 없음
+SELECT * FROM public.change_log LIMIT 1;
+RESET ROLE;
+RESET
+
+========== [2] 원래 계정으로 복귀 ==========
+SELECT current_user;
+ current_user 
+--------------
+ postgres
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+
+========== 시연 끝 ==========
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D4_access.sql:20: ERROR:  permission denied for schema public
+LINE 1: SELECT student_no, phone_number, email FROM public.student L...
+                                                    ^
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D4_access.sql:23: ERROR:  permission denied for schema public
+LINE 1: SELECT login_id, password_hash FROM public.app_user LIMIT 1;
+                                            ^
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D4_access.sql:26: ERROR:  permission denied for schema public
+LINE 1: SELECT * FROM public.change_log LIMIT 1;
+                      ^

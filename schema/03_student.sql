@@ -1,23 +1,17 @@
 \encoding UTF8
--- 03_student.sql : 학생 인적사항
--- 담당: 서우진
--- 참조: app_user, department
--- 생성 순서: student → student_info_change_request
+-- 학생 인적사항
 
--- 학생 (app_user의 서브타입, 1:1)
---   user_type을 'STUDENT'로 고정하고 (student_no, user_type) 복합 FK로
---   ADMIN 유형 사용자가 student 행을 가질 수 없도록 DB 차원에서 강제
---   성명은 app_user.user_name 사용 (중복 저장 안 함)
---   소속대학·캠퍼스는 department를 통해 조회
+-- 학생 서브타입. 복합 FK로 ADMIN 계정의 등록을 막는다.
+-- 성명은 app_user, 대학·캠퍼스는 department에서 조회한다.
 CREATE TABLE student (
     student_no          VARCHAR(20)  PRIMARY KEY,
     user_type           VARCHAR(10)  NOT NULL DEFAULT 'STUDENT',
     dept_code           VARCHAR(10)  NOT NULL,
     grade               SMALLINT     NOT NULL,
-    enrollment_status   VARCHAR(10)  NOT NULL,           -- 학적상태
+    enrollment_status   VARCHAR(10)  NOT NULL,
     status_change_type  VARCHAR(20),                     -- 학적변동 (휴학, 복학 등)
-    status_change_date  DATE,                            -- 학적변동일자
-    admission_type      VARCHAR(10)  NOT NULL,           -- 입학구분
+    status_change_date  DATE,
+    admission_type      VARCHAR(10)  NOT NULL,
     admission_date      DATE         NOT NULL,
     phone_number        VARCHAR(20),                     -- PII: 암호화 미구현 (README 참고)
     sms_opt_in          BOOLEAN      NOT NULL DEFAULT TRUE,
@@ -30,7 +24,6 @@ CREATE TABLE student (
     CONSTRAINT ck_student_enrollment_status CHECK (enrollment_status IN
         ('ENROLLED', 'ON_LEAVE', 'GRADUATED', 'WITHDRAWN')),   -- 재학/휴학/졸업/제적·자퇴
     CONSTRAINT ck_student_admission_type CHECK (admission_type IN ('NEW', 'TRANSFER')),
-    -- 학적변동 구분과 일자는 둘 다 있거나 둘 다 없어야 함
     CONSTRAINT ck_student_status_change_pair CHECK
         ((status_change_type IS NULL) = (status_change_date IS NULL)),
     CONSTRAINT ck_student_email CHECK (email IS NULL OR email LIKE '%_@_%'),
@@ -42,13 +35,9 @@ CREATE TABLE student (
         REFERENCES department (dept_code)
 );
 
--- PostgreSQL은 FK 컬럼에 인덱스를 자동으로 만들지 않음 → 조회·JOIN용으로 직접 생성
 CREATE INDEX ix_student_dept_code ON student (dept_code);
 
--- 학생정보 변경 요청
---   승인 전 값은 student에 반영하지 않고 여기에만 저장 (DR-3-02)
---   학생이 요청할 수 있는 항목은 연락처 관련으로 제한
---   (학적·학년 등은 관리자가 직접 변경하는 항목)
+-- 학생은 연락처 관련 항목만 변경 요청할 수 있으며, 승인 전에는 student에 반영하지 않는다(DR-3-02).
 CREATE TABLE student_info_change_request (
     request_id      BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     student_no      VARCHAR(20)  NOT NULL,
@@ -63,7 +52,6 @@ CREATE TABLE student_info_change_request (
 
     CONSTRAINT ck_sicr_field_name CHECK (field_name IN ('phone_number', 'email', 'sms_opt_in')),
     CONSTRAINT ck_sicr_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
-    -- 대기 중이면 처리자·처리일시가 없고, 처리됐으면 둘 다 있어야 함
     CONSTRAINT ck_sicr_processed CHECK (
         (status = 'PENDING' AND processed_by IS NULL AND processed_at IS NULL)
      OR (status <> 'PENDING' AND processed_by IS NOT NULL AND processed_at IS NOT NULL)
@@ -75,8 +63,7 @@ CREATE TABLE student_info_change_request (
 
 CREATE INDEX ix_sicr_student_no ON student_info_change_request (student_no);
 
--- 같은 학생이 같은 항목에 대해 대기 중인 요청을 두 건 이상 가질 수 없음
--- (처리 완료된 요청은 여러 건 있어도 됨 → 부분 UNIQUE 인덱스)
+-- 학생·항목별 대기 요청은 1건만 허용한다. 처리 완료 이력은 보존한다.
 CREATE UNIQUE INDEX uq_sicr_one_pending
     ON student_info_change_request (student_no, field_name)
     WHERE status = 'PENDING';

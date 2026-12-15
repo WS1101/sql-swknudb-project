@@ -1,0 +1,14 @@
+{
+  "independent_connection_sees_commit": true,
+  "normal_restart_preserves_commit": true,
+  "business_tables_preserved": 66,
+  "business_row_hashes_equal": true,
+  "settings": {
+    "fsync": "on",
+    "synchronous_commit": "on",
+    "full_page_writes": "on"
+  },
+  "start_before": "2026-12-06T01:05:32.539301+09:00",
+  "start_after": "2026-12-06T01:06:23.069433+09:00",
+  "scope": "normal restart of explicitly matched test cluster; power loss and failover not tested"
+}

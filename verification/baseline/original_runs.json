@@ -1,0 +1,41 @@
+{
+  "utc": "2026-12-05T14:58:24.483868+00:00",
+  "commit": "42253a2989e3ac3db766bef1dd4af83065186c82",
+  "runs": [
+    {
+      "script": "reset.sql",
+      "exit_code": 0,
+      "seconds": 2.046514
+    },
+    {
+      "script": "04_tests.sql",
+      "exit_code": 0,
+      "seconds": 0.484931
+    },
+    {
+      "script": "03_queries.sql",
+      "exit_code": 0,
+      "seconds": 0.126651
+    },
+    {
+      "script": "pbl3/reset_pbl3.sql",
+      "exit_code": 0,
+      "seconds": 27.045482
+    },
+    {
+      "script": "pbl3/14_pbl3_survey_insight.sql",
+      "exit_code": 0,
+      "seconds": 0.109348
+    },
+    {
+      "script": "pbl3/15_pbl3_participation.sql",
+      "exit_code": 0,
+      "seconds": 5.792983
+    },
+    {
+      "script": "pbl3/16_pbl3_student_activity.sql",
+      "exit_code": 0,
+      "seconds": 0.086184
+    }
+  ]
+}

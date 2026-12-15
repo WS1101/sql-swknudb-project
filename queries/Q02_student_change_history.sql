@@ -1,23 +1,7 @@
 \encoding UTF8
--- Q02_student_change_history.sql | 학생정보 변경 요청과 처리 이력 조회. 현재 학생 정보와 change_log도 함께 확인한다.
--- 담당: 서우진
+-- 학생정보 변경 요청·처리 이력과 현재 값 조회.
 -- q02_student_no: 조회할 학번 또는 ALL(기본 20230001)
--- 승인 건만 학생 정보에 반영하며, 대기·반려 건은 변경 전 값이 유지된다.
--- 예상 결과(초기 데이터 기준)
---   [1] 3행 (요청일시 순)
---     1  phone_number  000-0000-0001 → 000-0000-9001  승인  처리자 90000002 가상관리자다온  9/2 09:00
---        'SEED: 연락처 변경 확인'           현재값 000-0000-9001
---     6  phone_number  000-0000-9001 → 000-0000-9101  반려  처리자 90000003 가상관리자라온  10/3 09:00
---        'SEED: 재변경 사유 확인 필요'      현재값 000-0000-9001 (= 기존값, 미반영)
---     8  email  student01@example.com → student01.pending@example.com  대기  처리자 없음
---                                       현재값 student01@example.com (= 기존값, 미반영)
---   [2] 6행
---     9/1  CREATE  (요청 1, 처리자 20230001)
---     9/2  APPROVE (요청 1) before {"status":"PENDING"}
---     9/2  UPDATE  (student) {"phone_number":"000-0000-0001"} → {"phone_number":"000-0000-9001"}
---     10/2 CREATE  (요청 6)
---     10/3 REJECT  (요청 6)
---     10/13 CREATE (요청 8)
+-- 승인된 변경만 학생 정보에 반영된다.
 
 \if :{?q02_student_no}
 \else

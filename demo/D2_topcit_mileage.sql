@@ -1,4 +1,4 @@
--- D2_topcit_mileage.sql : TOPCIT·마일리지 시연 (김건희)
+-- TOPCIT·마일리지 시연
 -- 실행: psql -d swknu_demo -f demo/D2_topcit_mileage.sql
 -- 시연 데이터는 마지막 ROLLBACK으로 되돌린다.
 

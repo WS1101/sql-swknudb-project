@@ -1,0 +1,43 @@
+name: PostgreSQL system hardening
+on:
+  pull_request:
+  push:
+    branches: [main, test/system-hardening]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      HARDENING_ADMIN_DSN: host=127.0.0.1 port=5432 user=postgres dbname=postgres
+      PGCLIENTENCODING: UTF8
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r analysis/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y fonts-nanum
+      - run: python tests/hardening/verify.py --out verification/current
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/hardening/browser_smoke.py --out verification/browser
+      - if: always()
+        run: python analysis/plot_analytics.py --current verification/current --baseline verification/baseline --out verification/report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: system-hardening-evidence
+          path: verification/

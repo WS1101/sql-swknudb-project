@@ -1,0 +1,1796 @@
+{
+  "files": [
+    {
+      "path": "01_schema.sql",
+      "sha256": "dd14a4d6e62df7e5f58a2c07691c7cdcae62dbc8653ff2f6a8ad987d7add3a7b",
+      "bytes": 382,
+      "lines": 12,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "02_seed.sql",
+      "sha256": "9e752e8b40660b0242d1157c32fb385f21e0743086a83e7bb3f4e21e558a2d69",
+      "bytes": 343,
+      "lines": 12,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "03_queries.sql",
+      "sha256": "857de5895f728fa8cd3f0d3cdbe1781ec5655905faa2f04e3a5bfa1b1a305a26",
+      "bytes": 582,
+      "lines": 14,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "04_tests.sql",
+      "sha256": "36a1f415f18020c83695482d2c12c1a70909faf7600ba294f3d0196bdd8985dd",
+      "bytes": 821,
+      "lines": 18,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "README.md",
+      "sha256": "31ee1148c55a5a9849ae6b7a2b85b2b519d11b5daef9bef1776e80f3f70e00be",
+      "bytes": 9472,
+      "lines": 171
+    },
+    {
+      "path": "reset.sql",
+      "sha256": "fad941b9868b49529bd68bf5eb7c1b108de6f8543ff77a65c40f0e0fc83c5970",
+      "bytes": 1020,
+      "lines": 31,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "demo/D1_common_student.sql",
+      "sha256": "dfb12ad47547d7d0a09c35d340c464a3094668fa603a7e5dc1bc0f2e8634a2c2",
+      "bytes": 4032,
+      "lines": 88,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "demo/D2_topcit_mileage.sql",
+      "sha256": "8e2e84030a37b65598af0f53e7e83e884383b8c581c8bff763aff45a3964c387",
+      "bytes": 3657,
+      "lines": 77,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "demo/D3_budget_survey.sql",
+      "sha256": "87aa2139d3837e36ccab527e654ef17b0001aa1133dbae6d9c77369d5a97ff65",
+      "bytes": 5374,
+      "lines": 101,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "demo/D4_access.sql",
+      "sha256": "f0c786453963cf054d527dcdf75db7849ebfc1618cbbb8d6de4818266df6b763",
+      "bytes": 1134,
+      "lines": 35,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "demo/_setup.sql",
+      "sha256": "77766a91d794002b992ed2e5aabf2a8a8b951eaee5ce28d0e2d9c1de9500b83f",
+      "bytes": 224,
+      "lines": 8,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "425bf483b5d9e3c3c4f4c8a0ab78c323f69e1a4a12741b9a65ffe5500b3e353b",
+      "bytes": 2771,
+      "lines": 54
+    },
+    {
+      "path": "docs/SW중심대학사업_PBL미션2_구현및SQL검증 (1).docx",
+      "sha256": "8caded142f3b9166c8830c76e7ece92b4fb299bf023197e5b1c59789fe637e86",
+      "bytes": 39597
+    },
+    {
+      "path": "docs/SW중심대학사업_PBL미션2_구현및SQL검증.pdf",
+      "sha256": "a99d94950e48d29f29e1b4b6eaf67427ad4dbab16131fdc201930e5598185075",
+      "bytes": 178798
+    },
+    {
+      "path": "docs/SW중심대학사업_데이터베이스모델링_PBL미션1_최종정리본 (1).docx",
+      "sha256": "d12fede43d04ffb411b09d05f04a90581f2ef453488ec7ad5faf32d8b21fa0b0",
+      "bytes": 37966
+    },
+    {
+      "path": "docs/SW중심대학사업_데이터베이스모델링_PBL미션1_최종정리본.pdf",
+      "sha256": "57a9221fc82193b62a8eb4a57bcdfcfbd1b5403b8d9c59963cae7448d53a7391",
+      "bytes": 167309
+    },
+    {
+      "path": "docs/kongju_scholaship_ERD.pdf",
+      "sha256": "9dfae1821a2a3a87f5734573b512c0e066460ed7d6c3eacc0ca74e4fcd41bdb7",
+      "bytes": 1901516
+    },
+    {
+      "path": "docs/검증보고서.md",
+      "sha256": "8498f9e3220e903a2865a5ec117fa6faf42fb559feb2ccba0b7ded8da5713084",
+      "bytes": 11725,
+      "lines": 231
+    },
+    {
+      "path": "docs/설계보완.md",
+      "sha256": "4645153ac0b4df4382251671a06416a6b60ae09941b83610870af14ac6c626a1",
+      "bytes": 16717,
+      "lines": 260
+    },
+    {
+      "path": "docs/시드데이터.md",
+      "sha256": "4bd0f9a756f30a1b96c8fb8d4fb811e70711acc73065dee25399eb26ef3a7aff",
+      "bytes": 7376,
+      "lines": 105
+    },
+    {
+      "path": "docs/data/budget.json",
+      "sha256": "ae412b337ed8fdfbbd72565a7606464c89cb6f9cd906c61fdbddf65609706a37",
+      "bytes": 7747,
+      "lines": 295,
+      "top_level_keys": [
+        "mode",
+        "source",
+        "asOf",
+        "programs"
+      ],
+      "arrays": {
+        "programs": 18
+      }
+    },
+    {
+      "path": "docs/data/satisfaction.json",
+      "sha256": "e24e7a7f046b56ce5dd7a2fd474aac892bdbca2b6b46f83f5aca208640c2efdd",
+      "bytes": 234945,
+      "lines": 7129,
+      "top_level_keys": [
+        "meta",
+        "programs",
+        "quality",
+        "sensitivity",
+        "behavior",
+        "satisfactionBehavior",
+        "model"
+      ],
+      "arrays": {
+        "programs": 35,
+        "sensitivity": 420,
+        "satisfactionBehavior": 6
+      }
+    },
+    {
+      "path": "docs/data/schedule.json",
+      "sha256": "d6b9bf6e10747c585e16838b397028881db82ce509dbaffd6c9c414e51863809",
+      "bytes": 60349,
+      "lines": 1,
+      "top_level_keys": [
+        "asOf",
+        "model",
+        "sessions"
+      ],
+      "arrays": {
+        "sessions": 10
+      }
+    },
+    {
+      "path": "docs/data/students.json",
+      "sha256": "5cac1bac045493c0b1488730ad987f3c65f951c492ed6a38c970d6333db606f2",
+      "bytes": 580927,
+      "lines": 1,
+      "top_level_keys": [
+        "asOf",
+        "terms",
+        "groupAvg",
+        "students"
+      ],
+      "arrays": {
+        "terms": 7,
+        "students": 1596
+      }
+    },
+    {
+      "path": "docs/tabs/budget.js",
+      "sha256": "8f8f0d0a4066812f2235dd0c09fe07ee59dc0a07fd4756fd59e2065f70a329ee",
+      "bytes": 29169,
+      "lines": 136,
+      "data_files": []
+    },
+    {
+      "path": "docs/tabs/satisfaction.js",
+      "sha256": "41b74df159745a0382033ec3917ee1f915c7580b4c0022c0df2438cebebe7ac3",
+      "bytes": 16857,
+      "lines": 225,
+      "data_files": [
+        "data/satisfaction.json"
+      ]
+    },
+    {
+      "path": "docs/tabs/schedule.js",
+      "sha256": "b419b926b924d73edbe08b2a0552dd75889d8431baa3add5bffe8db29f085e5e",
+      "bytes": 9548,
+      "lines": 143,
+      "data_files": [
+        "data/schedule.json"
+      ]
+    },
+    {
+      "path": "docs/tabs/student.js",
+      "sha256": "10c3e4373d9e4e57e5368c857c5c984be079110a4c1326c657041f63a8c362b4",
+      "bytes": 7893,
+      "lines": 107,
+      "data_files": [
+        "data/students.json"
+      ]
+    },
+    {
+      "path": "pbl3/10_pbl3_schema.sql",
+      "sha256": "11aa0dc54be0e53c9fbfed4b6c2399b181457065aa4d8431efdfb50d7f5a3489",
+      "bytes": 24452,
+      "lines": 462,
+      "objects": [
+        [
+          "TABLE",
+          "pbl3.campus"
+        ],
+        [
+          "TABLE",
+          "pbl3.department"
+        ],
+        [
+          "TABLE",
+          "pbl3.academic_term"
+        ],
+        [
+          "TABLE",
+          "pbl3.academic_event"
+        ],
+        [
+          "TABLE",
+          "pbl3.program_type"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey_question_category"
+        ],
+        [
+          "TABLE",
+          "pbl3.budget_item"
+        ],
+        [
+          "TABLE",
+          "pbl3.student"
+        ],
+        [
+          "TABLE",
+          "pbl3.student_info_change_request"
+        ],
+        [
+          "TABLE",
+          "pbl3.course_timetable"
+        ],
+        [
+          "TABLE",
+          "pbl3.program"
+        ],
+        [
+          "TABLE",
+          "pbl3.mileage_criteria"
+        ],
+        [
+          "TABLE",
+          "pbl3.program_session"
+        ],
+        [
+          "TABLE",
+          "pbl3.program_participant"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey_question"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey_response"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey_response_detail"
+        ],
+        [
+          "TABLE",
+          "pbl3.expenditure"
+        ],
+        [
+          "TABLE",
+          "pbl3.generation_meta"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_academic_year"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_grade_at"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_class_conflict"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_near_exam"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_in_semester"
+        ],
+        [
+          "TABLE",
+          "pbl3_truth.coef"
+        ],
+        [
+          "TABLE",
+          "pbl3_truth.type_grade_affinity"
+        ],
+        [
+          "TABLE",
+          "pbl3_truth.student_latent"
+        ],
+        [
+          "TABLE",
+          "pbl3_truth.program_latent"
+        ],
+        [
+          "TABLE",
+          "pbl3_truth.attendee_satisfaction"
+        ],
+        [
+          "FUNCTION",
+          "pbl3_truth.fn_u"
+        ],
+        [
+          "FUNCTION",
+          "pbl3_truth.fn_n"
+        ],
+        [
+          "FUNCTION",
+          "pbl3_truth.fn_sigmoid"
+        ]
+      ],
+      "references": [
+        "pbl3.academic_term",
+        "pbl3.budget_item",
+        "pbl3.campus",
+        "pbl3.department",
+        "pbl3.program",
+        "pbl3.program_session",
+        "pbl3.program_type",
+        "pbl3.student",
+        "pbl3.survey",
+        "pbl3.survey_question",
+        "pbl3.survey_question_category",
+        "pbl3.survey_response"
+      ]
+    },
+    {
+      "path": "pbl3/11_pbl3_generate.sql",
+      "sha256": "5927ec614981b5b9e155d657d0348e1f469437564ba5747dca592564c4cd8f94",
+      "bytes": 43320,
+      "lines": 649,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/12_pbl3_views.sql",
+      "sha256": "be660e4d99a3e7bb69b0cefd62c6fbad8a25990a144929467b0630b7b4f3575b",
+      "bytes": 17246,
+      "lines": 267,
+      "objects": [
+        [
+          "MATERIALIZED VIEW",
+          "pbl3.mv_candidate"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_session_overview"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_response_scored"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_program_cost"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_student_activity"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "pbl3/13_pbl3_verify.sql",
+      "sha256": "a120245b975f52518ae26c6c5d66ae47472c5ae731cb724b26437f60171fea86",
+      "bytes": 5888,
+      "lines": 105,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/14_pbl3_survey_insight.sql",
+      "sha256": "5a3ca80b95e55211371c24d78bb1335daa99e77f6ccb9a18951e502a1fefab9a",
+      "bytes": 17877,
+      "lines": 269,
+      "objects": [
+        [
+          "TABLE",
+          "pbl3.survey_insight_setting"
+        ],
+        [
+          "TABLE",
+          "pbl3.participation_coverage"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_survey_insight_program"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_survey_insight_base"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_survey_quality"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_survey_summary"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_survey_insight_category"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_program_attendance_count"
+        ],
+        [
+          "FUNCTION",
+          "pbl3.fn_survey_followup"
+        ],
+        [
+          "TABLE",
+          "pbl3.survey_participation_setting"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "pbl3/15_pbl3_participation.sql",
+      "sha256": "5b3221d215f543ae0953330ae9e3e9cde921f485bd07f7aac3b9b695909ad8d1",
+      "bytes": 12352,
+      "lines": 211,
+      "objects": [
+        [
+          "TABLE",
+          "pbl3.p2_whatif_target"
+        ],
+        [
+          "MATERIALIZED VIEW",
+          "pbl3.mv_p2_whatif"
+        ],
+        [
+          "TABLE",
+          "pbl3.p2_model_run"
+        ],
+        [
+          "TABLE",
+          "pbl3.p2_effect"
+        ],
+        [
+          "TABLE",
+          "pbl3.p2_session_factor"
+        ],
+        [
+          "TABLE",
+          "pbl3.p2_slot_forecast"
+        ],
+        [
+          "VIEW",
+          "pbl3.v_p2_recommendation"
+        ],
+        [
+          "VIEW",
+          "pbl3_truth.v_p2_recovery"
+        ]
+      ],
+      "references": [
+        "pbl3.p2_model_run",
+        "pbl3.program_session"
+      ]
+    },
+    {
+      "path": "pbl3/16_pbl3_student_activity.sql",
+      "sha256": "193eb68bda2e897dbcc00b8583c25114f45fc4544a325aa45ef59728360b6417",
+      "bytes": 3061,
+      "lines": 56,
+      "objects": [
+        [
+          "VIEW",
+          "pbl3.v_student_term_activity"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "pbl3/BUDGET_WEB_README.md",
+      "sha256": "b73ad6779cdee3814404d25ea1df403c62938b096646e5999f06ea28d300f535",
+      "bytes": 2373,
+      "lines": 44
+    },
+    {
+      "path": "pbl3/CHANGELOG.md",
+      "sha256": "d03a464b587dbf579ce35edf82f5bf8ebecb8631e809f5f7f0d809c19ae8d26c",
+      "bytes": 1361,
+      "lines": 22
+    },
+    {
+      "path": "pbl3/README.md",
+      "sha256": "0853d510e5de1c3cff9ccc60ee1a785840d4003c6f813acfbfa750c48e54c5f0",
+      "bytes": 8726,
+      "lines": 136
+    },
+    {
+      "path": "pbl3/export_budget_json.sql",
+      "sha256": "7fbb7e8c15862ca2c7aae929a70b4eedee3bc28bdb1795d38bae5507ad14c0b7",
+      "bytes": 1542,
+      "lines": 35,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/export_students_json.sql",
+      "sha256": "60c824c54790b829c268bf7c766b567b674e7b5bd42b65a95dee1fbee0d513d5",
+      "bytes": 3071,
+      "lines": 50,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/reset_pbl3.sql",
+      "sha256": "04a549cda5fca64b0dc76b8a6c68a1b1057352051b415900ab9d447fa289566e",
+      "bytes": 534,
+      "lines": 12,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/p2/demo_p2.sql",
+      "sha256": "b4563813f16e42df84f32d3b5937a063061809429729beccee86df69f8f7a48e",
+      "bytes": 2687,
+      "lines": 41,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/p2/export_schedule_json.sql",
+      "sha256": "780a6b0c0a8872ca4637aa323bed9428dd33e587abf84a4668fb13a5540896f7",
+      "bytes": 3698,
+      "lines": 61,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "pbl3/p2/make_charts.py",
+      "sha256": "dd06921796607cca74ccb1345c432e846715f86f303e9655aa329f7950261949",
+      "bytes": 10972,
+      "lines": 204,
+      "imports": [
+        "__future__",
+        "argparse",
+        "io",
+        "matplotlib",
+        "matplotlib.pyplot",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
+      "path": "pbl3/p2/participation_model.py",
+      "sha256": "2540900c3d8926c3f1e9302fc05f277c6a7755ef25f7817d5a407dcd9a78529d",
+      "bytes": 16053,
+      "lines": 295,
+      "imports": [
+        "__future__",
+        "argparse",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sklearn.linear_model",
+        "sklearn.metrics",
+        "subprocess",
+        "sys"
+      ]
+    },
+    {
+      "path": "queries/Q01_student_info.sql",
+      "sha256": "700004b4b1fccac82d0223d1ee7c2a61d4336d7426904bf29c5f56efd4ac321d",
+      "bytes": 3644,
+      "lines": 80,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q02_student_change_history.sql",
+      "sha256": "7f8e54a85cf7d2e3e778011262c25fe0a7cf9684edb5b44bd1da6de210897d3d",
+      "bytes": 4142,
+      "lines": 73,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q03_topcit_score_trend.sql",
+      "sha256": "333dfecb14a1929d0c364c5b5f29ac47b68df57c4573a576203c758140e410b4",
+      "bytes": 2632,
+      "lines": 55,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q04_topcit_average.sql",
+      "sha256": "9836cf39290530973106e8ac795c910e1bba765253d1a6d3b57c703ea1e2cf1c",
+      "bytes": 2465,
+      "lines": 45,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q05_cumulative_mileage.sql",
+      "sha256": "9367fd0f13f5f43ab9c6e0cf5f68fa0bcb4c4c8afa24f5f93f67c9b154b093b7",
+      "bytes": 3389,
+      "lines": 64,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q06_mileage_by_program_period.sql",
+      "sha256": "01be665cfe0444d8a19a5c3b968ac65e7d2e35f629d0cdd3671c50e9b0ce760c",
+      "bytes": 5181,
+      "lines": 96,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q07_pending_mileage.sql",
+      "sha256": "589e80ca4ab0c7dde49d096502a0d50f90cd07abf2fc3db5436e618356add23a",
+      "bytes": 3918,
+      "lines": 67,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q08_budget_balance.sql",
+      "sha256": "0831afce72ce26f462885053efb2edd149302576ebcf8ab5eb19d22ecc6b022f",
+      "bytes": 4178,
+      "lines": 76,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q09_expenditure_by_professor.sql",
+      "sha256": "1cbc04428d228f02e5be9002ea10a2548f012a15e721284414043380b094da67",
+      "bytes": 2842,
+      "lines": 65,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q10_survey_by_question.sql",
+      "sha256": "cc129825bb5f89f8e20169f731e3a05d6b717f39a5a2abad256a8f98838f8d6f",
+      "bytes": 5363,
+      "lines": 93,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q11_survey_by_dept_grade.sql",
+      "sha256": "c4db2e889a25510e76c44527365c55db2db4125ee0a1e0c1e5c643c0699c9198",
+      "bytes": 4739,
+      "lines": 97,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "queries/Q12_change_log.sql",
+      "sha256": "160e4ca8e1453a6cb037f3411ca5d12698baf4fd3986a303f4899393dc1e6503",
+      "bytes": 3888,
+      "lines": 71,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "schema/00_init.sql",
+      "sha256": "292b380fcf11f15a35166e5634b25df534b7d63331cac599f1d2f29dd3485946",
+      "bytes": 189,
+      "lines": 4,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "schema/01_common.sql",
+      "sha256": "5b883ef5c67e4a1d2fd92eff284d42ca5fbf83287d814a532020b41414fb56f7",
+      "bytes": 5401,
+      "lines": 113,
+      "objects": [
+        [
+          "TABLE",
+          "app_user"
+        ],
+        [
+          "TABLE",
+          "admin"
+        ],
+        [
+          "TABLE",
+          "role"
+        ],
+        [
+          "TABLE",
+          "permission"
+        ],
+        [
+          "TABLE",
+          "role_permission"
+        ],
+        [
+          "TABLE",
+          "user_role"
+        ],
+        [
+          "TABLE",
+          "change_log"
+        ],
+        [
+          "FUNCTION",
+          "fn_block_change_log_modify"
+        ],
+        [
+          "TRIGGER",
+          "trg_change_log_immutable"
+        ]
+      ],
+      "references": [
+        "app_user",
+        "permission",
+        "role"
+      ]
+    },
+    {
+      "path": "schema/02_master.sql",
+      "sha256": "f006b133731282b9554d40214a294d69b894b484e5e5431501de277f8ab95388",
+      "bytes": 4290,
+      "lines": 99,
+      "objects": [
+        [
+          "TABLE",
+          "college"
+        ],
+        [
+          "TABLE",
+          "campus"
+        ],
+        [
+          "TABLE",
+          "department"
+        ],
+        [
+          "TABLE",
+          "professor"
+        ],
+        [
+          "TABLE",
+          "budget_item"
+        ],
+        [
+          "TABLE",
+          "expenditure_subject_type"
+        ],
+        [
+          "TABLE",
+          "academic_term"
+        ],
+        [
+          "TABLE",
+          "program_type"
+        ],
+        [
+          "TABLE",
+          "survey_question_category"
+        ]
+      ],
+      "references": [
+        "campus",
+        "college"
+      ]
+    },
+    {
+      "path": "schema/03_student.sql",
+      "sha256": "24b46b2b61b9479607cd611ab3802d65501245673485245da012af89af01d886",
+      "bytes": 4654,
+      "lines": 82,
+      "objects": [
+        [
+          "TABLE",
+          "student"
+        ],
+        [
+          "TABLE",
+          "student_info_change_request"
+        ]
+      ],
+      "references": [
+        "app_user",
+        "department",
+        "student"
+      ]
+    },
+    {
+      "path": "schema/04_topcit.sql",
+      "sha256": "cbb9e69d6dff9298a5f3ecec36171f9cf5a1636c130cfe1f6aabbf9cf93cf077",
+      "bytes": 6976,
+      "lines": 126,
+      "objects": [
+        [
+          "TABLE",
+          "topcit_exam_round"
+        ],
+        [
+          "TABLE",
+          "topcit_score"
+        ],
+        [
+          "FUNCTION",
+          "fn_topcit_score_fill_snapshot"
+        ],
+        [
+          "TRIGGER",
+          "trg_topcit_score_fill_snapshot"
+        ],
+        [
+          "TABLE",
+          "topcit_mileage_criteria"
+        ]
+      ],
+      "references": [
+        "app_user",
+        "department",
+        "student",
+        "topcit_exam_round"
+      ]
+    },
+    {
+      "path": "schema/05_mileage.sql",
+      "sha256": "30adb5af5c6159362e677b02f925548e5a29097f983fdfd1399b5c69ccf7e46c",
+      "bytes": 10842,
+      "lines": 192,
+      "objects": [
+        [
+          "TABLE",
+          "program"
+        ],
+        [
+          "TABLE",
+          "mileage_criteria"
+        ],
+        [
+          "TABLE",
+          "mileage_application"
+        ],
+        [
+          "TABLE",
+          "attachment"
+        ]
+      ],
+      "references": [
+        "app_user",
+        "mileage_application",
+        "program",
+        "program_type",
+        "student",
+        "topcit_score"
+      ]
+    },
+    {
+      "path": "schema/06_budget.sql",
+      "sha256": "ef2779669ab87fcee9eea673cce1d8fc06113eb7aa2ccf2edf92e19c41429125",
+      "bytes": 5112,
+      "lines": 83,
+      "objects": [
+        [
+          "TABLE",
+          "budget_project"
+        ],
+        [
+          "TABLE",
+          "initial_budget"
+        ],
+        [
+          "TABLE",
+          "expenditure"
+        ]
+      ],
+      "references": [
+        "app_user",
+        "budget_item",
+        "budget_project",
+        "expenditure_subject_type",
+        "initial_budget",
+        "professor",
+        "program"
+      ]
+    },
+    {
+      "path": "schema/07_survey.sql",
+      "sha256": "52306e9554b8bdc5fd84ceebc444d3b684a044aacafc4fb2196a356980f7b093",
+      "bytes": 8371,
+      "lines": 174,
+      "objects": [
+        [
+          "TABLE",
+          "survey"
+        ],
+        [
+          "TABLE",
+          "survey_question"
+        ],
+        [
+          "TABLE",
+          "survey_response"
+        ],
+        [
+          "TABLE",
+          "survey_response_detail"
+        ],
+        [
+          "FUNCTION",
+          "fn_survey_response_fill_snapshot"
+        ],
+        [
+          "TRIGGER",
+          "trg_survey_response_fill_snapshot"
+        ],
+        [
+          "FUNCTION",
+          "fn_survey_detail_validate"
+        ],
+        [
+          "TRIGGER",
+          "trg_survey_detail_validate"
+        ],
+        [
+          "FUNCTION",
+          "fn_survey_response_check_complete"
+        ],
+        [
+          "TRIGGER",
+          "trg_survey_response_check_complete"
+        ]
+      ],
+      "references": [
+        "department",
+        "program",
+        "student",
+        "survey",
+        "survey_question",
+        "survey_question_category",
+        "survey_response"
+      ]
+    },
+    {
+      "path": "schema/08_procedures.sql",
+      "sha256": "d49fef073109fca0eda0717726916d8c0e5d66dd3cdee4875448aa8d400432a4",
+      "bytes": 42506,
+      "lines": 1170,
+      "objects": [
+        [
+          "FUNCTION",
+          "fn_write_change_log"
+        ],
+        [
+          "FUNCTION",
+          "fn_assert_admin"
+        ],
+        [
+          "FUNCTION",
+          "fn_assert_permission"
+        ],
+        [
+          "FUNCTION",
+          "fn_create_student_info_change_request"
+        ],
+        [
+          "FUNCTION",
+          "fn_approve_student_info_change"
+        ],
+        [
+          "FUNCTION",
+          "fn_reject_student_info_change"
+        ],
+        [
+          "FUNCTION",
+          "fn_approve_mileage_application"
+        ],
+        [
+          "FUNCTION",
+          "fn_reject_mileage_application"
+        ],
+        [
+          "FUNCTION",
+          "fn_create_mileage_application"
+        ],
+        [
+          "FUNCTION",
+          "fn_revoke_mileage_application"
+        ],
+        [
+          "FUNCTION",
+          "fn_cancel_mileage_application"
+        ],
+        [
+          "FUNCTION",
+          "fn_create_expenditure"
+        ],
+        [
+          "FUNCTION",
+          "fn_confirm_initial_budget"
+        ],
+        [
+          "FUNCTION",
+          "fn_approve_expenditure"
+        ],
+        [
+          "FUNCTION",
+          "fn_reject_expenditure"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "schema/09_analytics.sql",
+      "sha256": "36aeefeb11ffa84a5552698500ea8695caf6a8359eadd040d71e5c02e39d4e32",
+      "bytes": 8294,
+      "lines": 155,
+      "objects": [
+        [
+          "VIEW",
+          "analytics.v_survey_response_final"
+        ],
+        [
+          "VIEW",
+          "analytics.v_satisfaction_summary"
+        ],
+        [
+          "VIEW",
+          "analytics.v_student_features"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "seed/00_guard.sql",
+      "sha256": "ff8d57da86517ea695bd3ed9636f775d3f150a45540a7ae4aca61b8f0d9f581b",
+      "bytes": 632,
+      "lines": 16,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/01_common.sql",
+      "sha256": "86f27e52446a4b9a74127b00d2a041dd7e8c66597039eb932c809e1217d29b76",
+      "bytes": 8496,
+      "lines": 181,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/02_master.sql",
+      "sha256": "2a99a2e0350d5620e9c7482c8e4ad9107e969720a0328ec590953bccd84acff4",
+      "bytes": 7697,
+      "lines": 142,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/03_student.sql",
+      "sha256": "5d96ee1cbcba6d9340f79e39b673d0d3185fc97eb4bc624055e62908180b4b93",
+      "bytes": 6711,
+      "lines": 124,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/04_topcit.sql",
+      "sha256": "b739da804b14e662958a17279f84e777e7197681a00454969015616771e53332",
+      "bytes": 6531,
+      "lines": 129,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/05_mileage.sql",
+      "sha256": "909351a56294ca714a8c90db9fc18d8ec968475ab479f207fb98e2ff1efbcded",
+      "bytes": 14001,
+      "lines": 235,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/06_budget.sql",
+      "sha256": "9f7d1c693c670698776b065d860d55ad32c745a0ad6b96244dd5b002b0c9eecf",
+      "bytes": 10263,
+      "lines": 187,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/07_survey.sql",
+      "sha256": "34db794384863b2911223017e66ef479322195c95485e8b5d28fd7bc428bb36c",
+      "bytes": 9549,
+      "lines": 185,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "seed/08_verify.sql",
+      "sha256": "3dddb46b93e664b8c5c89b6ab3cf3834d8dd06477fb983bc92dc2571bb2dbd83",
+      "bytes": 13447,
+      "lines": 216,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T01_duplicate_key.sql",
+      "sha256": "620dbefad51e7a75d4ceefffed08c2ccdc43aa212562e0d4d1b2c3a9caeb123f",
+      "bytes": 4155,
+      "lines": 75,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T02_fk_violation.sql",
+      "sha256": "ec8cfaaa328a19f63da706ff4dd646d79a28b7a0f810bae866115717091a3b93",
+      "bytes": 7512,
+      "lines": 126,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T03_topcit_duplicate.sql",
+      "sha256": "066a2b4ea41c4c37c98e98a02a0f9a6b2a1227b83932371bc76a55985628df91",
+      "bytes": 5818,
+      "lines": 101,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T04_range_violation.sql",
+      "sha256": "a07f749aefdeef121e037c2bfb080152fb915c8613dfa4a4dc0cf009319ee247",
+      "bytes": 8361,
+      "lines": 133,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T05_student_change_approval.sql",
+      "sha256": "48fdf2df44e8da37e784bc4498f1dcc2e90aa733a7057b6b9456f922e7c1c326",
+      "bytes": 8928,
+      "lines": 149,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T06_mileage_approval.sql",
+      "sha256": "d79d1e7aa520513c329e6e06907afbb78730ac658570549d8c2d324c2c7ac42c",
+      "bytes": 13490,
+      "lines": 278,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T07_expenditure_approval.sql",
+      "sha256": "cc7ae954a4903e34ce7d66e9ae699bc840c5822d1ae4ca354c2a2620f252d564",
+      "bytes": 8756,
+      "lines": 195,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T08_budget_limit.sql",
+      "sha256": "3d745d7b734bbd0c9656df6f969d913e33c5429e946f98dd798d76dc6b6b24d6",
+      "bytes": 9432,
+      "lines": 151,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T09_survey_range_duplicate.sql",
+      "sha256": "be44dd9dce0c3b98c64657c4107e6d599ef15ca5092a159b2baba3d60557cf2a",
+      "bytes": 9133,
+      "lines": 140,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T10_access_control.sql",
+      "sha256": "e8b2a3b8429a25b1d4f0916f593f8bf076a251a6f79b37cea70b1b5dd4017d8f",
+      "bytes": 7665,
+      "lines": 138,
+      "objects": [
+        [
+          "FUNCTION",
+          "pg_temp.q01_visible"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "tests/T11_rollback.sql",
+      "sha256": "f9fab032abc409d884d92d1edc2f88a44980acac866d6eebcda99fe0f7cf12c4",
+      "bytes": 11542,
+      "lines": 185,
+      "objects": [
+        [
+          "FUNCTION",
+          "tmp_t11_fail_log"
+        ],
+        [
+          "TRIGGER",
+          "tmp_t11_fail_log"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "tests/T12_seed_integrity.sql",
+      "sha256": "0b4382055e43029b5df9569cffff973d28882081b4ebc4a8c7409a1532cb80d0",
+      "bytes": 153,
+      "lines": 4,
+      "objects": [],
+      "references": []
+    },
+    {
+      "path": "tests/T13_analytics_access.sql",
+      "sha256": "6720235875f44cf3ac51dcf090b06364dd124cf1df4c75f04973bb9a67fb1a29",
+      "bytes": 7701,
+      "lines": 139,
+      "objects": [
+        [
+          "FUNCTION",
+          "pg_temp.t_as_reader"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "tests/_helpers.sql",
+      "sha256": "9e81271f38e67fe20df9212e003e95a69c332a7c69368c09aa13a39d81cbe434",
+      "bytes": 2946,
+      "lines": 73,
+      "objects": [
+        [
+          "FUNCTION",
+          "pg_temp.t_check"
+        ],
+        [
+          "FUNCTION",
+          "pg_temp.t_expect_error"
+        ],
+        [
+          "FUNCTION",
+          "pg_temp.t_expect_ok"
+        ]
+      ],
+      "references": []
+    },
+    {
+      "path": "tests/_report.sql",
+      "sha256": "b53f4cf7836fd3a42b5ff318f72c9fd60c4f0835119598c93d124bc1bd7ea883",
+      "bytes": 591,
+      "lines": 14,
+      "objects": [],
+      "references": []
+    }
+  ],
+  "psql_includes": [
+    {
+      "from": "01_schema.sql",
+      "to": "schema/00_init.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/01_common.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/02_master.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/03_student.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/04_topcit.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/05_mileage.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/06_budget.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/07_survey.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/08_procedures.sql",
+      "exists": true
+    },
+    {
+      "from": "01_schema.sql",
+      "to": "schema/09_analytics.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/00_guard.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/01_common.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/02_master.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/03_student.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/04_topcit.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/05_mileage.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/06_budget.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/07_survey.sql",
+      "exists": true
+    },
+    {
+      "from": "02_seed.sql",
+      "to": "seed/08_verify.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q01_student_info.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q02_student_change_history.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q03_topcit_score_trend.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q04_topcit_average.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q05_cumulative_mileage.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q06_mileage_by_program_period.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q07_pending_mileage.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q08_budget_balance.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q09_expenditure_by_professor.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q10_survey_by_question.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q11_survey_by_dept_grade.sql",
+      "exists": true
+    },
+    {
+      "from": "03_queries.sql",
+      "to": "queries/Q12_change_log.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T01_duplicate_key.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T02_fk_violation.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T03_topcit_duplicate.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T04_range_violation.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T05_student_change_approval.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T06_mileage_approval.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T07_expenditure_approval.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T08_budget_limit.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T09_survey_range_duplicate.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T10_access_control.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T11_rollback.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T12_seed_integrity.sql",
+      "exists": true
+    },
+    {
+      "from": "04_tests.sql",
+      "to": "tests/T13_analytics_access.sql",
+      "exists": true
+    },
+    {
+      "from": "reset.sql",
+      "to": "01_schema.sql",
+      "exists": true
+    },
+    {
+      "from": "reset.sql",
+      "to": "02_seed.sql",
+      "exists": true
+    },
+    {
+      "from": "demo/D1_common_student.sql",
+      "to": "demo/_setup.sql",
+      "exists": true
+    },
+    {
+      "from": "demo/D2_topcit_mileage.sql",
+      "to": "demo/_setup.sql",
+      "exists": true
+    },
+    {
+      "from": "demo/D3_budget_survey.sql",
+      "to": "demo/_setup.sql",
+      "exists": true
+    },
+    {
+      "from": "demo/D4_access.sql",
+      "to": "demo/_setup.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/10_pbl3_schema.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/11_pbl3_generate.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/12_pbl3_views.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/14_pbl3_survey_insight.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/15_pbl3_participation.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/16_pbl3_student_activity.sql",
+      "exists": true
+    },
+    {
+      "from": "pbl3/reset_pbl3.sql",
+      "to": "pbl3/13_pbl3_verify.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T01_duplicate_key.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T01_duplicate_key.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T02_fk_violation.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T02_fk_violation.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T03_topcit_duplicate.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T03_topcit_duplicate.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T04_range_violation.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T04_range_violation.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T05_student_change_approval.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T05_student_change_approval.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T08_budget_limit.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T08_budget_limit.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T09_survey_range_duplicate.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T09_survey_range_duplicate.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T10_access_control.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T10_access_control.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T11_rollback.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T11_rollback.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T12_seed_integrity.sql",
+      "to": "seed/08_verify.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T13_analytics_access.sql",
+      "to": "tests/_helpers.sql",
+      "exists": true
+    },
+    {
+      "from": "tests/T13_analytics_access.sql",
+      "to": "tests/_report.sql",
+      "exists": true
+    }
+  ],
+  "documents": [
+    {
+      "path": "README.md",
+      "characters": 6371,
+      "read": true
+    },
+    {
+      "path": "docs/README.md",
+      "characters": 1812,
+      "read": true
+    },
+    {
+      "path": "docs/SW중심대학사업_PBL미션2_구현및SQL검증 (1).docx",
+      "characters": 5141,
+      "parser": "zipfile/ElementTree",
+      "read": true
+    },
+    {
+      "path": "docs/SW중심대학사업_PBL미션2_구현및SQL검증.pdf",
+      "characters": 5352,
+      "pages": 6,
+      "parser": "PyMuPDF",
+      "read": true
+    },
+    {
+      "path": "docs/SW중심대학사업_데이터베이스모델링_PBL미션1_최종정리본 (1).docx",
+      "characters": 6633,
+      "parser": "zipfile/ElementTree",
+      "read": true
+    },
+    {
+      "path": "docs/SW중심대학사업_데이터베이스모델링_PBL미션1_최종정리본.pdf",
+      "characters": 6898,
+      "pages": 8,
+      "parser": "PyMuPDF",
+      "read": true
+    },
+    {
+      "path": "docs/kongju_scholaship_ERD.pdf",
+      "characters": 10997,
+      "pages": 2,
+      "parser": "PyMuPDF",
+      "read": true
+    },
+    {
+      "path": "docs/검증보고서.md",
+      "characters": 7982,
+      "read": true
+    },
+    {
+      "path": "docs/설계보완.md",
+      "characters": 10170,
+      "read": true
+    },
+    {
+      "path": "docs/시드데이터.md",
+      "characters": 3775,
+      "read": true
+    },
+    {
+      "path": "pbl3/BUDGET_WEB_README.md",
+      "characters": 1301,
+      "read": true
+    },
+    {
+      "path": "pbl3/CHANGELOG.md",
+      "characters": 641,
+      "read": true
+    },
+    {
+      "path": "pbl3/README.md",
+      "characters": 5041,
+      "read": true
+    }
+  ],
+  "notes": [
+    "public/analytics are mission 2; pbl3/pbl3_truth are independent mission 3 schemas.",
+    "docs/tabs/budget.js uses embedded illustrative values; budget.json is a separate DB export.",
+    "Static Pages do not authenticate users; students.json contains synthetic records only."
+  ]
+}

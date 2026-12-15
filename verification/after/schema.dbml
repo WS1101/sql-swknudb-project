@@ -1,0 +1,645 @@
+// Generated from the actual PostgreSQL catalog.
+Table pbl3.academic_event {
+  event_id "integer" [pk, not null]
+  event_name "character varying(80)" [not null]
+  event_type "character varying(20)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+}
+Table pbl3.academic_term {
+  term_id "integer" [pk, not null]
+  term_year "smallint" [not null]
+  term_code "character varying(2)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+}
+Table pbl3.budget_item {
+  item_code "character varying(20)" [pk, not null]
+  item_name "character varying(100)" [not null]
+}
+Table pbl3.campus {
+  campus_code "character varying(10)" [pk, not null]
+  campus_name "character varying(100)" [not null]
+}
+Table pbl3.course_timetable {
+  course_id "integer" [pk, not null]
+  dept_code "character varying(10)" [not null]
+  grade "smallint" [not null]
+  term_id "integer" [not null]
+  weekday_iso "smallint" [not null]
+  start_time "time without time zone" [not null]
+  end_time "time without time zone" [not null]
+  course_label "character varying(80)" [not null]
+}
+Table pbl3.department {
+  dept_code "character varying(10)" [pk, not null]
+  dept_name "character varying(100)" [not null]
+  campus_code "character varying(10)" [not null]
+  track_type "character(3)" [not null]
+}
+Table pbl3.expenditure {
+  expenditure_id "bigint" [pk, not null]
+  program_id "integer" [not null]
+  session_id "integer"
+  budget_item_code "character varying(20)" [not null]
+  expenditure_date "date" [not null]
+  amount "bigint" [not null]
+  description "character varying(200)" [not null]
+  status "character varying(10)" [not null]
+  comment "character varying(200)"
+}
+Table pbl3.generation_meta {
+  as_of_date "date" [not null]
+  generator_ver "character varying(20)" [not null]
+  generated_at "timestamp with time zone" [not null]
+  singleton "boolean" [pk, not null]
+}
+Table pbl3.mileage_criteria {
+  program_id "integer" [pk, not null]
+  participation_mileage "integer"
+  award_mileage "integer"
+}
+Table pbl3.p2_effect {
+  run_id "integer" [not null]
+  feature "character varying(60)" [not null]
+  label "character varying(60)" [not null]
+  coef "numeric(8,4)" [not null]
+  odds_ratio "numeric(8,4)" [not null]
+  indexes { (run_id, feature) [pk] }
+}
+Table pbl3.p2_model_run {
+  run_id "integer" [pk, not null]
+  created_at "timestamp with time zone" [not null]
+  model_name "character varying(60)" [not null]
+  train_until "date" [not null]
+  n_train "integer" [not null]
+  n_test "integer" [not null]
+  test_auc "numeric(5,3)"
+  test_session_mae "numeric(8,2)"
+  test_session_mape "numeric(6,3)"
+  note "text"
+}
+Table pbl3.p2_session_factor {
+  run_id "integer" [not null]
+  session_id "integer" [not null]
+  factor "character varying(40)" [not null]
+  label "character varying(60)" [not null]
+  affected_students "integer" [not null]
+  predicted_now "numeric(8,2)" [not null]
+  predicted_without "numeric(8,2)" [not null]
+  lost_registrations "numeric(8,2)" [not null]
+  indexes { (run_id, session_id, factor) [pk] }
+}
+Table pbl3.p2_slot_forecast {
+  run_id "integer" [not null]
+  session_id "integer" [not null]
+  weekday_iso "smallint" [not null]
+  start_time "time without time zone" [not null]
+  slot_date "date" [not null]
+  is_current "boolean" [not null]
+  eligible "integer" [not null]
+  conflict_rate "numeric(5,3)" [not null]
+  near_exam "boolean" [not null]
+  predicted_registered "numeric(8,2)" [not null]
+  predicted_attended "numeric(8,2)" [not null]
+  indexes { (run_id, session_id, weekday_iso, start_time) [pk] }
+}
+Table pbl3.p2_whatif_target {
+  session_id "integer" [pk, not null]
+  reason "character varying(100)" [not null]
+}
+Table pbl3.participation_coverage {
+  data_source "text" [pk, not null]
+  observed_from "timestamp with time zone" [not null]
+  observed_through "timestamp with time zone" [not null]
+  evidence "text" [not null]
+}
+Table pbl3.program {
+  program_id "integer" [pk, not null]
+  program_type_code "character varying(20)" [not null]
+  program_name "character varying(100)" [not null]
+  program_date "date" [not null]
+  organizer "character varying(50)"
+  capacity "integer"
+  series_key "character varying(40)" [not null]
+}
+Table pbl3.program_participant {
+  session_id "integer" [not null]
+  student_no "character varying(20)" [not null]
+  attendance_status "character varying(12)" [not null]
+  registered_at "timestamp with time zone" [not null]
+  attended_at "timestamp with time zone"
+  indexes { (session_id, student_no) [pk] }
+}
+Table pbl3.program_session {
+  session_id "integer" [pk, not null]
+  program_id "integer" [not null]
+  session_no "smallint" [not null]
+  session_date "date" [not null]
+  start_time "time without time zone" [not null]
+  end_time "time without time zone" [not null]
+  campus_code "character varying(10)"
+  location_name "character varying(80)" [not null]
+  delivery_mode "character varying(10)" [not null]
+  session_status "character varying(10)" [not null]
+}
+Table pbl3.program_type {
+  program_type_code "character varying(20)" [pk, not null]
+  program_type_name "character varying(50)" [not null]
+}
+Table pbl3.student {
+  student_no "character varying(20)" [pk, not null]
+  dept_code "character varying(10)" [not null]
+  grade "smallint"
+  enrollment_status "character varying(10)" [not null]
+  status_change_type "character varying(20)"
+  status_change_date "date"
+  admission_type "character varying(10)" [not null]
+  admission_date "date" [not null]
+  sms_opt_in "boolean" [not null]
+}
+Table pbl3.student_info_change_request {
+  request_id "bigint" [pk, not null]
+  student_no "character varying(20)" [not null]
+  field_name "character varying(30)" [not null]
+  old_value "character varying(200)"
+  new_value "character varying(200)" [not null]
+  requested_at "timestamp with time zone" [not null]
+  status "character varying(10)" [not null]
+  processed_at "timestamp with time zone"
+}
+Table pbl3.survey {
+  survey_id "integer" [pk, not null]
+  program_id "integer" [not null]
+  session_id "integer" [not null]
+  survey_name "character varying(100)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+  status "character varying(10)" [not null]
+}
+Table pbl3.survey_insight_setting {
+  setting_id "smallint" [pk, not null]
+  absolute_seconds "double precision" [not null]
+  relative_fraction "double precision" [not null]
+  relative_percentile "double precision" [not null]
+  min_cohort "integer" [not null]
+  min_questions "integer" [not null]
+  speed_mode "text" [not null]
+  fast_penalty "integer" [not null]
+  straight_penalty "integer" [not null]
+  interaction_penalty "integer" [not null]
+  suspicious_below "integer" [not null]
+}
+Table pbl3.survey_participation_setting {
+  setting_id "smallint" [pk, not null]
+  attendance_connected "boolean" [not null]
+  opportunity_connected "boolean" [not null]
+}
+Table pbl3.survey_question {
+  question_id "integer" [pk, not null]
+  survey_id "integer" [not null]
+  category_code "character varying(20)" [not null]
+  display_order "smallint" [not null]
+  question_text "character varying(200)" [not null]
+  question_type "character varying(15)" [not null]
+  scale_max "smallint"
+}
+Table pbl3.survey_question_category {
+  category_code "character varying(20)" [pk, not null]
+  category_name "character varying(50)" [not null]
+  description "character varying(200)"
+}
+Table pbl3.survey_response {
+  response_id "bigint" [pk, not null]
+  survey_id "integer" [not null]
+  student_no "character varying(20)" [not null]
+  grade_at_response "smallint" [not null]
+  dept_code_at_response "character varying(10)" [not null]
+  responded_at "timestamp with time zone" [not null]
+  started_at "timestamp with time zone"
+  is_completed "boolean" [not null]
+}
+Table pbl3.survey_response_detail {
+  response_id "bigint" [not null]
+  question_id "integer" [not null]
+  score "smallint"
+  text_answer "character varying(500)"
+  indexes { (response_id, question_id) [pk] }
+}
+Table pbl3_truth.attendee_satisfaction {
+  session_id "integer" [not null]
+  student_no "character varying(20)" [not null]
+  true_content "numeric" [not null]
+  true_instructor "numeric" [not null]
+  true_operation "numeric" [not null]
+  true_facility "numeric" [not null]
+  true_schedule "numeric" [not null]
+  is_straightliner "boolean" [not null]
+  is_speeder "boolean" [not null]
+  indexes { (session_id, student_no) [pk] }
+}
+Table pbl3_truth.coef {
+  reg_intercept "numeric" [not null]
+  reg_engagement "numeric" [not null]
+  reg_class_conflict "numeric" [not null]
+  reg_near_exam "numeric" [not null]
+  reg_vacation "numeric" [not null]
+  reg_session_fatigue "numeric" [not null]
+  reg_prev_content "numeric" [not null]
+  reg_returning "numeric" [not null]
+  ret_content "numeric" [not null]
+  ret_instructor "numeric" [not null]
+  ret_operation "numeric" [not null]
+  reg_cross_campus "numeric" [not null]
+  reg_online "numeric" [not null]
+  reg_friday "numeric" [not null]
+  reg_saturday "numeric" [not null]
+  reg_evening "numeric" [not null]
+  reg_mileage_per_pt "numeric" [not null]
+  reg_program_appeal "numeric" [not null]
+  att_intercept "numeric" [not null]
+  att_engagement "numeric" [not null]
+  att_class_conflict "numeric" [not null]
+  att_near_exam "numeric" [not null]
+  att_online "numeric" [not null]
+  att_cross_campus "numeric" [not null]
+  att_evening "numeric" [not null]
+  cancel_rate "numeric" [not null]
+  sat_mean_content "numeric" [not null]
+  sat_mean_instructor "numeric" [not null]
+  sat_mean_operation "numeric" [not null]
+  sat_mean_facility "numeric" [not null]
+  sat_mean_schedule "numeric" [not null]
+  sat_quality_content "numeric" [not null]
+  sat_quality_instr "numeric" [not null]
+  sat_quality_oper "numeric" [not null]
+  sat_engagement "numeric" [not null]
+  sat_conflict_sched "numeric" [not null]
+  sat_noise_sd "numeric" [not null]
+  straightline_base "numeric" [not null]
+  straightline_low_eng "numeric" [not null]
+  eng_transfer_dai "numeric" [not null]
+  eng_fading_drop "numeric" [not null]
+  fading_ratio "numeric" [not null]
+  singleton "boolean" [pk, not null]
+}
+Table pbl3_truth.program_latent {
+  program_id "integer" [pk, not null]
+  quality "numeric" [not null]
+  appeal "numeric" [not null]
+  story "character varying(200)"
+}
+Table pbl3_truth.student_latent {
+  student_no "character varying(20)" [pk, not null]
+  engagement "numeric" [not null]
+  is_fading "boolean" [not null]
+  fade_start "date"
+}
+Table pbl3_truth.type_grade_affinity {
+  program_type_code "character varying(20)" [not null]
+  grade "smallint" [not null]
+  value "numeric" [not null]
+  indexes { (program_type_code, grade) [pk] }
+}
+Table public.academic_term {
+  term_id "integer" [pk, not null]
+  term_year "smallint" [not null]
+  term_code "character varying(2)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+}
+Table public.admin {
+  staff_no "character varying(20)" [pk, not null]
+  user_type "character varying(10)" [not null]
+  dept_name "character varying(100)"
+}
+Table public.app_user {
+  user_id "character varying(20)" [pk, not null]
+  login_id "character varying(50)" [not null]
+  password_hash "character varying(255)" [not null]
+  password_changed_at "timestamp with time zone"
+  user_name "character varying(50)" [not null]
+  user_type "character varying(10)" [not null]
+  is_active "boolean" [not null]
+  created_at "timestamp with time zone" [not null]
+  updated_at "timestamp with time zone"
+}
+Table public.attachment {
+  attachment_id "bigint" [pk, not null]
+  application_id "bigint" [not null]
+  file_name "character varying(200)" [not null]
+  file_path "character varying(500)" [not null]
+  uploaded_at "timestamp with time zone" [not null]
+}
+Table public.budget_item {
+  budget_item_id "integer" [pk, not null]
+  item_code "character varying(20)" [not null]
+  item_name "character varying(100)" [not null]
+  is_active "boolean" [not null]
+}
+Table public.budget_project {
+  project_id "integer" [pk, not null]
+  project_year "smallint" [not null]
+  project_phase "smallint" [not null]
+  project_name "character varying(100)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+  status "character varying(10)" [not null]
+}
+Table public.campus {
+  campus_code "character varying(10)" [pk, not null]
+  campus_name "character varying(100)" [not null]
+  is_active "boolean" [not null]
+}
+Table public.change_log {
+  log_id "bigint" [pk, not null]
+  target_type "character varying(50)" [not null]
+  target_id "character varying(50)" [not null]
+  action_type "character varying(10)" [not null]
+  before_value "jsonb"
+  after_value "jsonb"
+  processed_by "character varying(20)" [not null]
+  processed_at "timestamp with time zone" [not null]
+  reason "text"
+}
+Table public.college {
+  college_code "character varying(10)" [pk, not null]
+  college_name "character varying(100)" [not null]
+  is_active "boolean" [not null]
+}
+Table public.db_principal {
+  db_role "name" [pk, not null]
+  user_id "character varying(20)" [not null]
+}
+Table public.department {
+  dept_code "character varying(10)" [pk, not null]
+  dept_name "character varying(100)" [not null]
+  college_code "character varying(10)" [not null]
+  campus_code "character varying(10)" [not null]
+  track_type "character(3)" [not null]
+  is_active "boolean" [not null]
+}
+Table public.expenditure {
+  expenditure_id "bigint" [pk, not null]
+  project_id "integer" [not null]
+  budget_item_id "integer" [not null]
+  program_id "integer"
+  expenditure_date "date" [not null]
+  subject_type_code "character varying(20)" [not null]
+  professor_id "character varying(20)" [not null]
+  amount "bigint" [not null]
+  description "character varying(200)" [not null]
+  status "character varying(10)" [not null]
+  created_by "character varying(20)" [not null]
+  created_at "timestamp with time zone" [not null]
+  approved_by "character varying(20)"
+  approved_at "timestamp with time zone"
+  comment "character varying(200)"
+}
+Table public.expenditure_subject_type {
+  subject_type_code "character varying(20)" [pk, not null]
+  subject_type_name "character varying(50)" [not null]
+}
+Table public.initial_budget {
+  project_id "integer" [not null]
+  budget_item_id "integer" [not null]
+  initial_amount "bigint" [not null]
+  expenditure_limit "bigint" [not null]
+  status "character varying(15)" [not null]
+  created_by "character varying(20)" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes { (project_id, budget_item_id) [pk] }
+}
+Table public.mileage_application {
+  application_id "bigint" [pk, not null]
+  student_no "character varying(20)" [not null]
+  source_type "character varying(10)" [not null]
+  program_id "integer"
+  topcit_score_id "bigint"
+  registration_path "character varying(20)" [not null]
+  registered_by "character varying(20)" [not null]
+  participation_type "character varying(15)"
+  requested_mileage "integer" [not null]
+  applied_at "timestamp with time zone" [not null]
+  status "character varying(10)" [not null]
+  memo "character varying(200)"
+  approved_by "character varying(20)"
+  approved_at "timestamp with time zone"
+  comment "character varying(200)"
+}
+Table public.mileage_criteria {
+  program_id "integer" [pk, not null]
+  participation_mileage "integer"
+  award_mileage "integer"
+}
+Table public.permission {
+  permission_id "integer" [pk, not null]
+  permission_code "character varying(50)" [not null]
+  permission_name "character varying(100)" [not null]
+}
+Table public.professor {
+  professor_id "character varying(20)" [pk, not null]
+  professor_name "character varying(50)" [not null]
+  affiliation "character varying(100)"
+  is_active "boolean" [not null]
+}
+Table public.program {
+  program_id "integer" [pk, not null]
+  program_type_code "character varying(20)" [not null]
+  program_name "character varying(100)" [not null]
+  program_date "date" [not null]
+  organizer "character varying(50)"
+  capacity "integer"
+}
+Table public.program_type {
+  program_type_code "character varying(20)" [pk, not null]
+  program_type_name "character varying(50)" [not null]
+  is_active "boolean" [not null]
+}
+Table public.role {
+  role_id "integer" [pk, not null]
+  role_name "character varying(50)" [not null]
+  description "character varying(200)"
+}
+Table public.role_permission {
+  role_id "integer" [not null]
+  permission_id "integer" [not null]
+  indexes { (role_id, permission_id) [pk] }
+}
+Table public.student {
+  student_no "character varying(20)" [pk, not null]
+  user_type "character varying(10)" [not null]
+  dept_code "character varying(10)" [not null]
+  grade "smallint" [not null]
+  enrollment_status "character varying(10)" [not null]
+  status_change_type "character varying(20)"
+  status_change_date "date"
+  admission_type "character varying(10)" [not null]
+  admission_date "date" [not null]
+  phone_number "character varying(20)"
+  sms_opt_in "boolean" [not null]
+  email "character varying(100)"
+  cumulative_mileage "integer" [not null]
+}
+Table public.student_info_change_request {
+  request_id "bigint" [pk, not null]
+  student_no "character varying(20)" [not null]
+  field_name "character varying(30)" [not null]
+  old_value "character varying(200)"
+  new_value "character varying(200)" [not null]
+  requested_at "timestamp with time zone" [not null]
+  status "character varying(10)" [not null]
+  processed_by "character varying(20)"
+  processed_at "timestamp with time zone"
+  comment "character varying(200)"
+}
+Table public.survey {
+  survey_id "integer" [pk, not null]
+  program_id "integer" [not null]
+  survey_name "character varying(100)" [not null]
+  start_date "date" [not null]
+  end_date "date" [not null]
+  status "character varying(10)" [not null]
+}
+Table public.survey_question {
+  question_id "integer" [pk, not null]
+  survey_id "integer" [not null]
+  category_code "character varying(20)" [not null]
+  display_order "smallint" [not null]
+  question_text "character varying(200)" [not null]
+  question_type "character varying(15)" [not null]
+  scale_max "smallint"
+}
+Table public.survey_question_category {
+  category_code "character varying(20)" [pk, not null]
+  category_name "character varying(50)" [not null]
+  description "character varying(200)"
+  is_active "boolean" [not null]
+}
+Table public.survey_response {
+  response_id "bigint" [pk, not null]
+  survey_id "integer" [not null]
+  student_no "character varying(20)" [not null]
+  grade_at_response "smallint" [not null]
+  dept_code_at_response "character varying(10)" [not null]
+  responded_at "timestamp with time zone" [not null]
+  is_completed "boolean" [not null]
+}
+Table public.survey_response_detail {
+  response_id "bigint" [not null]
+  question_id "integer" [not null]
+  score "smallint"
+  text_answer "character varying(500)"
+  indexes { (response_id, question_id) [pk] }
+}
+Table public.topcit_exam_round {
+  round_id "integer" [pk, not null]
+  round_name "character varying(30)" [not null]
+  exam_date "date" [not null]
+}
+Table public.topcit_mileage_criteria {
+  criteria_id "integer" [pk, not null]
+  min_score "integer" [not null]
+  max_score "integer"
+  mileage_awarded "integer" [not null]
+}
+Table public.topcit_score {
+  score_id "bigint" [pk, not null]
+  student_no "character varying(20)" [not null]
+  round_id "integer" [not null]
+  total_score "integer" [not null]
+  grade_at_exam "smallint" [not null]
+  dept_code_at_exam "character varying(10)" [not null]
+  created_by "character varying(20)" [not null]
+  created_at "timestamp with time zone" [not null]
+  updated_by "character varying(20)"
+  updated_at "timestamp with time zone"
+  note "character varying(200)"
+}
+Table public.user_role {
+  user_id "character varying(20)" [not null]
+  role_id "integer" [not null]
+  granted_by "character varying(20)"
+  granted_at "timestamp with time zone" [not null]
+  indexes { (user_id, role_id) [pk] }
+}
+Ref: pbl3.course_timetable.dept_code > pbl3.department.dept_code
+Ref: pbl3.course_timetable.term_id > pbl3.academic_term.term_id
+Ref: pbl3.department.campus_code > pbl3.campus.campus_code
+Ref: pbl3.expenditure.budget_item_code > pbl3.budget_item.item_code
+Ref: pbl3.expenditure.program_id > pbl3.program.program_id
+Ref: pbl3.expenditure.session_id > pbl3.program_session.session_id
+Ref: pbl3.expenditure.(session_id, program_id) > pbl3.program_session.(session_id, program_id)
+Ref: pbl3.mileage_criteria.program_id > pbl3.program.program_id
+Ref: pbl3.p2_effect.run_id > pbl3.p2_model_run.run_id
+Ref: pbl3.p2_session_factor.run_id > pbl3.p2_model_run.run_id
+Ref: pbl3.p2_session_factor.session_id > pbl3.program_session.session_id
+Ref: pbl3.p2_slot_forecast.run_id > pbl3.p2_model_run.run_id
+Ref: pbl3.p2_slot_forecast.session_id > pbl3.program_session.session_id
+Ref: pbl3.p2_whatif_target.session_id > pbl3.program_session.session_id
+Ref: pbl3.program.program_type_code > pbl3.program_type.program_type_code
+Ref: pbl3.program_participant.session_id > pbl3.program_session.session_id
+Ref: pbl3.program_participant.student_no > pbl3.student.student_no
+Ref: pbl3.program_session.campus_code > pbl3.campus.campus_code
+Ref: pbl3.program_session.program_id > pbl3.program.program_id
+Ref: pbl3.student.dept_code > pbl3.department.dept_code
+Ref: pbl3.student_info_change_request.student_no > pbl3.student.student_no
+Ref: pbl3.survey.program_id > pbl3.program.program_id
+Ref: pbl3.survey.session_id > pbl3.program_session.session_id
+Ref: pbl3.survey.(session_id, program_id) > pbl3.program_session.(session_id, program_id)
+Ref: pbl3.survey_question.category_code > pbl3.survey_question_category.category_code
+Ref: pbl3.survey_question.survey_id > pbl3.survey.survey_id
+Ref: pbl3.survey_response.dept_code_at_response > pbl3.department.dept_code
+Ref: pbl3.survey_response.student_no > pbl3.student.student_no
+Ref: pbl3.survey_response.survey_id > pbl3.survey.survey_id
+Ref: pbl3.survey_response_detail.question_id > pbl3.survey_question.question_id
+Ref: pbl3.survey_response_detail.response_id > pbl3.survey_response.response_id
+Ref: pbl3_truth.attendee_satisfaction.(session_id, student_no) > pbl3.program_participant.(session_id, student_no)
+Ref: pbl3_truth.program_latent.program_id > pbl3.program.program_id
+Ref: pbl3_truth.student_latent.student_no > pbl3.student.student_no
+Ref: pbl3_truth.type_grade_affinity.program_type_code > pbl3.program_type.program_type_code
+Ref: public.admin.(staff_no, user_type) > public.app_user.(user_id, user_type)
+Ref: public.attachment.application_id > public.mileage_application.application_id
+Ref: public.change_log.processed_by > public.app_user.user_id
+Ref: public.db_principal.user_id > public.app_user.user_id
+Ref: public.department.campus_code > public.campus.campus_code
+Ref: public.department.college_code > public.college.college_code
+Ref: public.expenditure.approved_by > public.app_user.user_id
+Ref: public.expenditure.created_by > public.app_user.user_id
+Ref: public.expenditure.(project_id, budget_item_id) > public.initial_budget.(project_id, budget_item_id)
+Ref: public.expenditure.professor_id > public.professor.professor_id
+Ref: public.expenditure.program_id > public.program.program_id
+Ref: public.expenditure.subject_type_code > public.expenditure_subject_type.subject_type_code
+Ref: public.initial_budget.budget_item_id > public.budget_item.budget_item_id
+Ref: public.initial_budget.created_by > public.app_user.user_id
+Ref: public.initial_budget.project_id > public.budget_project.project_id
+Ref: public.mileage_application.approved_by > public.app_user.user_id
+Ref: public.mileage_application.program_id > public.program.program_id
+Ref: public.mileage_application.registered_by > public.app_user.user_id
+Ref: public.mileage_application.student_no > public.student.student_no
+Ref: public.mileage_application.topcit_score_id > public.topcit_score.score_id
+Ref: public.mileage_application.(topcit_score_id, student_no) > public.topcit_score.(score_id, student_no)
+Ref: public.mileage_criteria.program_id > public.program.program_id
+Ref: public.program.program_type_code > public.program_type.program_type_code
+Ref: public.role_permission.permission_id > public.permission.permission_id
+Ref: public.role_permission.role_id > public.role.role_id
+Ref: public.student.(student_no, user_type) > public.app_user.(user_id, user_type)
+Ref: public.student.dept_code > public.department.dept_code
+Ref: public.student_info_change_request.processed_by > public.app_user.user_id
+Ref: public.student_info_change_request.student_no > public.student.student_no
+Ref: public.survey.program_id > public.program.program_id
+Ref: public.survey_question.category_code > public.survey_question_category.category_code
+Ref: public.survey_question.survey_id > public.survey.survey_id
+Ref: public.survey_response.dept_code_at_response > public.department.dept_code
+Ref: public.survey_response.student_no > public.student.student_no
+Ref: public.survey_response.survey_id > public.survey.survey_id
+Ref: public.survey_response_detail.question_id > public.survey_question.question_id
+Ref: public.survey_response_detail.response_id > public.survey_response.response_id
+Ref: public.topcit_score.created_by > public.app_user.user_id
+Ref: public.topcit_score.dept_code_at_exam > public.department.dept_code
+Ref: public.topcit_score.student_no > public.student.student_no
+Ref: public.topcit_score.round_id > public.topcit_exam_round.round_id
+Ref: public.topcit_score.updated_by > public.app_user.user_id
+Ref: public.user_role.granted_by > public.app_user.user_id
+Ref: public.user_role.role_id > public.role.role_id
+Ref: public.user_role.user_id > public.app_user.user_id

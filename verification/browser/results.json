@@ -1,0 +1,26 @@
+[
+  {
+    "tab": "satisfaction",
+    "passed": true
+  },
+  {
+    "tab": "schedule",
+    "passed": true
+  },
+  {
+    "tab": "budget",
+    "passed": true
+  },
+  {
+    "tab": "student",
+    "passed": true
+  },
+  {
+    "name": "student XSS payload rendered as text",
+    "passed": true
+  },
+  {
+    "name": "JSON parse error displayed as text",
+    "passed": true
+  }
+]

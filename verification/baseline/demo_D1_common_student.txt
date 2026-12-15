@@ -1,0 +1,164 @@
+Pager usage is off.
+Null display is "-".
+BEGIN;
+BEGIN
+
+========== [1] 이미 있는 학번으로 사용자 등록 → PK가 막아야 함 ==========
+INSERT INTO app_user (user_id, login_id, password_hash, user_name, user_type)
+
+VALUES ('20230001', 'demo.dup', 'x', '중복학생', 'STUDENT');
+
+========== [2] 이미 있는 로그인 ID → UNIQUE가 막아야 함 ==========
+INSERT INTO app_user (user_id, login_id, password_hash, user_name, user_type)
+
+VALUES ('99990000', 'seed.student.01', 'x', '중복로그인', 'STUDENT');
+
+========== [3] 학생 계정을 관리자로 등록 → 복합 FK가 막아야 함 (학생·관리자 배타성) ==========
+INSERT INTO admin (staff_no) VALUES ('20230001');
+
+========== [4] 학년을 5로 → CHECK(1~4)가 막아야 함 ==========
+UPDATE student SET grade = 5 WHERE student_no = '20230001';
+
+--- 확인: 20230001은 그대로 (4학년, 사용자 1명)
+SELECT s.student_no, u.user_name, s.grade,
+
+       (SELECT count(*) FROM app_user WHERE user_id = '20230001') AS 사용자수
+
+  FROM student s JOIN app_user u ON u.user_id = s.student_no
+
+ WHERE s.student_no = '20230001';
+ student_no | user_name  | grade | 사용자수 
+------------+------------+-------+----------
+ 20230001   | 가상학생01 |     4 |        1
+(1 row)
+
+
+========== [5] 학생정보 변경 요청 승인 전후 ==========
+--- 대기 중인 이메일 변경 요청
+SELECT request_id, old_value, new_value, status
+
+  FROM student_info_change_request
+
+ WHERE student_no = '20230001' AND field_name = 'email' AND status = 'PENDING';
+ request_id |       old_value       |           new_value           | status  
+------------+-----------------------+-------------------------------+---------
+          8 | student01@example.com | student01.pending@example.com | PENDING
+(1 row)
+
+SELECT request_id AS req
+
+  FROM student_info_change_request
+
+ WHERE student_no = '20230001' AND field_name = 'email' AND status = 'PENDING' 
+--- 대기 중인 이메일 요청이 있는데 또 요청 → 부분 UNIQUE가 막아야 함
+SELECT fn_create_student_info_change_request('20230001', 'email', 'again@example.invalid');
+--- 학생(20230002)이 승인 시도 → 관리자가 아니라 거부
+SELECT fn_approve_student_info_change(8, '20230002');
+--- [승인 전] 이메일
+SELECT student_no, email FROM student WHERE student_no = '20230001';
+ student_no |         email         
+------------+-----------------------
+ 20230001   | student01@example.com
+(1 row)
+
+--- 일반관리자 90000002가 승인
+SELECT fn_approve_student_info_change(8, '90000002', '시연 승인');
+ fn_approve_student_info_change 
+--------------------------------
+ 
+(1 row)
+
+--- [승인 후] 이메일 변경, 요청 APPROVED
+SELECT student_no, email FROM student WHERE student_no = '20230001';
+ student_no |             email             
+------------+-------------------------------
+ 20230001   | student01.pending@example.com
+(1 row)
+
+SELECT request_id, status, processed_by FROM student_info_change_request WHERE request_id = 8;
+ request_id |  status  | processed_by 
+------------+----------+--------------
+          8 | APPROVED | 90000002
+(1 row)
+
+--- 로그 2건: 요청 승인 + 학생 정보 변경 (바뀐 항목만)
+SELECT target_type, target_id, action_type, before_value, after_value
+
+  FROM change_log ORDER BY log_id DESC LIMIT 2;
+         target_type         | target_id | action_type |            before_value            |                                                          after_value                                                           
+-----------------------------+-----------+-------------+------------------------------------+--------------------------------------------------------------------------------------------------------------------------------
+ student                     | 20230001  | UPDATE      | {"email": "student01@example.com"} | {"email": "student01.pending@example.com"}
+ student_info_change_request | 8         | APPROVE     | {"status": "PENDING"}              | {"status": "APPROVED", "comment": "시연 승인", "processed_at": "2026-12-06T00:45:42.991558+09:00", "processed_by": "90000002"}
+(2 rows)
+
+--- 같은 요청 재승인 → 이중 처리 방지
+SELECT fn_approve_student_info_change(8, '90000002');
+
+========== [6] 승인 중 실패 → 아무것도 바뀌지 않아야 함 (롤백) ==========
+--- 잘못된 이메일로 요청 (요청 접수는 됨)
+SELECT fn_create_student_info_change_request('20230004', 'email', 'invalid-email') AS bad 
+--- 승인 시도 → 학생 이메일 CHECK 위반으로 실패
+SELECT fn_approve_student_info_change(21, '90000002');
+--- 확인: 요청은 PENDING, 이메일 그대로, 승인 로그 0건
+SELECT r.status, s.email,
+
+       (SELECT count(*) FROM change_log
+
+         WHERE target_type = 'student_info_change_request'
+
+           AND target_id = '21' AND action_type = 'APPROVE') AS 승인로그
+
+  FROM student_info_change_request r JOIN student s ON s.student_no = r.student_no
+
+ WHERE r.request_id = 21;
+ status  |         email         | 승인로그 
+---------+-----------------------+----------
+ PENDING | student04@example.com |        0
+(1 row)
+
+
+========== [7] 변경 로그 삭제 → 트리거가 막아야 함 ==========
+DELETE FROM change_log WHERE log_id = 1;
+ROLLBACK;
+ROLLBACK
+
+========== 시연 끝: ROLLBACK으로 seed 데이터는 그대로 ==========
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:11: ERROR:  duplicate key value violates unique constraint "app_user_pkey"
+DETAIL:  Key (user_id)=(20230001) already exists.
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:16: ERROR:  duplicate key value violates unique constraint "uq_app_user_login_id"
+DETAIL:  Key (login_id)=(seed.student.01) already exists.
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:20: ERROR:  insert or update on table "admin" violates foreign key constraint "fk_admin_app_user"
+DETAIL:  Key (staff_no, user_type)=(20230001, ADMIN) is not present in table "app_user".
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:24: ERROR:  new row for relation "student" violates check constraint "ck_student_grade"
+DETAIL:  Failing row contains (20230001, STUDENT, SEED_CS, 5, ENROLLED, null, null, NEW, 2023-03-01, 000-0000-9001, t, student01@example.com, 310).
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:44: ERROR:  duplicate key value violates unique constraint "uq_sicr_one_pending"
+DETAIL:  Key (student_no, field_name)=(20230001, email) already exists.
+CONTEXT:  SQL statement "INSERT INTO student_info_change_request
+
+        (student_no, field_name, old_value, new_value, requested_at)
+
+    VALUES
+
+        (p_student_no, p_field_name, v_old_value, v_new_value,
+
+         COALESCE(p_requested_at, now()))
+
+    RETURNING *"
+PL/pgSQL function fn_create_student_info_change_request(text,text,text,timestamp with time zone) line 31 at SQL statement
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:47: ERROR:  활성 관리자만 처리할 수 있습니다 (20230002)
+CONTEXT:  PL/pgSQL function fn_assert_admin(text) line 10 at RAISE
+SQL statement "SELECT fn_assert_admin(p_admin)"
+PL/pgSQL function fn_approve_student_info_change(bigint,text,text,timestamp with time zone) line 10 at PERFORM
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:64: ERROR:  대기 중인 요청만 승인할 수 있습니다 (현재 상태: APPROVED)
+CONTEXT:  PL/pgSQL function fn_approve_student_info_change(bigint,text,text,timestamp with time zone) line 24 at RAISE
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:72: ERROR:  new row for relation "student" violates check constraint "ck_student_email"
+DETAIL:  Failing row contains (20230004, STUDENT, SEED_AI, 4, ENROLLED, null, null, NEW, 2023-03-01, 000-0000-0004, f, invalid-email, 0).
+CONTEXT:  SQL statement "UPDATE student SET email = v_req.new_value
+
+         WHERE student_no = v_req.student_no
+
+        RETURNING *"
+PL/pgSQL function fn_approve_student_info_change(bigint,text,text,timestamp with time zone) line 48 at SQL statement
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/demo/D1_common_student.sql:84: ERROR:  change_log는 수정하거나 삭제할 수 없습니다
+CONTEXT:  PL/pgSQL function fn_block_change_log_modify() line 3 at RAISE

@@ -1,19 +1,8 @@
-"""2번 참여 저조 원인 분해와 시간대 추천 (서우진)
+"""참여 확률 모델로 회차별 요인과 추천 시간대를 계산하고 pbl3.p2_*에 저장한다.
 
-흐름
-  1. pbl3.mv_candidate(회차 × 대상 학생)를 psql로 CSV 추출
-  2. 신청 확률 / 출석 확률 로지스틱 회귀 학습
-       - 검증: 2026-09-01 이전 회차로 학습 → 이후 회차의 신청 예측 (시간 분리)
-       - 최종: 진행된 전체 회차로 다시 학습해 효과·분해·추천에 사용
-  3. 회차별 요인 분해: "이 요인만 없었다면 신청이 몇 명 늘었을까"
-  4. 후보 시간대(pbl3.mv_p2_whatif)별 예상 신청·출석 → 시간대 추천
-  5. 결과를 pbl3.p2_* 테이블에 저장 (psql 사용, 파이썬 DB 드라이버 불필요)
-
-실행:  bash pbl3/p2/run_participation.sh            (기본 DB: swknu_db)
-       PBL3_DB=다른DB bash pbl3/p2/run_participation.sh
-
-해석 주의: 계수는 "같은 조건에서 비교한 연관"이다. 가상 데이터에서는 생성기 정답
-(pbl3_truth.coef)과 비교해 방법이 효과를 얼마나 복원하는지 확인한다.
+시간 순으로 학습·검증을 분리한 뒤 완료 회차 전체로 재학습한다(기본 경계: 2026-09-01).
+계수는 조건부 연관이며 합성 데이터의 생성기 정답과 비교한다.
+실행: bash pbl3/p2/run_participation.sh [DB이름]
 """
 from __future__ import annotations
 
@@ -29,7 +18,6 @@ from sklearn.metrics import roc_auc_score
 
 TRAIN_UNTIL = '2026-09-01'
 
-# 요인 이름 → 발표용 한글 이름
 LABELS = {
     'class_conflict': '전공 수업 시간 겹침',
     'near_exam': '시험기간(±3일)',
@@ -50,7 +38,7 @@ LABELS = {
     'sms_opt_out': 'SMS 수신 거부',
 }
 
-# 요인 분해에 쓰는 "없앴을 때" 조작. 시간·일정으로 바꿀 수 있는 요인 위주
+# 조정 가능한 요인을 제거했을 때의 예측 변화 계산
 FACTORS = {
     'class_conflict': ('전공 수업 시간 겹침', lambda d: d.assign(class_conflict=0)),
     'near_exam':      ('시험기간',           lambda d: d.assign(near_exam=0)),
@@ -62,19 +50,18 @@ FACTORS = {
 }
 
 
-# ---------------------------------------------------------------------------
 # DB 입출력 (psql)
-# ---------------------------------------------------------------------------
 def psql(db: str, *args: str, input_text: str | None = None) -> str:
     cmd = ['psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', db, *args]
-    r = subprocess.run(cmd, input=input_text, capture_output=True, text=True)
+    r = subprocess.run(cmd, input=input_text, capture_output=True, encoding='utf-8')
     if r.returncode != 0:
         sys.exit(f'psql 실패: {" ".join(args)[:120]}\n{r.stderr}')
     return r.stdout
 
 
 def export(db: str, sql: str, path: Path) -> pd.DataFrame:
-    psql(db, '-c', f"\\copy ({sql}) TO '{path}' CSV HEADER")
+    safe_path = path.resolve().as_posix().replace("'", "''")
+    psql(db, '-c', f"\\copy ({sql}) TO '{safe_path}' CSV HEADER")
     return pd.read_csv(path)
 
 
@@ -97,9 +84,7 @@ def insert_rows(table: str, cols: list[str], rows: list[tuple]) -> str:
     return f'INSERT INTO {table} ({",".join(cols)}) VALUES\n{body};\n'
 
 
-# ---------------------------------------------------------------------------
 # 특성 만들기
-# ---------------------------------------------------------------------------
 BOOL_COLS = ['registered', 'attended', 'class_conflict', 'cross_campus', 'near_exam', 'in_semester',
              'is_online', 'prev_attended', 'sms_opt_in_at', 'is_current',
              'actual_registered', 'actual_attended']
@@ -139,8 +124,7 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     x = x.join(pd.get_dummies(df.track_type + '_' + df.admission_type, prefix='grp', drop_first=True, dtype=int))
     x = x.join(pd.get_dummies(df.program_type_code + '_g' + df.grade_at.astype(int).astype(str),
                               prefix='tg', dtype=int))
-    # 프로그램 고정효과: 주제 매력·홍보처럼 프로그램마다 다른 수준을 흡수
-    #   (같은 시리즈라도 해마다 매력이 달라 시리즈 고정효과는 과적합됨 → 검증 오차 24명 vs 13명)
+    # 해마다 달라지는 주제·홍보 효과를 반영하도록 시리즈 대신 프로그램 단위로 인코딩한다.
     x = x.join(pd.get_dummies(df.program_id, prefix='prog', dtype=int))
     return x.astype(float)
 
@@ -150,12 +134,11 @@ def align(x: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
 
 
 def fit(x: pd.DataFrame, y: pd.Series) -> LogisticRegression:
-    m = LogisticRegression(C=5.0, max_iter=5000)
+    m = LogisticRegression(C=5.0, max_iter=5000, random_state=20261123)
     m.fit(x, y)
     return m
 
 
-# ---------------------------------------------------------------------------
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--db', default='swknu_db')
@@ -165,13 +148,14 @@ def main() -> None:
     a.workdir.mkdir(parents=True, exist_ok=True)
 
     print('[1/5] 데이터 추출')
-    cand = to_bool(export(a.db, "SELECT * FROM pbl3.mv_candidate WHERE session_status = 'COMPLETED'",
+    cand = to_bool(export(a.db, "SELECT * FROM pbl3.mv_candidate WHERE session_status = 'COMPLETED' ORDER BY session_id, student_no",
                           a.workdir / 'candidate.csv'))
     cand['session_date'] = pd.to_datetime(cand.session_date)
     whatif = to_bool(export(a.db, '''SELECT w.*, p.series_key, s.session_date AS orig_date
                                        FROM pbl3.mv_p2_whatif w
                                        JOIN pbl3.program p USING (program_id)
-                                       JOIN pbl3.program_session s USING (session_id)''',
+                                       JOIN pbl3.program_session s USING (session_id)
+                                      ORDER BY w.session_id,w.weekday_iso,w.start_time,w.student_no''',
                             a.workdir / 'whatif.csv'))
     print(f'      회차×학생 {len(cand):,}행, 시간대 후보 {len(whatif):,}행')
 
@@ -179,10 +163,11 @@ def main() -> None:
     cols = list(X.columns)
     y_reg = cand.registered
 
-    # ---- 2. 시간 분리 검증 ----------------------------------------------------
     print('[2/5] 시간 분리 검증 (학습 < %s <= 평가)' % a.train_until)
     tr = cand.session_date < a.train_until
     te = ~tr
+    if not tr.any() or not te.any() or y_reg[tr].nunique() < 2 or y_reg[te].nunique() < 2:
+        raise ValueError('학습·평가 기간에 각각 두 종류의 신청 결과가 필요합니다. --train-until을 확인하세요.')
     m_val = fit(X[tr], y_reg[tr])
     p_te = m_val.predict_proba(X[te])[:, 1]
     auc = roc_auc_score(y_reg[te], p_te)
@@ -195,7 +180,6 @@ def main() -> None:
     print(f'      학생 단위 AUC {auc:.3f} | 회차별 신청 인원 오차 평균 {mae:.1f}명 '
           f'(평균 신청률만 쓰면 {base_mae:.1f}명)')
 
-    # ---- 3. 최종 모델 --------------------------------------------------------
     print('[3/5] 최종 모델 학습 (진행된 전체 회차)')
     m_reg = fit(X, y_reg)
     reg_mask = cand.registered == 1
@@ -206,7 +190,6 @@ def main() -> None:
     coef = dict(zip(cols, m_reg.coef_[0]))
     effects = [(k, LABELS[k], coef[k], float(np.exp(coef[k]))) for k in LABELS if k in coef]
 
-    # ---- 4. 회차별 요인 분해 --------------------------------------------------
     print('[4/5] 회차별 요인 분해')
     p_now = m_reg.predict_proba(X)[:, 1]
     factor_rows = []
@@ -220,7 +203,6 @@ def main() -> None:
         for sid, r in g.iterrows():
             factor_rows.append((sid, key, label, int(r.aff), r.now, r.wo, r.wo - r.now))
 
-    # ---- 5. 시간대 시뮬레이션 -------------------------------------------------
     print('[5/5] 후보 시간대별 예상 인원')
     whatif = whatif.rename(columns={'slot_date': 'slot_date_'})
     w = whatif.assign(registered=0, attended=0)
@@ -233,7 +215,7 @@ def main() -> None:
         eligible=('student_no', 'size'), conflict_rate=('class_conflict', 'mean'),
         near_exam=('near_exam', 'max'), reg=('pr', 'sum'), att=('pa', 'sum')).reset_index()
 
-    # 예정 회차도 현재 일정 기준 요인 분해 (아직 결과가 없으므로 후보 시간대 중 현재 칸 사용)
+    # 예정 회차는 현재 일정에 해당하는 후보 칸으로 요인을 분해한다.
     sched_ids = set(whatif.loc[whatif.actual_registered.isna(), 'session_id'])
     cur = (whatif.is_current == 1) & whatif.session_id.isin(sched_ids)
     if cur.any():
@@ -249,16 +231,15 @@ def main() -> None:
             for sid, r in g.iterrows():
                 factor_rows.append((sid, key, label, int(r.aff), r.now, r.wo, r.wo - r.now))
 
-    # ---- 저장 ----------------------------------------------------------------
     note = (f'신청 logit 로지스틱 회귀(L2, C=5). 특성 {len(cols)}개(학년·집단·유형×학년·프로그램 고정효과 포함). '
             f'검증: {a.train_until} 이전 학습 → 이후 회차 평가. 평균 신청률 기준선 오차 {base_mae:.1f}명')
     sql = ['BEGIN;',
            insert_rows('pbl3.p2_model_run',
                        ['model_name', 'train_until', 'n_train', 'n_test', 'test_auc',
                         'test_session_mae', 'test_session_mape', 'note'],
-                       [('logistic_registration_v1', a.train_until, int(tr.sum()), int(te.sum()),
+                         [('logistic_registration_v2', a.train_until, int(tr.sum()), int(te.sum()),
                          auc, mae, mape, note)]),
-           "CREATE TEMP TABLE _run ON COMMIT DROP AS SELECT max(run_id) AS run_id FROM pbl3.p2_model_run;"]
+           "CREATE TEMP TABLE _run ON COMMIT DROP AS SELECT currval(pg_get_serial_sequence('pbl3.p2_model_run','run_id')) AS run_id;"]
     sql.append(insert_rows('_eff', ['feature', 'label', 'coef', 'odds_ratio'], effects)
                .replace('INSERT INTO _eff', 'CREATE TEMP TABLE _eff (feature text, label text, coef numeric, odds_ratio numeric) ON COMMIT DROP;\nINSERT INTO _eff'))
     sql.append('INSERT INTO pbl3.p2_effect SELECT r.run_id, e.* FROM _eff e CROSS JOIN _run r;')
@@ -279,7 +260,6 @@ def main() -> None:
     psql(a.db, '-f', str(sql_path))
     print(f'      저장 완료: pbl3.p2_model_run / p2_effect / p2_session_factor / p2_slot_forecast')
 
-    # ---- 요약 출력 -----------------------------------------------------------
     print('\n===== 주요 효과 (승산비: 1보다 작으면 신청 확률 감소) =====')
     for k, label, c, orr in effects[:12]:
         print(f'  {label:34s} 계수 {c:+.2f}  승산비 {orr:.2f}')

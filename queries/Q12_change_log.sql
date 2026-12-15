@@ -1,25 +1,8 @@
 \encoding UTF8
--- Q12_change_log.sql | 대상별 변경 이력과 대상·작업 유형별 로그 건수 조회.
--- 담당: 서우진
+-- 대상별 변경 이력과 대상·작업 유형별 로그 건수 조회.
 -- q12_target_type: 대상 테이블명(기본 student)
 -- q12_target_id: 대상 PK 또는 ALL(기본 20230001)
--- 처리자·변경 전후 값·처리일시를 확인한다. CREATE의 이전 값은 NULL이다.
--- 예상 결과(초기 데이터 기준)
---   [1] 3행
---     2026-07-19 11:00  UPDATE  90000001 가상관리자한별
---        {"cumulative_mileage": 0} → {"cumulative_mileage": 60}     사유: 마일리지 신청 N 승인 반영 (SW 가치확산 활동 입상)
---     2026-09-02 09:00  UPDATE  90000002 가상관리자다온
---        {"phone_number": "000-0000-0001"} → {"phone_number": "000-0000-9001"}  사유: 변경 요청 1 승인 반영
---     2026-10-15 13:10  UPDATE  90000001 가상관리자한별
---        {"cumulative_mileage": 60} → {"cumulative_mileage": 310}   사유: 마일리지 신청 N 승인 반영 (TOPCIT)
---   [2] 전체 305건 (reset 직후)
---     expenditure                  CREATE 42 / APPROVE 19 / REJECT 9        소계 70
---     initial_budget               APPROVE 14                               소계 14
---     mileage_application          CREATE 84 / APPROVE 35 / REJECT 19 / CANCEL 15 / REVOKE 4   소계 157
---     student                      UPDATE 43 (학생정보 승인 4 + 마일리지 승인 35 + 회수 4)
---     student_info_change_request  CREATE 10 / APPROVE 4 / REJECT 3         소계 17
---     topcit_score                 UPDATE 4
---     (마일리지 APPROVE 35 = 현재 승인 31 + 승인 후 회수된 4)
+-- CREATE의 변경 전 값은 NULL이다.
 
 \if :{?q12_target_type}
 \else

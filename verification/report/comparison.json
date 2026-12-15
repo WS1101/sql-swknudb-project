@@ -1,0 +1,9 @@
+{
+  "common_checks": 483,
+  "common_failures_before": 93,
+  "common_failures_after": 0,
+  "current_passed": 534,
+  "current_failed": 0,
+  "baseline_passed": 390,
+  "baseline_failed": 93
+}

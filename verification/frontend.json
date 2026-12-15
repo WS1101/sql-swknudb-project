@@ -1,0 +1,78 @@
+{
+  "checks": [
+    {
+      "name": "syntax:budget.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:satisfaction.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:schedule.js",
+      "passed": true
+    },
+    {
+      "name": "syntax:student.js",
+      "passed": true
+    },
+    {
+      "name": "asset:style.css",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/satisfaction.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/schedule.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/budget.js",
+      "passed": true
+    },
+    {
+      "name": "asset:tabs/student.js",
+      "passed": true
+    },
+    {
+      "name": "asset:style.css",
+      "passed": true
+    },
+    {
+      "name": "json:budget.json",
+      "passed": true
+    },
+    {
+      "name": "json:satisfaction.json",
+      "passed": true
+    },
+    {
+      "name": "json:schedule.json",
+      "passed": true
+    },
+    {
+      "name": "json:students.json",
+      "passed": true
+    },
+    {
+      "name": "export:budget",
+      "passed": true
+    },
+    {
+      "name": "export:students",
+      "passed": true
+    },
+    {
+      "name": "export:schedule",
+      "passed": true
+    },
+    {
+      "name": "student:form_html_injection",
+      "passed": true
+    }
+  ],
+  "passed": 18,
+  "failed": 0
+}

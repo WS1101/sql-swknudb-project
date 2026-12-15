@@ -1,0 +1,314 @@
+DROP SCHEMA
+DROP SCHEMA
+CREATE SCHEMA
+CREATE EXTENSION
+CREATE TABLE
+COMMENT
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+COMMENT
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE SCHEMA
+COMMENT
+CREATE VIEW
+COMMENT
+CREATE VIEW
+COMMENT
+CREATE VIEW
+COMMENT
+DO
+REVOKE
+REVOKE
+GRANT
+GRANT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+INSERT 0 33
+INSERT 0 35
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+BEGIN
+SET
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+COMMIT
+SET
+DO
+       entity        | row_count 
+---------------------+-----------
+ admin               |         3
+ app_user            |        35
+ attachment          |        80
+ budget_project      |         2
+ change_log          |       305
+ expenditure         |        42
+ initial_budget      |        14
+ mileage_application |        84
+ professor           |         4
+ program             |        10
+ student             |        32
+ survey              |         6
+ survey_detail       |       522
+ survey_question     |        24
+ survey_response     |       132
+ topcit_exam_round   |         4
+ topcit_score        |       110
+(17 rows)
+
+Seed verification passed.
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/reset.sql:26: NOTICE:  drop cascades to 3 other objects
+DETAIL:  drop cascades to view analytics.v_survey_response_final
+drop cascades to view analytics.v_satisfaction_summary
+drop cascades to view analytics.v_student_features
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/.local/baseline-source/reset.sql:27: NOTICE:  drop cascades to 53 other objects
+DETAIL:  drop cascades to extension pgcrypto
+drop cascades to table app_user
+drop cascades to table admin
+drop cascades to table role
+drop cascades to table permission
+drop cascades to table role_permission
+drop cascades to table user_role
+drop cascades to table change_log
+drop cascades to function fn_block_change_log_modify()
+drop cascades to table college
+drop cascades to table campus
+drop cascades to table department
+drop cascades to table professor
+drop cascades to table budget_item
+drop cascades to table expenditure_subject_type
+drop cascades to table academic_term
+drop cascades to table program_type
+drop cascades to table survey_question_category
+drop cascades to table student
+drop cascades to table student_info_change_request
+drop cascades to table topcit_exam_round
+drop cascades to table topcit_score
+drop cascades to function fn_topcit_score_fill_snapshot()
+drop cascades to table topcit_mileage_criteria
+drop cascades to table program
+drop cascades to table mileage_criteria
+drop cascades to table mileage_application
+drop cascades to table attachment
+drop cascades to table budget_project
+drop cascades to table initial_budget
+drop cascades to table expenditure
+drop cascades to table survey
+drop cascades to table survey_question
+drop cascades to table survey_response
+drop cascades to table survey_response_detail
+drop cascades to function fn_survey_response_fill_snapshot()
+drop cascades to function fn_survey_detail_validate()
+drop cascades to function fn_survey_response_check_complete()
+drop cascades to function fn_write_change_log(text,text,text,jsonb,jsonb,text,text,timestamp with time zone)
+drop cascades to function fn_assert_admin(text)
+drop cascades to function fn_assert_permission(text,text)
+drop cascades to function fn_create_student_info_change_request(text,text,text,timestamp with time zone)
+drop cascades to function fn_approve_student_info_change(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_reject_student_info_change(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_approve_mileage_application(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_reject_mileage_application(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_create_mileage_application(text,text,text,text,integer,bigint,text,text,timestamp with time zone)
+drop cascades to function fn_revoke_mileage_application(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_cancel_mileage_application(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_create_expenditure(integer,integer,date,text,text,bigint,text,text,integer,timestamp with time zone)
+drop cascades to function fn_confirm_initial_budget(integer,integer,text,text,timestamp with time zone)
+drop cascades to function fn_approve_expenditure(bigint,text,text,timestamp with time zone)
+drop cascades to function fn_reject_expenditure(bigint,text,text,timestamp with time zone)

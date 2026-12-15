@@ -1,0 +1,21 @@
+{
+  "input_csv_identical": true,
+  "metrics_coefficients_forecasts_identical": true,
+  "inputs_sha256": {
+    "candidate.csv": "6b79fabf7d1f81e887cf08634251a0b53bcc6d7aa7202b3218f28e3122ffd2fe",
+    "whatif.csv": "fdf06157a62f0119f4620c88bc16309fa4e519f15512c110db39b2b89901e0be"
+  },
+  "first_result_hashes": {
+    "p2_model_run": "5b3f3ddb5a39926ec5e77be330ca70be",
+    "p2_effect": "4b8c8e8742a873042eda8a9080d20070",
+    "p2_session_factor": "47f7820720c428ec045b71446391370f",
+    "p2_slot_forecast": "7ee37a3d2703a7218d404db11caf9fcb"
+  },
+  "second_result_hashes": {
+    "p2_model_run": "5b3f3ddb5a39926ec5e77be330ca70be",
+    "p2_effect": "4b8c8e8742a873042eda8a9080d20070",
+    "p2_session_factor": "47f7820720c428ec045b71446391370f",
+    "p2_slot_forecast": "7ee37a3d2703a7218d404db11caf9fcb"
+  },
+  "model_source_sha256": "a12bf7e203d51e98b0c9312afdba9778dd1eb7b9f74ce7d9d9fe0db053684b95"
+}

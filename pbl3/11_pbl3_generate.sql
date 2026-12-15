@@ -1,25 +1,16 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 11_pbl3_generate.sql : PBL3 가상 데이터 생성기
--- 담당: 서우진
---
--- 생성 방식
---   - 학생마다 보이지 않는 "적극성"(표준정규 분포)을 두고, 신청·출석·응답·만족도가 이 값과
---     회차 조건(수업 충돌, 시험기간, 캠퍼스, 시간대…)에서 확률적으로 나오게 한다.
---   - 효과 크기는 pbl3_truth.coef 한 곳에만 적고, 생성기는 그 값을 읽어서 쓴다.
---     → 모델이 추정한 효과를 이 표와 비교하면 "정답을 얼마나 복원했는가"를 채점할 수 있다.
---   - 난수는 md5 해시 기반이라 몇 번을 실행해도 같은 데이터가 나온다.
---   - 회차는 날짜 순서대로 생성한다. 직전 회차의 만족도가 다음 회차 신청에 영향을 주기 때문.
--- 기준일: 2026-11-23. 이후 회차는 SCHEDULED로 남겨 예측·추천 시연에 쓴다.
+-- PBL3 가상 데이터 생성기
+-- 학생의 잠재 적극성과 회차 조건으로 신청·출석·설문을 생성한다. 계수는 pbl3_truth.coef에 둔다.
+-- md5 기반 난수로 재현하며, 이전 만족도가 다음 신청에 반영되도록 날짜 순으로 생성한다.
+-- 기준일 2026-11-23 이후 회차는 예측용 SCHEDULED로 남긴다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;
 
 INSERT INTO pbl3.generation_meta (as_of_date, generator_ver) VALUES (DATE '2026-11-23', 'v2');
 
--- =====================================================================
 -- 0. 정답 계수
--- =====================================================================
 INSERT INTO pbl3_truth.coef VALUES (
     -3.55,  -- reg_intercept
      0.90,  -- reg_engagement
@@ -73,9 +64,7 @@ INSERT INTO pbl3_truth.type_grade_affinity VALUES
     ('MENTORING', 1,  0.60), ('MENTORING', 2,  0.00), ('MENTORING', 3, -0.20), ('MENTORING', 4, -0.30),
     ('CAREER',    1, -0.80), ('CAREER',    2, -0.30), ('CAREER',    3,  0.40), ('CAREER',    4,  0.70);
 
--- =====================================================================
 -- 1. 기준정보
--- =====================================================================
 INSERT INTO pbl3.campus VALUES
     ('P3_CA', '천안캠퍼스'),
     ('P3_SG', '신관캠퍼스');
@@ -123,9 +112,7 @@ INSERT INTO pbl3.budget_item VALUES
     ('INSTRUCTOR_FEE', '강사료'), ('CATERING', '다과·식비'), ('VENUE', '장소 대관'),
     ('MATERIAL', '재료·교재비'), ('PRIZE', '시상금'), ('PLATFORM', '온라인 플랫폼');
 
--- =====================================================================
 -- 2. 학생 (입학연도 2022~2026, 학과·연도별 인원은 정규분포)
--- =====================================================================
 WITH dept AS (
     SELECT dept_code, row_number() OVER (ORDER BY dept_code) AS di, campus_code, track_type
       FROM pbl3.department
@@ -144,7 +131,7 @@ SELECT 'P3' || y || lpad(di::TEXT, 2, '0')
        dept_code, NULL, 'ENROLLED', admission_type, make_date(y, 3, 2), TRUE
   FROM cohort CROSS JOIN LATERAL generate_series(1, n) seq;
 
--- 적극성: 표준정규 + 학과 차이(작게) + 신관캠 편입생 불이익(숨은 소외 집단)
+-- 적극성은 표준정규에 학과·신관캠 편입생 효과를 더한다.
 INSERT INTO pbl3_truth.student_latent (student_no, engagement, is_fading, fade_start)
 SELECT s.student_no,
        round((pbl3_truth.fn_n('eng:' || s.student_no)
@@ -222,10 +209,8 @@ UPDATE pbl3.student s SET sms_opt_in = FALSE
   FROM pbl3.student_info_change_request r
  WHERE r.student_no = s.student_no AND r.field_name = 'sms_opt_in' AND r.new_value = 'false';
 
--- =====================================================================
 -- 3. 전공 수업 시간표 (학과·학년·학기마다 다르게)
 --    90분 블록 5개: 09:00 10:30 13:00 14:30 16:00. 저학년일수록 수업이 많다.
--- =====================================================================
 INSERT INTO pbl3.course_timetable (dept_code, grade, term_id, weekday_iso, start_time, end_time, course_label)
 SELECT d.dept_code, g, t.term_id, wd, b.start_time, b.start_time + INTERVAL '90 minutes',
        d.dept_name || ' ' || g || '학년 전공'
@@ -240,10 +225,8 @@ SELECT d.dept_code, g, t.term_id, wd, b.start_time, b.start_time + INTERVAL '90 
          + 0.20 * (pbl3_truth.fn_u('tt_dept:' || d.dept_code || ':' || g) - 0.5)
          + CASE WHEN wd = 5 THEN -0.15 ELSE 0 END;
 
--- =====================================================================
 -- 4. 프로그램 카탈로그 (2년치 35개 시리즈)
 --    quality / appeal 이 NULL이면 정규분포로 생성, 값이 있으면 시연용으로 의도한 값
--- =====================================================================
 CREATE TEMP TABLE catalog (
     ord INT, program_name TEXT, type_code TEXT, series_key TEXT, first_date DATE, n_sessions INT,
     interval_days INT, start_time TIME, duration_min INT, campus_code TEXT, delivery_mode TEXT,
@@ -314,8 +297,7 @@ SELECT p.program_id,
        c.story
   FROM catalog c JOIN pbl3.program p ON p.program_name = c.program_name;
 
--- 회차: 기본 일정 + 약 20% 회차는 다른 시간으로 변경(실제 일정 변경처럼)
---   같은 프로그램 안에서도 시간이 달라지므로, 프로그램 자체 효과와 시간 효과를 분리해 볼 수 있다
+-- 프로그램 효과와 시간 효과를 분리할 수 있도록 약 20% 회차의 시간을 바꾼다.
 WITH base AS (
     SELECT c.*, p.program_id, sn,
            c.first_date + (sn - 1) * c.interval_days AS d0,
@@ -372,10 +354,8 @@ SELECT v.survey_id, q.cat, q.ord, q.txt, q.qtype, CASE WHEN q.qtype = 'SCALE' TH
     (5, 'SCHEDULE',   '진행 요일과 시간이 참여하기에 적절했다', 'SCALE'),
     (6, 'COMMENT',    '개선할 점이나 바라는 점을 적어 주세요', 'TEXT')) q(ord, cat, txt, qtype);
 
--- =====================================================================
 -- 5. 회차별 신청·출석·만족도 (날짜 순서대로)
--- =====================================================================
--- 회차 × 재학생 후보 특성을 한 번에 계산 (루프 안에서 회차마다 다시 계산하지 않도록)
+-- 회차별 반복 계산을 피하도록 후보 특성을 미리 계산한다.
 CREATE TEMP TABLE cand ON COMMIT DROP AS
 SELECT s.session_id, st.student_no, g.grade_at,
        l.engagement - CASE WHEN l.is_fading AND s.session_date >= l.fade_start
@@ -434,8 +414,7 @@ BEGIN
           JOIN pbl3.survey_question q ON q.question_id = d.question_id AND q.category_code = 'CONTENT'
          WHERE sv.session_id = v_prev_id;
 
-        -- 신청·출석 (후보 특성은 cand에 미리 계산되어 있다)
-        --   정원이 차면 먼저 신청한 순서대로 마감 (선착순)
+        -- 신청일 순으로 정원을 채운다.
         INSERT INTO pbl3.program_participant (session_id, student_no, attendance_status, registered_at, attended_at)
         SELECT r.session_id, f.student_no, f.status, f.registered_at, f.attended_at
           FROM (
@@ -593,9 +572,7 @@ $$;
 
 CALL pbl3_truth.sp_generate_participation();
 
--- =====================================================================
 -- 6. 프로그램 지출 (회차 단위, 금액은 로그정규 분포)
--- =====================================================================
 WITH att AS (
     SELECT s.session_id, s.program_id, s.session_no, s.session_date, s.delivery_mode,
            p.program_type_code, p.program_name, p.organizer,

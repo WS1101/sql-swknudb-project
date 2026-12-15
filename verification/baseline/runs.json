@@ -1,0 +1,133 @@
+{
+  "database": "hardening_d705b20d3d46",
+  "runs": [
+    {
+      "name": "reset",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.8737427999731153,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "legacy_tests",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.48770909989252687,
+      "table_pass": 154,
+      "notice_pass": 31
+    },
+    {
+      "name": "queries",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.12365859979763627,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D1_common_student",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.10493849986232817,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D2_topcit_mileage",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.10398490005172789,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D3_budget_survey",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.2186503999400884,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D4_access",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.09528900007717311,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_pbl3",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 26.23708839993924,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_public_independence",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.9555577000137419,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "participation_model",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 12.535950800171122,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_budget",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.12502879998646677,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_students",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.2836676000151783,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_schedule",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.2493926000315696,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "frontend",
+      "exit_code": 1,
+      "failed_assertions": true,
+      "seconds": 0.0971705000847578,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "hardening",
+      "exit_code": 1,
+      "failed_assertions": true,
+      "seconds": 25.158145499881357,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "source_inventory",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.7119870001915842,
+      "table_pass": 0,
+      "notice_pass": 0
+    }
+  ]
+}

@@ -1,14 +1,7 @@
 \encoding UTF8
 \set ON_ERROR_STOP on
--- 16_pbl3_student_activity.sql : 학생 활동 조회 (사업단 자문 요청)
---   "학번을 치면 학기별로 얼마나 참여했고 마일리지를 얼마나 쌓았는지 그래프로"
---   새 테이블 없이 기존 출석·회차·학기·마일리지 기준으로 계산하는 뷰
---
---   v_student_term_activity  학생 × 학기: 출석 회차, 참여 프로그램, 노쇼, 예상 적립 마일리지
---
--- 마일리지: pbl3에는 마일리지 신청·승인 기록이 없으므로
---   "프로그램에 처음 출석한 학기에 그 프로그램의 참여 마일리지를 1회 적립"으로 추정한다.
---   실제 운영에서는 public.mileage_application(APPROVED)으로 바꾼다.
+-- 학생·학기별 활동 조회. 승인 기록이 없는 pbl3의 마일리지는 추정값이다.
+-- 프로그램별 첫 출석 학기에 참여 마일리지를 1회 적립한 것으로 계산한다.
 
 BEGIN;
 SET LOCAL search_path = pbl3, public;

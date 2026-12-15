@@ -1,5 +1,4 @@
--- T11_rollback.sql | 승인 처리 도중 오류가 생겼을 때 상태와 변경 로그가 함께 롤백되는지 검사.
--- 담당: 서우진
+-- 승인 처리 도중 오류가 생겼을 때 상태와 변경 로그가 함께 롤백되는지 검사.
 -- 테스트용 트리거로 로그 기록 오류를 발생시키고 부분 반영이 없는지 확인한다.
 
 \set ON_ERROR_STOP on
@@ -20,7 +19,6 @@ $f$ LANGUAGE plpgsql;
 CREATE TRIGGER tmp_t11_fail_log BEFORE INSERT ON change_log
     FOR EACH ROW EXECUTE FUNCTION tmp_t11_fail_log();
 
--- 준비: 학생 1, 모든 처리 권한을 가진 관리자 1, 프로그램 2, 예산 1
 INSERT INTO college (college_code, college_name) VALUES ('T11C', '테스트대학');
 INSERT INTO campus (campus_code, campus_name) VALUES ('T11P', '테스트캠퍼스');
 INSERT INTO department (dept_code, dept_name, college_code, campus_code, track_type)
@@ -76,8 +74,7 @@ BEGIN
     SELECT project_id INTO v_proj FROM budget_project WHERE project_name = 'T11 테스트 사업';
     SELECT budget_item_id INTO v_item FROM budget_item WHERE item_code = 'T11_ITEM';
 
-    -- (a-1) 마일리지 승인 중 실패
-    --   함수 순서: 신청 APPROVED → 학생 누적 +30 → 신청 APPROVE 로그 → 학생 UPDATE 로그(여기서 실패)
+    -- 마일리지 승인: 마지막 학생 UPDATE 로그에서 실패를 주입한다.
     app := fn_create_mileage_application('99911001', 'PROGRAM', '99911001', 'STUDENT_REQUEST',
                                          p1, NULL, 'PARTICIPATION');
     PERFORM set_config('t11.fail_target', 'student', true);
@@ -95,7 +92,7 @@ BEGIN
      WHERE target_type = 'mileage_application' AND target_id = app::text AND action_type = 'APPROVE';
     PERFORM pg_temp.t_check('4. 먼저 기록됐던 신청 APPROVE 로그도 취소 (0건)', n = 0, n || '건');
 
-    -- (a-2) 관리자 직권등록 중 승인 실패 — 바깥 함수(등록)까지 함께 취소
+    -- 직권등록의 승인 실패는 바깥 등록 함수까지 롤백해야 한다.
     PERFORM pg_temp.t_expect_error('5. 직권등록(등록+즉시 승인) 중 승인 단계 실패',
         format($q$SELECT fn_create_mileage_application('99911001', 'PROGRAM', %L, 'ADMIN_DIRECT',
                                                        %s, NULL, 'PARTICIPATION')$q$, '99911901', p2), 'P0001');
@@ -106,8 +103,7 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM mileage_application ma WHERE ma.application_id::text = l.target_id);
     PERFORM pg_temp.t_check('7. 존재하지 않는 신청을 가리키는 로그 0건 (CREATE 로그도 취소)', n = 0, n || '건');
 
-    -- (a-3) 학생정보 승인 중 실패
-    --   함수 순서: 학생 이메일 변경 → 요청 APPROVED → 요청 APPROVE 로그 → 학생 UPDATE 로그(실패)
+    -- 학생정보 승인: 마지막 학생 UPDATE 로그에서 실패를 주입한다.
     PERFORM set_config('t11.fail_target', '', true);
     req := fn_create_student_info_change_request('99911001', 'email', 't11.new@example.invalid');
     PERFORM set_config('t11.fail_target', 'student', true);
@@ -119,7 +115,7 @@ BEGIN
     PERFORM pg_temp.t_check('9. 요청 PENDING, 학생 이메일 원래 값 유지',
         v_txt = '요청=PENDING 이메일=t11@example.invalid', v_txt);
 
-    -- (b) 중간 단계 제약조건 위반: 잘못된 이메일 형식으로 승인
+    -- 잘못된 이메일로 승인 중 CHECK 위반을 유도한다.
     PERFORM set_config('t11.fail_target', '', true);
     PERFORM fn_reject_student_info_change(req, '99911901', '다음 테스트를 위해 정리');
     req := fn_create_student_info_change_request('99911001', 'email', 'invalid-email');
@@ -135,8 +131,7 @@ BEGIN
     PERFORM pg_temp.t_check('11. 요청 PENDING, 이메일 유지, 승인 로그 0건',
         v_txt = '요청=PENDING 이메일=t11@example.invalid 승인로그=0', v_txt);
 
-    -- (a-4) 지출 승인 중 실패
-    --   함수 순서: 지출 APPROVED → 지출 APPROVE 로그(실패)
+    -- 지출 승인: APPROVE 로그에서 실패를 주입한다.
     PERFORM fn_confirm_initial_budget(v_proj, v_item, '99911901');
     exp_id := fn_create_expenditure(v_proj, v_item, '2099-03-01', 'MAJOR', 'T11PROF',
                                     300000, 'T11 지출', '99911901');
@@ -151,7 +146,7 @@ BEGIN
     PERFORM pg_temp.t_check('13. 지출 PENDING 유지, 승인 합계 0 (잔액 그대로)',
         v_txt = '상태=PENDING 승인합계=0', v_txt);
 
-    -- 장애 해제 후 같은 처리를 다시 하면 정상 반영 → 데이터와 로그가 함께 남음
+    -- 장애 해제 후 재시도하면 데이터·로그가 함께 반영돼야 한다.
     PERFORM set_config('t11.fail_target', '', true);
     PERFORM fn_approve_mileage_application(app, '99911901');
     PERFORM fn_approve_expenditure(exp_id, '99911901');
@@ -171,7 +166,6 @@ BEGIN
         AND (SELECT count(*) = 1 FROM change_log WHERE target_type = 'expenditure'
                AND target_id = exp_id::text AND action_type = 'APPROVE'));
 
-    -- 16. 최종 일관성: 누적 마일리지 캐시 = 승인 합계
     PERFORM pg_temp.t_check('16. 누적 마일리지 캐시 = 승인 신청 합계',
         (SELECT s.cumulative_mileage = COALESCE(sum(ma.requested_mileage), 0)
            FROM student s

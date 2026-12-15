@@ -1,0 +1,2512 @@
+{
+  "tables": [
+    {
+      "schema": "pbl3",
+      "table": "academic_event",
+      "rows": 8,
+      "constraints": [
+        [
+          "academic_event_pkey",
+          "p",
+          "PRIMARY KEY (event_id)"
+        ],
+        [
+          "ck_nonblank_event_name",
+          "c",
+          "CHECK (((event_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_event_type",
+          "c",
+          "CHECK (((event_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_event_period",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ck_p3_event_type",
+          "c",
+          "CHECK (((event_type)::text = ANY ((ARRAY['MIDTERM'::character varying, 'FINAL'::character varying, 'OTHER'::character varying])::text[])))"
+        ],
+        [
+          "uq_p3_event",
+          "u",
+          "UNIQUE (event_name)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "academic_term",
+      "rows": 8,
+      "constraints": [
+        [
+          "academic_term_pkey",
+          "p",
+          "PRIMARY KEY (term_id)"
+        ],
+        [
+          "ck_nonblank_term_code",
+          "c",
+          "CHECK (((term_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_term_code",
+          "c",
+          "CHECK (((term_code)::text = ANY ((ARRAY['1'::character varying, 'S'::character varying, '2'::character varying, 'W'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_term_period",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ex_p3_term_no_overlap",
+          "x",
+          "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
+        ],
+        [
+          "uq_p3_term_year_code",
+          "u",
+          "UNIQUE (term_year, term_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "budget_item",
+      "rows": 6,
+      "constraints": [
+        [
+          "budget_item_pkey",
+          "p",
+          "PRIMARY KEY (item_code)"
+        ],
+        [
+          "ck_nonblank_item_code",
+          "c",
+          "CHECK (((item_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_item_name",
+          "c",
+          "CHECK (((item_name)::text ~ '[^[:space:]]'::text))"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "campus",
+      "rows": 2,
+      "constraints": [
+        [
+          "campus_pkey",
+          "p",
+          "PRIMARY KEY (campus_code)"
+        ],
+        [
+          "ck_nonblank_campus_code",
+          "c",
+          "CHECK (((campus_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_campus_name",
+          "c",
+          "CHECK (((campus_name)::text ~ '[^[:space:]]'::text))"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "course_timetable",
+      "rows": 1268,
+      "constraints": [
+        [
+          "ck_nonblank_course_label",
+          "c",
+          "CHECK (((course_label)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code",
+          "c",
+          "CHECK (((dept_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_course_grade",
+          "c",
+          "CHECK (((grade >= 1) AND (grade <= 4)))"
+        ],
+        [
+          "ck_p3_course_time",
+          "c",
+          "CHECK ((end_time > start_time))"
+        ],
+        [
+          "ck_p3_course_weekday",
+          "c",
+          "CHECK (((weekday_iso >= 1) AND (weekday_iso <= 7)))"
+        ],
+        [
+          "course_timetable_pkey",
+          "p",
+          "PRIMARY KEY (course_id)"
+        ],
+        [
+          "fk_p3_course_dept",
+          "f",
+          "FOREIGN KEY (dept_code) REFERENCES pbl3.department(dept_code)"
+        ],
+        [
+          "fk_p3_course_term",
+          "f",
+          "FOREIGN KEY (term_id) REFERENCES pbl3.academic_term(term_id)"
+        ],
+        [
+          "uq_p3_course_slot",
+          "u",
+          "UNIQUE (dept_code, grade, term_id, weekday_iso, start_time)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "department",
+      "rows": 8,
+      "constraints": [
+        [
+          "ck_nonblank_campus_code",
+          "c",
+          "CHECK (((campus_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code",
+          "c",
+          "CHECK (((dept_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_name",
+          "c",
+          "CHECK (((dept_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_department_track",
+          "c",
+          "CHECK ((track_type = ANY (ARRAY['ENG'::bpchar, 'DAI'::bpchar])))"
+        ],
+        [
+          "department_pkey",
+          "p",
+          "PRIMARY KEY (dept_code)"
+        ],
+        [
+          "fk_p3_department_campus",
+          "f",
+          "FOREIGN KEY (campus_code) REFERENCES pbl3.campus(campus_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "expenditure",
+      "rows": 417,
+      "constraints": [
+        [
+          "ck_nonblank_budget_item_code",
+          "c",
+          "CHECK (((budget_item_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_description",
+          "c",
+          "CHECK (((description)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_exp_amount",
+          "c",
+          "CHECK ((amount > 0))"
+        ],
+        [
+          "ck_p3_exp_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[])))"
+        ],
+        [
+          "expenditure_pkey",
+          "p",
+          "PRIMARY KEY (expenditure_id)"
+        ],
+        [
+          "fk_p3_exp_item",
+          "f",
+          "FOREIGN KEY (budget_item_code) REFERENCES pbl3.budget_item(item_code)"
+        ],
+        [
+          "fk_p3_exp_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES pbl3.program(program_id)"
+        ],
+        [
+          "fk_p3_exp_session",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ],
+        [
+          "fk_p3_exp_session_program",
+          "f",
+          "FOREIGN KEY (session_id, program_id) REFERENCES pbl3.program_session(session_id, program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "generation_meta",
+      "rows": 1,
+      "constraints": [
+        [
+          "ck_nonblank_generator_ver",
+          "c",
+          "CHECK (((generator_ver)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_meta_singleton",
+          "c",
+          "CHECK (singleton)"
+        ],
+        [
+          "pk_p3_meta",
+          "p",
+          "PRIMARY KEY (singleton)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "mileage_criteria",
+      "rows": 35,
+      "constraints": [
+        [
+          "ck_p3_mc_positive",
+          "c",
+          "CHECK ((((participation_mileage IS NULL) OR (participation_mileage >= 0)) AND ((award_mileage IS NULL) OR (award_mileage >= 0))))"
+        ],
+        [
+          "ck_p3_mc_value",
+          "c",
+          "CHECK (((participation_mileage IS NOT NULL) OR (award_mileage IS NOT NULL)))"
+        ],
+        [
+          "fk_p3_mc_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES pbl3.program(program_id)"
+        ],
+        [
+          "mileage_criteria_pkey",
+          "p",
+          "PRIMARY KEY (program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "p2_effect",
+      "rows": 34,
+      "constraints": [
+        [
+          "ck_nonblank_feature",
+          "c",
+          "CHECK (((feature)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_label",
+          "c",
+          "CHECK (((label)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "p2_effect_run_id_fkey",
+          "f",
+          "FOREIGN KEY (run_id) REFERENCES pbl3.p2_model_run(run_id)"
+        ],
+        [
+          "pk_p2_effect",
+          "p",
+          "PRIMARY KEY (run_id, feature)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "p2_model_run",
+      "rows": 2,
+      "constraints": [
+        [
+          "ck_nonblank_model_name",
+          "c",
+          "CHECK (((model_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "p2_model_run_pkey",
+          "p",
+          "PRIMARY KEY (run_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "p2_session_factor",
+      "rows": 2576,
+      "constraints": [
+        [
+          "ck_nonblank_factor",
+          "c",
+          "CHECK (((factor)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_label",
+          "c",
+          "CHECK (((label)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "p2_session_factor_run_id_fkey",
+          "f",
+          "FOREIGN KEY (run_id) REFERENCES pbl3.p2_model_run(run_id)"
+        ],
+        [
+          "p2_session_factor_session_id_fkey",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ],
+        [
+          "pk_p2_session_factor",
+          "p",
+          "PRIMARY KEY (run_id, session_id, factor)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "p2_slot_forecast",
+      "rows": 500,
+      "constraints": [
+        [
+          "p2_slot_forecast_run_id_fkey",
+          "f",
+          "FOREIGN KEY (run_id) REFERENCES pbl3.p2_model_run(run_id)"
+        ],
+        [
+          "p2_slot_forecast_session_id_fkey",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ],
+        [
+          "pk_p2_slot_forecast",
+          "p",
+          "PRIMARY KEY (run_id, session_id, weekday_iso, start_time)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "p2_whatif_target",
+      "rows": 10,
+      "constraints": [
+        [
+          "ck_nonblank_reason",
+          "c",
+          "CHECK (((reason)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "p2_whatif_target_pkey",
+          "p",
+          "PRIMARY KEY (session_id)"
+        ],
+        [
+          "p2_whatif_target_session_id_fkey",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "participation_coverage",
+      "rows": 1,
+      "constraints": [
+        [
+          "ck_nonblank_data_source",
+          "c",
+          "CHECK ((data_source ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_evidence",
+          "c",
+          "CHECK ((evidence ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "participation_coverage_check",
+          "c",
+          "CHECK ((observed_from <= observed_through))"
+        ],
+        [
+          "participation_coverage_data_source_check",
+          "c",
+          "CHECK ((data_source = 'pbl3'::text))"
+        ],
+        [
+          "participation_coverage_pkey",
+          "p",
+          "PRIMARY KEY (data_source)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "program",
+      "rows": 35,
+      "constraints": [
+        [
+          "ck_nonblank_program_name",
+          "c",
+          "CHECK (((program_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_program_type_code",
+          "c",
+          "CHECK (((program_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_series_key",
+          "c",
+          "CHECK (((series_key)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_program_capacity",
+          "c",
+          "CHECK (((capacity IS NULL) OR (capacity > 0)))"
+        ],
+        [
+          "fk_p3_program_type",
+          "f",
+          "FOREIGN KEY (program_type_code) REFERENCES pbl3.program_type(program_type_code)"
+        ],
+        [
+          "program_pkey",
+          "p",
+          "PRIMARY KEY (program_id)"
+        ],
+        [
+          "uq_p3_program_name",
+          "u",
+          "UNIQUE (program_name)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "program_participant",
+      "rows": 6759,
+      "constraints": [
+        [
+          "ck_nonblank_attendance_status",
+          "c",
+          "CHECK (((attendance_status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_participant_attended",
+          "c",
+          "CHECK ((((attendance_status)::text = 'ATTENDED'::text) = (attended_at IS NOT NULL)))"
+        ],
+        [
+          "ck_p3_participant_status",
+          "c",
+          "CHECK (((attendance_status)::text = ANY ((ARRAY['REGISTERED'::character varying, 'ATTENDED'::character varying, 'NO_SHOW'::character varying, 'CANCELLED'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_participant_time",
+          "c",
+          "CHECK (((attended_at IS NULL) OR (attended_at >= registered_at)))"
+        ],
+        [
+          "fk_p3_participant_session",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ],
+        [
+          "fk_p3_participant_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES pbl3.student(student_no)"
+        ],
+        [
+          "pk_p3_participant",
+          "p",
+          "PRIMARY KEY (session_id, student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "program_session",
+      "rows": 184,
+      "constraints": [
+        [
+          "ck_nonblank_delivery_mode",
+          "c",
+          "CHECK (((delivery_mode)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_location_name",
+          "c",
+          "CHECK (((location_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_session_status",
+          "c",
+          "CHECK (((session_status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_session_campus",
+          "c",
+          "CHECK ((((delivery_mode)::text = 'ONLINE'::text) = (campus_code IS NULL)))"
+        ],
+        [
+          "ck_p3_session_mode",
+          "c",
+          "CHECK (((delivery_mode)::text = ANY ((ARRAY['OFFLINE'::character varying, 'ONLINE'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_session_no",
+          "c",
+          "CHECK ((session_no >= 1))"
+        ],
+        [
+          "ck_p3_session_status",
+          "c",
+          "CHECK (((session_status)::text = ANY ((ARRAY['COMPLETED'::character varying, 'SCHEDULED'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_session_time",
+          "c",
+          "CHECK ((end_time > start_time))"
+        ],
+        [
+          "fk_p3_session_campus",
+          "f",
+          "FOREIGN KEY (campus_code) REFERENCES pbl3.campus(campus_code)"
+        ],
+        [
+          "fk_p3_session_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES pbl3.program(program_id)"
+        ],
+        [
+          "program_session_pkey",
+          "p",
+          "PRIMARY KEY (session_id)"
+        ],
+        [
+          "uq_p3_session",
+          "u",
+          "UNIQUE (program_id, session_no)"
+        ],
+        [
+          "uq_p3_session_program",
+          "u",
+          "UNIQUE (session_id, program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "program_type",
+      "rows": 6,
+      "constraints": [
+        [
+          "ck_nonblank_program_type_code",
+          "c",
+          "CHECK (((program_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_program_type_name",
+          "c",
+          "CHECK (((program_type_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "program_type_pkey",
+          "p",
+          "PRIMARY KEY (program_type_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "student",
+      "rows": 1596,
+      "constraints": [
+        [
+          "ck_nonblank_admission_type",
+          "c",
+          "CHECK (((admission_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code",
+          "c",
+          "CHECK (((dept_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_enrollment_status",
+          "c",
+          "CHECK (((enrollment_status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_student_admission",
+          "c",
+          "CHECK (((admission_type)::text = ANY ((ARRAY['NEW'::character varying, 'TRANSFER'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_student_change_pair",
+          "c",
+          "CHECK (((status_change_type IS NULL) = (status_change_date IS NULL)))"
+        ],
+        [
+          "ck_p3_student_grade",
+          "c",
+          "CHECK (((grade IS NULL) OR ((grade >= 1) AND (grade <= 4))))"
+        ],
+        [
+          "ck_p3_student_status",
+          "c",
+          "CHECK (((enrollment_status)::text = ANY ((ARRAY['ENROLLED'::character varying, 'ON_LEAVE'::character varying, 'GRADUATED'::character varying, 'WITHDRAWN'::character varying])::text[])))"
+        ],
+        [
+          "fk_p3_student_department",
+          "f",
+          "FOREIGN KEY (dept_code) REFERENCES pbl3.department(dept_code)"
+        ],
+        [
+          "student_pkey",
+          "p",
+          "PRIMARY KEY (student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "student_info_change_request",
+      "rows": 117,
+      "constraints": [
+        [
+          "ck_nonblank_field_name",
+          "c",
+          "CHECK (((field_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_new_value",
+          "c",
+          "CHECK (((new_value)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_sicr_field",
+          "c",
+          "CHECK (((field_name)::text = ANY ((ARRAY['phone_number'::character varying, 'email'::character varying, 'sms_opt_in'::character varying])::text[])))"
+        ],
+        [
+          "ck_p3_sicr_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[])))"
+        ],
+        [
+          "fk_p3_sicr_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES pbl3.student(student_no)"
+        ],
+        [
+          "student_info_change_request_pkey",
+          "p",
+          "PRIMARY KEY (request_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey",
+      "rows": 179,
+      "constraints": [
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_survey_name",
+          "c",
+          "CHECK (((survey_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_survey_period",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ck_p3_survey_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'OPEN'::character varying, 'CLOSED'::character varying])::text[])))"
+        ],
+        [
+          "fk_p3_survey_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES pbl3.program(program_id)"
+        ],
+        [
+          "fk_p3_survey_session",
+          "f",
+          "FOREIGN KEY (session_id) REFERENCES pbl3.program_session(session_id)"
+        ],
+        [
+          "fk_p3_survey_session_program",
+          "f",
+          "FOREIGN KEY (session_id, program_id) REFERENCES pbl3.program_session(session_id, program_id)"
+        ],
+        [
+          "survey_pkey",
+          "p",
+          "PRIMARY KEY (survey_id)"
+        ],
+        [
+          "uq_p3_survey_session",
+          "u",
+          "UNIQUE (session_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_insight_setting",
+      "rows": 1,
+      "constraints": [
+        [
+          "ck_nonblank_speed_mode",
+          "c",
+          "CHECK ((speed_mode ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "survey_insight_setting_absolute_seconds_check",
+          "c",
+          "CHECK (((absolute_seconds > (0)::double precision) AND (absolute_seconds < (600)::double precision)))"
+        ],
+        [
+          "survey_insight_setting_fast_penalty_check",
+          "c",
+          "CHECK (((fast_penalty >= 0) AND (fast_penalty <= 100)))"
+        ],
+        [
+          "survey_insight_setting_interaction_penalty_check",
+          "c",
+          "CHECK (((interaction_penalty >= 0) AND (interaction_penalty <= 100)))"
+        ],
+        [
+          "survey_insight_setting_min_cohort_check",
+          "c",
+          "CHECK ((min_cohort >= 2))"
+        ],
+        [
+          "survey_insight_setting_min_questions_check",
+          "c",
+          "CHECK ((min_questions >= 2))"
+        ],
+        [
+          "survey_insight_setting_pkey",
+          "p",
+          "PRIMARY KEY (setting_id)"
+        ],
+        [
+          "survey_insight_setting_relative_fraction_check",
+          "c",
+          "CHECK (((relative_fraction > (0)::double precision) AND (relative_fraction < (1)::double precision)))"
+        ],
+        [
+          "survey_insight_setting_relative_percentile_check",
+          "c",
+          "CHECK (((relative_percentile > (0)::double precision) AND (relative_percentile < (1)::double precision)))"
+        ],
+        [
+          "survey_insight_setting_setting_id_check",
+          "c",
+          "CHECK ((setting_id = 1))"
+        ],
+        [
+          "survey_insight_setting_speed_mode_check",
+          "c",
+          "CHECK ((speed_mode = ANY (ARRAY['absolute'::text, 'relative'::text, 'either'::text, 'both'::text])))"
+        ],
+        [
+          "survey_insight_setting_straight_penalty_check",
+          "c",
+          "CHECK (((straight_penalty >= 0) AND (straight_penalty <= 100)))"
+        ],
+        [
+          "survey_insight_setting_suspicious_below_check",
+          "c",
+          "CHECK (((suspicious_below >= 0) AND (suspicious_below <= 100)))"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_participation_setting",
+      "rows": 1,
+      "constraints": [
+        [
+          "survey_participation_setting_pkey",
+          "p",
+          "PRIMARY KEY (setting_id)"
+        ],
+        [
+          "survey_participation_setting_setting_id_check",
+          "c",
+          "CHECK ((setting_id = 1))"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_question",
+      "rows": 1074,
+      "constraints": [
+        [
+          "ck_nonblank_category_code",
+          "c",
+          "CHECK (((category_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_question_text",
+          "c",
+          "CHECK (((question_text)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_question_type",
+          "c",
+          "CHECK (((question_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_question_order",
+          "c",
+          "CHECK ((display_order > 0))"
+        ],
+        [
+          "ck_p3_question_scale",
+          "c",
+          "CHECK (((((question_type)::text = 'SCALE'::text) AND (scale_max IS NOT NULL) AND (scale_max = 5)) OR (((question_type)::text = 'TEXT'::text) AND (scale_max IS NULL))))"
+        ],
+        [
+          "ck_p3_question_type",
+          "c",
+          "CHECK (((question_type)::text = ANY ((ARRAY['SCALE'::character varying, 'TEXT'::character varying])::text[])))"
+        ],
+        [
+          "fk_p3_question_category",
+          "f",
+          "FOREIGN KEY (category_code) REFERENCES pbl3.survey_question_category(category_code)"
+        ],
+        [
+          "fk_p3_question_survey",
+          "f",
+          "FOREIGN KEY (survey_id) REFERENCES pbl3.survey(survey_id)"
+        ],
+        [
+          "survey_question_pkey",
+          "p",
+          "PRIMARY KEY (question_id)"
+        ],
+        [
+          "uq_p3_question_order",
+          "u",
+          "UNIQUE (survey_id, display_order)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_question_category",
+      "rows": 6,
+      "constraints": [
+        [
+          "ck_nonblank_category_code",
+          "c",
+          "CHECK (((category_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_category_name",
+          "c",
+          "CHECK (((category_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "survey_question_category_pkey",
+          "p",
+          "PRIMARY KEY (category_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_response",
+      "rows": 3921,
+      "constraints": [
+        [
+          "ck_nonblank_dept_code_at_response",
+          "c",
+          "CHECK (((dept_code_at_response)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_p3_response_grade",
+          "c",
+          "CHECK (((grade_at_response >= 1) AND (grade_at_response <= 4)))"
+        ],
+        [
+          "ck_p3_response_started",
+          "c",
+          "CHECK (((started_at IS NULL) OR (started_at < responded_at)))"
+        ],
+        [
+          "fk_p3_response_dept",
+          "f",
+          "FOREIGN KEY (dept_code_at_response) REFERENCES pbl3.department(dept_code)"
+        ],
+        [
+          "fk_p3_response_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES pbl3.student(student_no)"
+        ],
+        [
+          "fk_p3_response_survey",
+          "f",
+          "FOREIGN KEY (survey_id) REFERENCES pbl3.survey(survey_id)"
+        ],
+        [
+          "survey_response_pkey",
+          "p",
+          "PRIMARY KEY (response_id)"
+        ],
+        [
+          "trg_p3_check_complete",
+          "t",
+          "TRIGGER DEFERRABLE INITIALLY DEFERRED"
+        ],
+        [
+          "uq_p3_response",
+          "u",
+          "UNIQUE (survey_id, student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3",
+      "table": "survey_response_detail",
+      "rows": 20034,
+      "constraints": [
+        [
+          "ck_p3_detail_answer",
+          "c",
+          "CHECK ((((score IS NOT NULL) AND (text_answer IS NULL)) OR ((score IS NULL) AND (text_answer IS NOT NULL))))"
+        ],
+        [
+          "ck_p3_detail_score",
+          "c",
+          "CHECK (((score IS NULL) OR ((score >= 1) AND (score <= 5))))"
+        ],
+        [
+          "ck_p3_detail_text",
+          "c",
+          "CHECK (((text_answer IS NULL) OR ((text_answer)::text ~ '[^[:space:]]'::text)))"
+        ],
+        [
+          "fk_p3_detail_question",
+          "f",
+          "FOREIGN KEY (question_id) REFERENCES pbl3.survey_question(question_id)"
+        ],
+        [
+          "fk_p3_detail_response",
+          "f",
+          "FOREIGN KEY (response_id) REFERENCES pbl3.survey_response(response_id)"
+        ],
+        [
+          "pk_p3_detail",
+          "p",
+          "PRIMARY KEY (response_id, question_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3_truth",
+      "table": "attendee_satisfaction",
+      "rows": 5376,
+      "constraints": [
+        [
+          "fk_p3t_satisfaction_participant",
+          "f",
+          "FOREIGN KEY (session_id, student_no) REFERENCES pbl3.program_participant(session_id, student_no)"
+        ],
+        [
+          "pk_p3t_sat",
+          "p",
+          "PRIMARY KEY (session_id, student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3_truth",
+      "table": "coef",
+      "rows": 1,
+      "constraints": [
+        [
+          "ck_p3_coef_singleton",
+          "c",
+          "CHECK (singleton)"
+        ],
+        [
+          "pk_p3_coef",
+          "p",
+          "PRIMARY KEY (singleton)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3_truth",
+      "table": "program_latent",
+      "rows": 35,
+      "constraints": [
+        [
+          "fk_p3t_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES pbl3.program(program_id)"
+        ],
+        [
+          "program_latent_pkey",
+          "p",
+          "PRIMARY KEY (program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3_truth",
+      "table": "student_latent",
+      "rows": 1596,
+      "constraints": [
+        [
+          "fk_p3t_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES pbl3.student(student_no)"
+        ],
+        [
+          "student_latent_pkey",
+          "p",
+          "PRIMARY KEY (student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "pbl3_truth",
+      "table": "type_grade_affinity",
+      "rows": 24,
+      "constraints": [
+        [
+          "ck_p3t_affinity_grade",
+          "c",
+          "CHECK (((grade >= 1) AND (grade <= 4)))"
+        ],
+        [
+          "fk_p3t_affinity_type",
+          "f",
+          "FOREIGN KEY (program_type_code) REFERENCES pbl3.program_type(program_type_code)"
+        ],
+        [
+          "pk_p3t_affinity",
+          "p",
+          "PRIMARY KEY (program_type_code, grade)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "academic_term",
+      "rows": 8,
+      "constraints": [
+        [
+          "academic_term_pkey",
+          "p",
+          "PRIMARY KEY (term_id)"
+        ],
+        [
+          "ck_academic_term_code",
+          "c",
+          "CHECK (((term_code)::text = ANY ((ARRAY['1'::character varying, 'S'::character varying, '2'::character varying, 'W'::character varying])::text[])))"
+        ],
+        [
+          "ck_academic_term_period",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ck_nonblank_term_code",
+          "c",
+          "CHECK (((term_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ex_academic_term_no_overlap",
+          "x",
+          "EXCLUDE USING gist (daterange(start_date, end_date, '[]'::text) WITH &&)"
+        ],
+        [
+          "uq_academic_term_year_code",
+          "u",
+          "UNIQUE (term_year, term_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "admin",
+      "rows": 3,
+      "constraints": [
+        [
+          "admin_pkey",
+          "p",
+          "PRIMARY KEY (staff_no)"
+        ],
+        [
+          "ck_admin_user_type",
+          "c",
+          "CHECK (((user_type)::text = 'ADMIN'::text))"
+        ],
+        [
+          "ck_nonblank_staff_no",
+          "c",
+          "CHECK (((staff_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_user_type",
+          "c",
+          "CHECK (((user_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_admin_app_user",
+          "f",
+          "FOREIGN KEY (staff_no, user_type) REFERENCES app_user(user_id, user_type)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "app_user",
+      "rows": 35,
+      "constraints": [
+        [
+          "app_user_pkey",
+          "p",
+          "PRIMARY KEY (user_id)"
+        ],
+        [
+          "ck_app_user_user_type",
+          "c",
+          "CHECK (((user_type)::text = ANY ((ARRAY['STUDENT'::character varying, 'ADMIN'::character varying])::text[])))"
+        ],
+        [
+          "ck_nonblank_login_id",
+          "c",
+          "CHECK (((login_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_password_hash",
+          "c",
+          "CHECK (((password_hash)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_user_id",
+          "c",
+          "CHECK (((user_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_user_name",
+          "c",
+          "CHECK (((user_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_user_type",
+          "c",
+          "CHECK (((user_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "uq_app_user_id_type",
+          "u",
+          "UNIQUE (user_id, user_type)"
+        ],
+        [
+          "uq_app_user_login_id",
+          "u",
+          "UNIQUE (login_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "attachment",
+      "rows": 80,
+      "constraints": [
+        [
+          "ck_nonblank_file_name",
+          "c",
+          "CHECK (((file_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_file_path",
+          "c",
+          "CHECK (((file_path)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_attachment_mileage_application",
+          "f",
+          "FOREIGN KEY (application_id) REFERENCES mileage_application(application_id)"
+        ],
+        [
+          "pk_attachment",
+          "p",
+          "PRIMARY KEY (attachment_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "budget_item",
+      "rows": 7,
+      "constraints": [
+        [
+          "budget_item_pkey",
+          "p",
+          "PRIMARY KEY (budget_item_id)"
+        ],
+        [
+          "ck_nonblank_item_code",
+          "c",
+          "CHECK (((item_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_item_name",
+          "c",
+          "CHECK (((item_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "uq_budget_item_code",
+          "u",
+          "UNIQUE (item_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "budget_project",
+      "rows": 2,
+      "constraints": [
+        [
+          "ck_budget_project_dates",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ck_budget_project_phase",
+          "c",
+          "CHECK ((project_phase > 0))"
+        ],
+        [
+          "ck_budget_project_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PLANNED'::character varying, 'ACTIVE'::character varying, 'COMPLETED'::character varying, 'CANCELLED'::character varying])::text[])))"
+        ],
+        [
+          "ck_budget_project_year",
+          "c",
+          "CHECK (((project_year >= 2000) AND (project_year <= 2100)))"
+        ],
+        [
+          "ck_nonblank_project_name",
+          "c",
+          "CHECK (((project_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "pk_budget_project",
+          "p",
+          "PRIMARY KEY (project_id)"
+        ],
+        [
+          "uq_budget_project_year_phase",
+          "u",
+          "UNIQUE (project_year, project_phase)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "campus",
+      "rows": 2,
+      "constraints": [
+        [
+          "campus_pkey",
+          "p",
+          "PRIMARY KEY (campus_code)"
+        ],
+        [
+          "ck_nonblank_campus_code",
+          "c",
+          "CHECK (((campus_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_campus_name",
+          "c",
+          "CHECK (((campus_name)::text ~ '[^[:space:]]'::text))"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "change_log",
+      "rows": 305,
+      "constraints": [
+        [
+          "change_log_pkey",
+          "p",
+          "PRIMARY KEY (log_id)"
+        ],
+        [
+          "ck_change_log_action_type",
+          "c",
+          "CHECK (((action_type)::text = ANY ((ARRAY['CREATE'::character varying, 'UPDATE'::character varying, 'APPROVE'::character varying, 'REJECT'::character varying, 'CANCEL'::character varying, 'DELETE'::character varying, 'REVOKE'::character varying])::text[])))"
+        ],
+        [
+          "ck_nonblank_action_type",
+          "c",
+          "CHECK (((action_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_processed_by",
+          "c",
+          "CHECK (((processed_by)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_target_id",
+          "c",
+          "CHECK (((target_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_target_type",
+          "c",
+          "CHECK (((target_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_change_log_processed_by",
+          "f",
+          "FOREIGN KEY (processed_by) REFERENCES app_user(user_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "college",
+      "rows": 2,
+      "constraints": [
+        [
+          "ck_nonblank_college_code",
+          "c",
+          "CHECK (((college_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_college_name",
+          "c",
+          "CHECK (((college_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "college_pkey",
+          "p",
+          "PRIMARY KEY (college_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "db_principal",
+      "rows": 0,
+      "constraints": [
+        [
+          "ck_principal_user_nonblank",
+          "c",
+          "CHECK (((user_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "db_principal_pkey",
+          "p",
+          "PRIMARY KEY (db_role)"
+        ],
+        [
+          "db_principal_user_id_fkey",
+          "f",
+          "FOREIGN KEY (user_id) REFERENCES app_user(user_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "department",
+      "rows": 4,
+      "constraints": [
+        [
+          "ck_department_track_type",
+          "c",
+          "CHECK ((track_type = ANY (ARRAY['ENG'::bpchar, 'DAI'::bpchar])))"
+        ],
+        [
+          "ck_nonblank_campus_code",
+          "c",
+          "CHECK (((campus_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_college_code",
+          "c",
+          "CHECK (((college_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code",
+          "c",
+          "CHECK (((dept_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_name",
+          "c",
+          "CHECK (((dept_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "department_pkey",
+          "p",
+          "PRIMARY KEY (dept_code)"
+        ],
+        [
+          "fk_department_campus",
+          "f",
+          "FOREIGN KEY (campus_code) REFERENCES campus(campus_code)"
+        ],
+        [
+          "fk_department_college",
+          "f",
+          "FOREIGN KEY (college_code) REFERENCES college(college_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "expenditure",
+      "rows": 42,
+      "constraints": [
+        [
+          "ck_expenditure_amount",
+          "c",
+          "CHECK ((amount > 0))"
+        ],
+        [
+          "ck_expenditure_description",
+          "c",
+          "CHECK ((btrim((description)::text) <> ''::text))"
+        ],
+        [
+          "ck_expenditure_processing",
+          "c",
+          "CHECK (((((status)::text = ANY ((ARRAY['PENDING'::character varying, 'CANCELLED'::character varying])::text[])) AND (approved_by IS NULL) AND (approved_at IS NULL)) OR (((status)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying])::text[])) AND (approved_by IS NOT NULL) AND (approved_at IS NOT NULL))))"
+        ],
+        [
+          "ck_expenditure_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying])::text[])))"
+        ],
+        [
+          "ck_expenditure_time",
+          "c",
+          "CHECK (((approved_at IS NULL) OR (approved_at >= created_at)))"
+        ],
+        [
+          "ck_nonblank_created_by",
+          "c",
+          "CHECK (((created_by)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_description",
+          "c",
+          "CHECK (((description)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_professor_id",
+          "c",
+          "CHECK (((professor_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_subject_type_code",
+          "c",
+          "CHECK (((subject_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_expenditure_approved_by",
+          "f",
+          "FOREIGN KEY (approved_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_expenditure_created_by",
+          "f",
+          "FOREIGN KEY (created_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_expenditure_initial_budget",
+          "f",
+          "FOREIGN KEY (project_id, budget_item_id) REFERENCES initial_budget(project_id, budget_item_id)"
+        ],
+        [
+          "fk_expenditure_professor",
+          "f",
+          "FOREIGN KEY (professor_id) REFERENCES professor(professor_id)"
+        ],
+        [
+          "fk_expenditure_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES program(program_id)"
+        ],
+        [
+          "fk_expenditure_subject_type",
+          "f",
+          "FOREIGN KEY (subject_type_code) REFERENCES expenditure_subject_type(subject_type_code)"
+        ],
+        [
+          "pk_expenditure",
+          "p",
+          "PRIMARY KEY (expenditure_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "expenditure_subject_type",
+      "rows": 3,
+      "constraints": [
+        [
+          "ck_nonblank_subject_type_code",
+          "c",
+          "CHECK (((subject_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_subject_type_name",
+          "c",
+          "CHECK (((subject_type_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "expenditure_subject_type_pkey",
+          "p",
+          "PRIMARY KEY (subject_type_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "initial_budget",
+      "rows": 14,
+      "constraints": [
+        [
+          "ck_initial_budget_expenditure_limit",
+          "c",
+          "CHECK ((expenditure_limit >= 0))"
+        ],
+        [
+          "ck_initial_budget_initial_amount",
+          "c",
+          "CHECK ((initial_amount >= 0))"
+        ],
+        [
+          "ck_initial_budget_limit",
+          "c",
+          "CHECK ((expenditure_limit <= initial_amount))"
+        ],
+        [
+          "ck_initial_budget_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['UNCONFIRMED'::character varying, 'CONFIRMED'::character varying])::text[])))"
+        ],
+        [
+          "ck_nonblank_created_by",
+          "c",
+          "CHECK (((created_by)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_initial_budget_budget_item",
+          "f",
+          "FOREIGN KEY (budget_item_id) REFERENCES budget_item(budget_item_id)"
+        ],
+        [
+          "fk_initial_budget_created_by",
+          "f",
+          "FOREIGN KEY (created_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_initial_budget_project",
+          "f",
+          "FOREIGN KEY (project_id) REFERENCES budget_project(project_id)"
+        ],
+        [
+          "pk_initial_budget",
+          "p",
+          "PRIMARY KEY (project_id, budget_item_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "mileage_application",
+      "rows": 84,
+      "constraints": [
+        [
+          "ck_mileage_application_participation_type",
+          "c",
+          "CHECK (((participation_type IS NULL) OR ((participation_type)::text = ANY ((ARRAY['PARTICIPATION'::character varying, 'AWARD'::character varying])::text[]))))"
+        ],
+        [
+          "ck_mileage_application_processing",
+          "c",
+          "CHECK (((((status)::text = ANY ((ARRAY['PENDING'::character varying, 'CANCELLED'::character varying])::text[])) AND (approved_by IS NULL) AND (approved_at IS NULL)) OR (((status)::text = ANY ((ARRAY['APPROVED'::character varying, 'REJECTED'::character varying, 'REVOKED'::character varying])::text[])) AND (approved_by IS NOT NULL) AND (approved_at IS NOT NULL))))"
+        ],
+        [
+          "ck_mileage_application_registration_path",
+          "c",
+          "CHECK (((registration_path)::text = ANY ((ARRAY['STUDENT_REQUEST'::character varying, 'ADMIN_DIRECT'::character varying])::text[])))"
+        ],
+        [
+          "ck_mileage_application_requested_mileage",
+          "c",
+          "CHECK ((requested_mileage > 0))"
+        ],
+        [
+          "ck_mileage_application_source_reference",
+          "c",
+          "CHECK (((((source_type)::text = 'PROGRAM'::text) AND (program_id IS NOT NULL) AND (topcit_score_id IS NULL) AND (participation_type IS NOT NULL)) OR (((source_type)::text = 'TOPCIT'::text) AND (program_id IS NULL) AND (topcit_score_id IS NOT NULL) AND (participation_type IS NULL))))"
+        ],
+        [
+          "ck_mileage_application_source_type",
+          "c",
+          "CHECK (((source_type)::text = ANY ((ARRAY['PROGRAM'::character varying, 'TOPCIT'::character varying])::text[])))"
+        ],
+        [
+          "ck_mileage_application_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'CANCELLED'::character varying, 'REVOKED'::character varying])::text[])))"
+        ],
+        [
+          "ck_mileage_application_student_registration",
+          "c",
+          "CHECK ((((registration_path)::text <> 'STUDENT_REQUEST'::text) OR ((registered_by)::text = (student_no)::text)))"
+        ],
+        [
+          "ck_mileage_time",
+          "c",
+          "CHECK (((approved_at IS NULL) OR (approved_at >= applied_at)))"
+        ],
+        [
+          "ck_nonblank_registered_by",
+          "c",
+          "CHECK (((registered_by)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_registration_path",
+          "c",
+          "CHECK (((registration_path)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_source_type",
+          "c",
+          "CHECK (((source_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_mileage_application_approved_by_app_user",
+          "f",
+          "FOREIGN KEY (approved_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_mileage_application_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES program(program_id)"
+        ],
+        [
+          "fk_mileage_application_registered_by_app_user",
+          "f",
+          "FOREIGN KEY (registered_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_mileage_application_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES student(student_no)"
+        ],
+        [
+          "fk_mileage_application_topcit_score",
+          "f",
+          "FOREIGN KEY (topcit_score_id) REFERENCES topcit_score(score_id)"
+        ],
+        [
+          "fk_mileage_score_owner",
+          "f",
+          "FOREIGN KEY (topcit_score_id, student_no) REFERENCES topcit_score(score_id, student_no)"
+        ],
+        [
+          "pk_mileage_application",
+          "p",
+          "PRIMARY KEY (application_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "mileage_criteria",
+      "rows": 10,
+      "constraints": [
+        [
+          "ck_mileage_criteria_award_mileage",
+          "c",
+          "CHECK (((award_mileage IS NULL) OR (award_mileage >= 0)))"
+        ],
+        [
+          "ck_mileage_criteria_participation_mileage",
+          "c",
+          "CHECK (((participation_mileage IS NULL) OR (participation_mileage >= 0)))"
+        ],
+        [
+          "ck_mileage_criteria_value_required",
+          "c",
+          "CHECK (((participation_mileage IS NOT NULL) OR (award_mileage IS NOT NULL)))"
+        ],
+        [
+          "fk_mileage_criteria_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES program(program_id)"
+        ],
+        [
+          "pk_mileage_criteria",
+          "p",
+          "PRIMARY KEY (program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "permission",
+      "rows": 20,
+      "constraints": [
+        [
+          "ck_nonblank_permission_code",
+          "c",
+          "CHECK (((permission_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_permission_name",
+          "c",
+          "CHECK (((permission_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "permission_pkey",
+          "p",
+          "PRIMARY KEY (permission_id)"
+        ],
+        [
+          "uq_permission_code",
+          "u",
+          "UNIQUE (permission_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "professor",
+      "rows": 4,
+      "constraints": [
+        [
+          "ck_nonblank_professor_id",
+          "c",
+          "CHECK (((professor_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_professor_name",
+          "c",
+          "CHECK (((professor_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "professor_pkey",
+          "p",
+          "PRIMARY KEY (professor_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "program",
+      "rows": 10,
+      "constraints": [
+        [
+          "ck_nonblank_program_name",
+          "c",
+          "CHECK (((program_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_program_type_code",
+          "c",
+          "CHECK (((program_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_program_capacity",
+          "c",
+          "CHECK (((capacity IS NULL) OR (capacity > 0)))"
+        ],
+        [
+          "fk_program_program_type",
+          "f",
+          "FOREIGN KEY (program_type_code) REFERENCES program_type(program_type_code)"
+        ],
+        [
+          "pk_program",
+          "p",
+          "PRIMARY KEY (program_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "program_type",
+      "rows": 4,
+      "constraints": [
+        [
+          "ck_nonblank_program_type_code",
+          "c",
+          "CHECK (((program_type_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_program_type_name",
+          "c",
+          "CHECK (((program_type_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "program_type_pkey",
+          "p",
+          "PRIMARY KEY (program_type_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "role",
+      "rows": 3,
+      "constraints": [
+        [
+          "ck_nonblank_role_name",
+          "c",
+          "CHECK (((role_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "role_pkey",
+          "p",
+          "PRIMARY KEY (role_id)"
+        ],
+        [
+          "uq_role_role_name",
+          "u",
+          "UNIQUE (role_name)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "role_permission",
+      "rows": 33,
+      "constraints": [
+        [
+          "fk_role_permission_permission",
+          "f",
+          "FOREIGN KEY (permission_id) REFERENCES permission(permission_id)"
+        ],
+        [
+          "fk_role_permission_role",
+          "f",
+          "FOREIGN KEY (role_id) REFERENCES role(role_id)"
+        ],
+        [
+          "pk_role_permission",
+          "p",
+          "PRIMARY KEY (role_id, permission_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "student",
+      "rows": 32,
+      "constraints": [
+        [
+          "ck_nonblank_admission_type",
+          "c",
+          "CHECK (((admission_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code",
+          "c",
+          "CHECK (((dept_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_enrollment_status",
+          "c",
+          "CHECK (((enrollment_status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_user_type",
+          "c",
+          "CHECK (((user_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_student_admission_type",
+          "c",
+          "CHECK (((admission_type)::text = ANY ((ARRAY['NEW'::character varying, 'TRANSFER'::character varying])::text[])))"
+        ],
+        [
+          "ck_student_cumulative_mileage",
+          "c",
+          "CHECK ((cumulative_mileage >= 0))"
+        ],
+        [
+          "ck_student_email",
+          "c",
+          "CHECK (((email IS NULL) OR ((email)::text ~~ '%_@_%'::text)))"
+        ],
+        [
+          "ck_student_enrollment_status",
+          "c",
+          "CHECK (((enrollment_status)::text = ANY ((ARRAY['ENROLLED'::character varying, 'ON_LEAVE'::character varying, 'GRADUATED'::character varying, 'WITHDRAWN'::character varying])::text[])))"
+        ],
+        [
+          "ck_student_grade",
+          "c",
+          "CHECK (((grade >= 1) AND (grade <= 4)))"
+        ],
+        [
+          "ck_student_status_change_pair",
+          "c",
+          "CHECK (((status_change_type IS NULL) = (status_change_date IS NULL)))"
+        ],
+        [
+          "ck_student_user_type",
+          "c",
+          "CHECK (((user_type)::text = 'STUDENT'::text))"
+        ],
+        [
+          "fk_student_app_user",
+          "f",
+          "FOREIGN KEY (student_no, user_type) REFERENCES app_user(user_id, user_type)"
+        ],
+        [
+          "fk_student_department",
+          "f",
+          "FOREIGN KEY (dept_code) REFERENCES department(dept_code)"
+        ],
+        [
+          "student_pkey",
+          "p",
+          "PRIMARY KEY (student_no)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "student_info_change_request",
+      "rows": 10,
+      "constraints": [
+        [
+          "ck_nonblank_field_name",
+          "c",
+          "CHECK (((field_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_new_value",
+          "c",
+          "CHECK (((new_value)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_sicr_field_name",
+          "c",
+          "CHECK (((field_name)::text = ANY ((ARRAY['phone_number'::character varying, 'email'::character varying, 'sms_opt_in'::character varying])::text[])))"
+        ],
+        [
+          "ck_sicr_processed",
+          "c",
+          "CHECK (((((status)::text = 'PENDING'::text) AND (processed_by IS NULL) AND (processed_at IS NULL)) OR (((status)::text <> 'PENDING'::text) AND (processed_by IS NOT NULL) AND (processed_at IS NOT NULL))))"
+        ],
+        [
+          "ck_sicr_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying])::text[])))"
+        ],
+        [
+          "ck_sicr_time",
+          "c",
+          "CHECK (((processed_at IS NULL) OR (processed_at >= requested_at)))"
+        ],
+        [
+          "ck_sicr_value_length",
+          "c",
+          "CHECK (((((field_name)::text = 'phone_number'::text) AND (length((new_value)::text) <= 20)) OR (((field_name)::text = 'email'::text) AND (length((new_value)::text) <= 100)) OR (((field_name)::text = 'sms_opt_in'::text) AND ((new_value)::text = ANY ((ARRAY['true'::character varying, 'false'::character varying])::text[])))))"
+        ],
+        [
+          "fk_sicr_processed_by",
+          "f",
+          "FOREIGN KEY (processed_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_sicr_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES student(student_no)"
+        ],
+        [
+          "student_info_change_request_pkey",
+          "p",
+          "PRIMARY KEY (request_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "survey",
+      "rows": 6,
+      "constraints": [
+        [
+          "ck_nonblank_status",
+          "c",
+          "CHECK (((status)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_survey_name",
+          "c",
+          "CHECK (((survey_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_survey_period",
+          "c",
+          "CHECK ((end_date >= start_date))"
+        ],
+        [
+          "ck_survey_status",
+          "c",
+          "CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'OPEN'::character varying, 'CLOSED'::character varying])::text[])))"
+        ],
+        [
+          "fk_survey_program",
+          "f",
+          "FOREIGN KEY (program_id) REFERENCES program(program_id)"
+        ],
+        [
+          "pk_survey",
+          "p",
+          "PRIMARY KEY (survey_id)"
+        ],
+        [
+          "uq_survey_program_name",
+          "u",
+          "UNIQUE (program_id, survey_name)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "survey_question",
+      "rows": 24,
+      "constraints": [
+        [
+          "ck_nonblank_category_code",
+          "c",
+          "CHECK (((category_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_question_text",
+          "c",
+          "CHECK (((question_text)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_question_type",
+          "c",
+          "CHECK (((question_type)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_survey_question_display_order",
+          "c",
+          "CHECK ((display_order > 0))"
+        ],
+        [
+          "ck_survey_question_scale",
+          "c",
+          "CHECK (((((question_type)::text = 'SCALE'::text) AND (scale_max IS NOT NULL) AND (scale_max = 5)) OR (((question_type)::text = 'TEXT'::text) AND (scale_max IS NULL))))"
+        ],
+        [
+          "ck_survey_question_text",
+          "c",
+          "CHECK ((btrim((question_text)::text) <> ''::text))"
+        ],
+        [
+          "ck_survey_question_type",
+          "c",
+          "CHECK (((question_type)::text = ANY ((ARRAY['SCALE'::character varying, 'TEXT'::character varying])::text[])))"
+        ],
+        [
+          "fk_survey_question_category",
+          "f",
+          "FOREIGN KEY (category_code) REFERENCES survey_question_category(category_code)"
+        ],
+        [
+          "fk_survey_question_survey",
+          "f",
+          "FOREIGN KEY (survey_id) REFERENCES survey(survey_id)"
+        ],
+        [
+          "pk_survey_question",
+          "p",
+          "PRIMARY KEY (question_id)"
+        ],
+        [
+          "uq_survey_question_order",
+          "u",
+          "UNIQUE (survey_id, display_order)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "survey_question_category",
+      "rows": 4,
+      "constraints": [
+        [
+          "ck_nonblank_category_code",
+          "c",
+          "CHECK (((category_code)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_category_name",
+          "c",
+          "CHECK (((category_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "survey_question_category_pkey",
+          "p",
+          "PRIMARY KEY (category_code)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "survey_response",
+      "rows": 132,
+      "constraints": [
+        [
+          "ck_nonblank_dept_code_at_response",
+          "c",
+          "CHECK (((dept_code_at_response)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_survey_response_grade",
+          "c",
+          "CHECK (((grade_at_response >= 1) AND (grade_at_response <= 4)))"
+        ],
+        [
+          "fk_survey_response_department",
+          "f",
+          "FOREIGN KEY (dept_code_at_response) REFERENCES department(dept_code)"
+        ],
+        [
+          "fk_survey_response_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES student(student_no)"
+        ],
+        [
+          "fk_survey_response_survey",
+          "f",
+          "FOREIGN KEY (survey_id) REFERENCES survey(survey_id)"
+        ],
+        [
+          "pk_survey_response",
+          "p",
+          "PRIMARY KEY (response_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "survey_response_detail",
+      "rows": 522,
+      "constraints": [
+        [
+          "ck_survey_detail_answer",
+          "c",
+          "CHECK ((((score IS NOT NULL) AND (text_answer IS NULL)) OR ((score IS NULL) AND (text_answer IS NOT NULL) AND (btrim((text_answer)::text) <> ''::text))))"
+        ],
+        [
+          "ck_survey_detail_score",
+          "c",
+          "CHECK (((score IS NULL) OR ((score >= 1) AND (score <= 5))))"
+        ],
+        [
+          "fk_survey_detail_question",
+          "f",
+          "FOREIGN KEY (question_id) REFERENCES survey_question(question_id)"
+        ],
+        [
+          "fk_survey_detail_response",
+          "f",
+          "FOREIGN KEY (response_id) REFERENCES survey_response(response_id)"
+        ],
+        [
+          "pk_survey_response_detail",
+          "p",
+          "PRIMARY KEY (response_id, question_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topcit_exam_round",
+      "rows": 4,
+      "constraints": [
+        [
+          "ck_nonblank_round_name",
+          "c",
+          "CHECK (((round_name)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "pk_topcit_exam_round",
+          "p",
+          "PRIMARY KEY (round_id)"
+        ],
+        [
+          "uq_topcit_exam_round_name",
+          "u",
+          "UNIQUE (round_name)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topcit_mileage_criteria",
+      "rows": 6,
+      "constraints": [
+        [
+          "ck_topcit_mileage_criteria_mileage_awarded",
+          "c",
+          "CHECK ((mileage_awarded >= 0))"
+        ],
+        [
+          "ck_topcit_mileage_criteria_score_range",
+          "c",
+          "CHECK ((((min_score >= 0) AND (min_score <= 1000)) AND ((max_score IS NULL) OR ((max_score <= 1000) AND (min_score < max_score)))))"
+        ],
+        [
+          "ex_topcit_mileage_criteria_score_overlap",
+          "x",
+          "EXCLUDE USING gist (int4range(min_score, max_score, '[)'::text) WITH &&)"
+        ],
+        [
+          "pk_topcit_mileage_criteria",
+          "p",
+          "PRIMARY KEY (criteria_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "topcit_score",
+      "rows": 110,
+      "constraints": [
+        [
+          "ck_nonblank_created_by",
+          "c",
+          "CHECK (((created_by)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_dept_code_at_exam",
+          "c",
+          "CHECK (((dept_code_at_exam)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_nonblank_student_no",
+          "c",
+          "CHECK (((student_no)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "ck_topcit_score_grade_at_exam",
+          "c",
+          "CHECK (((grade_at_exam >= 1) AND (grade_at_exam <= 4)))"
+        ],
+        [
+          "ck_topcit_score_total_score",
+          "c",
+          "CHECK (((total_score >= 0) AND (total_score <= 1000)))"
+        ],
+        [
+          "ck_topcit_score_updated_pair",
+          "c",
+          "CHECK (((updated_by IS NULL) = (updated_at IS NULL)))"
+        ],
+        [
+          "ck_topcit_updated_time",
+          "c",
+          "CHECK (((updated_at IS NULL) OR (updated_at >= created_at)))"
+        ],
+        [
+          "fk_topcit_score_created_by_app_user",
+          "f",
+          "FOREIGN KEY (created_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_topcit_score_department",
+          "f",
+          "FOREIGN KEY (dept_code_at_exam) REFERENCES department(dept_code)"
+        ],
+        [
+          "fk_topcit_score_student",
+          "f",
+          "FOREIGN KEY (student_no) REFERENCES student(student_no)"
+        ],
+        [
+          "fk_topcit_score_topcit_exam_round",
+          "f",
+          "FOREIGN KEY (round_id) REFERENCES topcit_exam_round(round_id)"
+        ],
+        [
+          "fk_topcit_score_updated_by_app_user",
+          "f",
+          "FOREIGN KEY (updated_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "pk_topcit_score",
+          "p",
+          "PRIMARY KEY (score_id)"
+        ],
+        [
+          "uq_topcit_score_owner",
+          "u",
+          "UNIQUE (score_id, student_no)"
+        ],
+        [
+          "uq_topcit_score_student_round",
+          "u",
+          "UNIQUE (student_no, round_id)"
+        ]
+      ]
+    },
+    {
+      "schema": "public",
+      "table": "user_role",
+      "rows": 35,
+      "constraints": [
+        [
+          "ck_nonblank_user_id",
+          "c",
+          "CHECK (((user_id)::text ~ '[^[:space:]]'::text))"
+        ],
+        [
+          "fk_user_role_granted_by",
+          "f",
+          "FOREIGN KEY (granted_by) REFERENCES app_user(user_id)"
+        ],
+        [
+          "fk_user_role_role",
+          "f",
+          "FOREIGN KEY (role_id) REFERENCES role(role_id)"
+        ],
+        [
+          "fk_user_role_user",
+          "f",
+          "FOREIGN KEY (user_id) REFERENCES app_user(user_id)"
+        ],
+        [
+          "pk_user_role",
+          "p",
+          "PRIMARY KEY (user_id, role_id)"
+        ]
+      ]
+    }
+  ],
+  "missing_fk_indexes": []
+}

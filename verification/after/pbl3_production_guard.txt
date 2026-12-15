@@ -1,0 +1,3 @@
+
+psql:C:/Users/User/DataGripProjects/sql-swknudb-project-hardening/pbl3/10_pbl3_schema.sql:12: ERROR:  PBL3 reset guard rejected execution
+CONTEXT:  PL/pgSQL function inline_code_block line 1 at RAISE

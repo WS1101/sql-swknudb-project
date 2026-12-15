@@ -1,12 +1,10 @@
 \encoding UTF8
+SET search_path=public,pg_temp;
 -- 승인·반려 처리 함수
--- 공통: 서우진 / 학생정보: 서우진 / 마일리지: 김건희 / 예산·지출: 임영효
 -- 처리자 권한 확인 → 대상 행 잠금 → 상태·업무 조건 검사 → 변경 및 로그 기록
 -- 함수 실행 중 오류가 발생하면 해당 작업과 로그가 함께 취소된다.
 
--- 공통 함수 (서우진)
--- fn_write_change_log: 대상 ID, 변경 전후 값, 처리자와 일시를 기록한다.
--- CREATE는 이전 값을 NULL로 저장하고, 처리일시가 없으면 현재 시각을 사용한다.
+-- 공통 감사 로그 기록
 
 CREATE OR REPLACE FUNCTION fn_write_change_log(
     p_target_type   TEXT,
@@ -22,7 +20,6 @@ RETURNS BIGINT AS $$
 DECLARE
     v_log_id BIGINT;
 BEGIN
-    -- 로그 대상 테이블 확인
     IF to_regclass('public.' || p_target_type) IS NULL THEN
         RAISE EXCEPTION 'change_log: 존재하지 않는 테이블명입니다 (%)', p_target_type;
     END IF;
@@ -39,12 +36,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_assert_admin : 처리자가 활성 관리자인지 확인
---   관리자가 아니거나 비활성 계정이면 에러를 내고 멈춘다.
---   승인 함수의 맨 앞에서 호출한다.
+-- 활성 관리자 여부 검사
 CREATE OR REPLACE FUNCTION fn_assert_admin(p_user_id TEXT)
 RETURNS VOID AS $$
 BEGIN
+    PERFORM fn_assert_actor(p_user_id);
     IF NOT EXISTS (
         SELECT 1
           FROM admin a
@@ -57,19 +53,14 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql;
--- fn_assert_permission : 사용자가 특정 권한을 가지고 있는지 확인
---   user_role → role_permission → permission 경로로 조회
---   권한이 없거나 비활성 계정이면 에러를 내고 멈춘다.
---   권한 코드는 docs/테스트데이터_기준표.md의 목록을 따른다.
--- 사용 예)
---   PERFORM fn_assert_admin(p_admin);
---   PERFORM fn_assert_permission(p_admin, 'EXPENDITURE_MANAGE');
+-- 활성 사용자의 업무 권한 검사. 권한 코드는 seed/01_common.sql과 맞춘다.
 CREATE OR REPLACE FUNCTION fn_assert_permission(
     p_user_id         TEXT,
     p_permission_code TEXT
 )
 RETURNS VOID AS $$
 BEGIN
+    PERFORM fn_assert_actor(p_user_id);
     IF NOT EXISTS (
         SELECT 1
           FROM app_user u
@@ -87,15 +78,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- 학생정보 변경 승인 (서우진)
---   요청 → 승인 / 반려
---   변경 가능 항목: phone_number, email, sms_opt_in
+-- 학생정보 변경 요청·승인·반려
 
--- fn_create_student_info_change_request : 학생이 변경 요청 등록
---   old_value는 학생이 입력하지 않고 현재 값을 자동으로 채운다 (잘못된 기존값 방지)
---   현재 값과 같은 값으로는 요청할 수 없다
---   같은 항목에 대기 중인 요청이 있으면 uq_sicr_one_pending 이 거부한다
---   반환값: 생성된 request_id
+-- 기존 값은 student에서 가져오고, 같은 값·동일 항목 대기 요청은 거부한다.
 CREATE OR REPLACE FUNCTION fn_create_student_info_change_request(
     p_student_no    TEXT,
     p_field_name    TEXT,
@@ -109,6 +94,11 @@ DECLARE
     v_new_value TEXT := p_new_value;
     v_old_value TEXT;
 BEGIN
+    PERFORM fn_assert_actor(p_student_no);
+    -- 시드용 슈퍼유저 세션을 제외한 로그인은 변경 요청 권한이 필요하다.
+    IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname=session_user AND rolsuper) THEN
+        PERFORM fn_assert_permission(p_student_no,'STUDENT_CHANGE_REQUEST');
+    END IF;
     SELECT * INTO v_student FROM student WHERE student_no = p_student_no;
     IF NOT FOUND THEN
         RAISE EXCEPTION '존재하지 않는 학생입니다 (%)', p_student_no;
@@ -148,9 +138,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_approve_student_info_change : 관리자가 변경 요청 승인
---   요청 상태 PENDING → APPROVED, student의 해당 항목 갱신, 로그 2건 기록
---   요청 이후 학생 정보가 이미 바뀌었으면 승인하지 않는다 (오래된 요청 방지)
+-- 승인 시 학생 정보와 로그를 함께 갱신한다. 요청 이후 값이 바뀌었으면 거부한다.
 CREATE OR REPLACE FUNCTION fn_approve_student_info_change(
     p_request_id    BIGINT,
     p_admin         TEXT,
@@ -165,11 +153,9 @@ DECLARE
     v_field    TEXT;
     v_at       TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
-    -- 처리자 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(p_admin, 'STUDENT_CHANGE_PROCESS');
 
-    -- 요청 잠그고 읽기
     SELECT * INTO v_req
       FROM student_info_change_request
      WHERE request_id = p_request_id
@@ -178,12 +164,10 @@ BEGIN
         RAISE EXCEPTION '존재하지 않는 요청입니다 (%)', p_request_id;
     END IF;
 
-    -- 상태 확인 (이중 승인 방지)
     IF v_req.status <> 'PENDING' THEN
         RAISE EXCEPTION '대기 중인 요청만 승인할 수 있습니다 (현재 상태: %)', v_req.status;
     END IF;
 
-    -- 업무 규칙
     IF v_at < v_req.requested_at THEN
         RAISE EXCEPTION '처리일시가 요청일시보다 빠를 수 없습니다';
     END IF;
@@ -198,7 +182,7 @@ BEGIN
         RAISE EXCEPTION '요청 이후 학생 정보가 변경되었습니다. 요청을 반려하고 다시 요청해야 합니다';
     END IF;
 
-    -- 학생 정보 갱신 (항목별로 분기: 타입이 다른 컬럼이 섞여 있으므로)
+    -- 컬럼 타입이 달라 항목별로 갱신한다.
     IF v_field = 'phone_number' THEN
         UPDATE student SET phone_number = v_req.new_value
          WHERE student_no = v_req.student_no
@@ -220,7 +204,6 @@ BEGIN
            comment      = p_comment
      WHERE request_id = p_request_id;
 
-    -- 로그: 요청 상태 변경 + 학생 정보 변경
     PERFORM fn_write_change_log(
         'student_info_change_request', p_request_id::text, 'APPROVE',
         jsonb_build_object('status', 'PENDING'),
@@ -237,9 +220,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_reject_student_info_change : 관리자가 변경 요청 반려
---   요청 상태 PENDING → REJECTED, 학생 정보는 그대로, 로그 1건 기록
---   반려 사유는 필수
+-- 변경 요청 반려. 사유는 필수이며 학생 정보는 유지한다.
 CREATE OR REPLACE FUNCTION fn_reject_student_info_change(
     p_request_id    BIGINT,
     p_admin         TEXT,
@@ -292,11 +273,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- 마일리지 승인 (김건희)
+-- 마일리지 승인
 
--- fn_approve_mileage_application : 관리자가 마일리지 신청 승인
---   신청 상태 PENDING → APPROVED, 학생 누적 마일리지 갱신, 로그 2건 기록
---   승인 시점의 프로그램·TOPCIT 지급 기준과 신청 마일리지를 다시 확인한다.
+-- 지급 근거·현재 기준을 확인하되 실제 적립액은 신청 시점 값을 사용한다.
 CREATE OR REPLACE FUNCTION fn_approve_mileage_application(
     p_application_id BIGINT,
     p_admin          TEXT,
@@ -312,10 +291,8 @@ DECLARE
     v_source_student_no TEXT;
     v_at                TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
-    -- 처리자 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(p_admin, 'MILEAGE_MANAGE');
-    -- 신청 잠그고 읽기
     SELECT * INTO v_application
       FROM mileage_application
      WHERE application_id = p_application_id
@@ -324,7 +301,6 @@ BEGIN
         RAISE EXCEPTION '존재하지 않는 마일리지 신청입니다 (%)', p_application_id;
     END IF;
 
-    -- 상태 확인 (이중 승인·승인/반려 동시 처리 방지)
     IF v_application.status <> 'PENDING' THEN
         RAISE EXCEPTION
             '대기 중인 마일리지 신청만 승인할 수 있습니다 (현재 상태: %)',
@@ -339,7 +315,6 @@ BEGIN
         RAISE EXCEPTION '신청 마일리지는 0보다 커야 합니다';
     END IF;
 
-    -- 적립 근거와 승인 시점의 지급 기준 확인
     IF v_application.source_type = 'PROGRAM' THEN
         SELECT CASE v_application.participation_type
                    WHEN 'PARTICIPATION' THEN mc.participation_mileage
@@ -414,7 +389,6 @@ BEGIN
      WHERE student_no = v_application.student_no
     RETURNING * INTO v_student_after;
 
-    -- 로그: 신청 상태 변경 + 학생 누적 마일리지 변경
     PERFORM fn_write_change_log(
         'mileage_application', p_application_id::text, 'APPROVE',
         jsonb_build_object('status', 'PENDING'),
@@ -431,9 +405,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_reject_mileage_application : 관리자가 마일리지 신청 반려
---   신청 상태 PENDING → REJECTED, 누적 마일리지는 변경하지 않고 로그 1건 기록
---   반려 사유는 필수다.
+-- 마일리지 신청 반려. 사유는 필수이며 누적 마일리지는 유지한다.
 CREATE OR REPLACE FUNCTION fn_reject_mileage_application(
     p_application_id BIGINT,
     p_admin          TEXT,
@@ -487,8 +459,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- fn_create_mileage_application : 지급 기준으로 신청 등록, 관리자 직접 등록은 즉시 승인
---   반환값: 생성된 application_id (기존 등록 함수와 같은 BIGINT 반환)
+-- 지급 기준으로 신청 등록. 관리자 직권등록은 즉시 승인한다.
 CREATE OR REPLACE FUNCTION fn_create_mileage_application(
     p_student_no         TEXT,
     p_source_type        TEXT,
@@ -507,6 +478,7 @@ DECLARE
     v_source_student_no TEXT;
     v_at                TIMESTAMPTZ := COALESCE(p_applied_at, now());
 BEGIN
+    PERFORM fn_assert_actor(p_registered_by);
     IF NOT EXISTS (SELECT 1 FROM student WHERE student_no = p_student_no) THEN
         RAISE EXCEPTION '존재하지 않는 학생입니다 (%)', p_student_no;
     END IF;
@@ -522,6 +494,9 @@ BEGIN
         PERFORM fn_assert_admin(p_registered_by);
         PERFORM fn_assert_permission(p_registered_by, 'MILEAGE_MANAGE');
     ELSIF p_registration_path = 'STUDENT_REQUEST' THEN
+        IF NOT EXISTS(SELECT FROM pg_roles WHERE rolname=session_user AND rolsuper) THEN
+            PERFORM fn_assert_permission(p_registered_by,'MILEAGE_APPLY');
+        END IF;
         IF p_registered_by IS DISTINCT FROM p_student_no THEN
             RAISE EXCEPTION '학생은 본인 명의로만 신청할 수 있습니다'
                 USING ERRCODE = '42501';
@@ -596,12 +571,11 @@ BEGIN
         RAISE EXCEPTION '선택한 유형의 양수 마일리지 지급 기준이 없습니다';
     END IF;
 
-    -- 즉시 승인은 INSERT의 FK 잠금 전에 학생을 잠가 동시 잠금 승격 교착을 막는다.
+    -- FK 잠금 전에 학생 행을 잠가 동시 직권등록의 잠금 승격 교착을 막는다.
     IF p_registration_path = 'ADMIN_DIRECT' THEN
         PERFORM 1 FROM student WHERE student_no = p_student_no FOR UPDATE;
     END IF;
 
-    -- 동시 중복 등록은 기존 활성 신청 부분 UNIQUE 인덱스가 최종 차단한다.
     INSERT INTO mileage_application
         (student_no, source_type, program_id, topcit_score_id,
          registration_path, registered_by, participation_type,
@@ -616,7 +590,7 @@ BEGIN
         'mileage_application', v_application.application_id::text, 'CREATE',
         NULL, to_jsonb(v_application), p_registered_by, '마일리지 신청 등록', v_at);
 
-    -- 예외를 삼키지 않아 승인 실패 시 등록 및 로그도 함께 롤백된다.
+    -- 승인 실패는 등록·로그까지 함께 롤백한다.
     IF p_registration_path = 'ADMIN_DIRECT' THEN
         PERFORM fn_approve_mileage_application(
             v_application.application_id, p_registered_by, p_memo, v_at);
@@ -626,7 +600,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_revoke_mileage_application : 승인된 마일리지 회수
+-- 승인된 마일리지 회수
 CREATE OR REPLACE FUNCTION fn_revoke_mileage_application(
     p_application_id BIGINT,
     p_admin          TEXT,
@@ -677,7 +651,7 @@ BEGIN
         RAISE EXCEPTION '누적 마일리지가 기존 지급액보다 작아 회수할 수 없습니다';
     END IF;
 
-    -- requested_mileage가 실제 승인 지급액이므로 현재 지급 기준으로 재계산하지 않는다.
+    -- 회수액은 현재 기준이 아닌 실제 지급액(requested_mileage)을 사용한다.
     UPDATE mileage_application
        SET status      = 'REVOKED',
            approved_by = p_admin,
@@ -690,7 +664,7 @@ BEGIN
      WHERE student_no = v_application.student_no
     RETURNING * INTO v_student_after;
 
-    -- 잠금 시 확보한 승인자·승인일시를 회수 이전 로그에 반드시 남긴다.
+    -- 회수 전 승인자·승인일시를 로그에 보존한다.
     PERFORM fn_write_change_log(
         'mileage_application', p_application_id::text, 'REVOKE',
         jsonb_build_object(
@@ -711,7 +685,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- fn_cancel_mileage_application : 본인 또는 처리 권한 관리자가 대기 신청 취소
+-- 본인 또는 처리 권한 관리자가 대기 신청 취소
 CREATE OR REPLACE FUNCTION fn_cancel_mileage_application(
     p_application_id BIGINT,
     p_processed_by   TEXT,
@@ -723,6 +697,7 @@ DECLARE
     v_application mileage_application%ROWTYPE;
     v_at          TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
+    PERFORM fn_assert_actor(p_processed_by);
     SELECT * INTO v_application
       FROM mileage_application
      WHERE application_id = p_application_id
@@ -766,10 +741,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- 지출 승인 (임영효)
+-- 지출 승인
 
 -- 지출 등록
--- 등록 시 PENDING으로 저장하고 변경 이력을 기록한다.
 CREATE OR REPLACE FUNCTION fn_create_expenditure(
     p_project_id INT,
     p_budget_item_id INT,
@@ -788,13 +762,11 @@ DECLARE
     v_start_date DATE;
     v_end_date DATE;
 BEGIN
-    -- 관리자 및 권한 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(
         p_admin, 'EXPENDITURE_MANAGE'
     );
 
-    -- 입력값 검증
     IF p_expenditure_date IS NULL THEN
         RAISE EXCEPTION '지출일자를 입력해야 합니다';
     END IF;
@@ -807,7 +779,6 @@ BEGIN
         RAISE EXCEPTION '지출 내용을 입력해야 합니다';
     END IF;
 
-    -- 사업 및 예산항목 확인
     SELECT bp.start_date, bp.end_date
     INTO v_start_date, v_end_date
     FROM budget_project bp
@@ -822,14 +793,12 @@ BEGIN
             p_project_id, p_budget_item_id;
     END IF;
 
-    -- 지출일자 사업 기간 검증
     IF p_expenditure_date NOT BETWEEN v_start_date AND v_end_date THEN
         RAISE EXCEPTION
             '지출일자가 사업 기간을 벗어났습니다 (%)',
             p_expenditure_date;
     END IF;
 
-    -- 지출 등록
     INSERT INTO expenditure (
         project_id,
         budget_item_id,
@@ -858,7 +827,6 @@ BEGIN
     )
     RETURNING * INTO v_exp;
 
-    -- 등록 로그
     PERFORM fn_write_change_log(
         'expenditure',
         v_exp.expenditure_id::text,
@@ -876,7 +844,6 @@ $$ LANGUAGE plpgsql;
 
 
 -- 최초예산 확정
--- UNCONFIRMED -> CONFIRMED
 CREATE OR REPLACE FUNCTION fn_confirm_initial_budget(
     p_project_id INT,
     p_budget_item_id INT,
@@ -889,13 +856,11 @@ DECLARE
     v_budget initial_budget%ROWTYPE;
     v_at TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
-    -- 권한 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(
         p_admin, 'BUDGET_MANAGE'
     );
 
-    -- 예산 행 잠금
     SELECT * INTO v_budget
     FROM initial_budget
     WHERE project_id = p_project_id
@@ -908,7 +873,6 @@ BEGIN
             p_project_id, p_budget_item_id;
     END IF;
 
-    -- 상태 확인
     IF v_budget.status <> 'UNCONFIRMED' THEN
         RAISE EXCEPTION
             '미확정 예산만 확정할 수 있습니다 (현재 상태: %)',
@@ -920,13 +884,11 @@ BEGIN
             '확정일시가 예산 등록일시보다 빠를 수 없습니다';
     END IF;
 
-    -- 예산 확정
     UPDATE initial_budget
     SET status = 'CONFIRMED'
     WHERE project_id = p_project_id
       AND budget_item_id = p_budget_item_id;
 
-    -- 변경 로그 기록
     PERFORM fn_write_change_log(
         'initial_budget',
         p_project_id::text || ':' || p_budget_item_id::text,
@@ -941,10 +903,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- 지출 승인
--- PENDING -> APPROVED
--- 승인대기 상태, 사업 기간, 누적 지출한도를 확인한다.
--- 한도 사용률이 90% 이상이면 경고를 출력한다.
+-- 지출 승인: 사업 기간·누적 한도를 확인하고 한도 사용률 90% 이상이면 경고한다.
 CREATE OR REPLACE FUNCTION fn_approve_expenditure(
     p_expenditure_id BIGINT,
     p_admin TEXT,
@@ -958,13 +917,11 @@ DECLARE
     v_used NUMERIC;
     v_at TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
-    -- 관리자 및 권한 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(
         p_admin, 'EXPENDITURE_MANAGE'
     );
 
-    -- 지출 행 잠금
     SELECT * INTO v_exp
     FROM expenditure
     WHERE expenditure_id = p_expenditure_id
@@ -976,7 +933,6 @@ BEGIN
             p_expenditure_id;
     END IF;
 
-    -- 상태 확인
     IF v_exp.status <> 'PENDING' THEN
         RAISE EXCEPTION
             '대기 중인 지출만 승인할 수 있습니다 (현재 상태: %)',
@@ -988,12 +944,10 @@ BEGIN
             '처리일시가 지출 등록일시보다 빠를 수 없습니다';
     END IF;
 
-    -- 예산 행 잠금
-    SELECT * INTO v_budget
-    FROM initial_budget
-    WHERE project_id = v_exp.project_id
-      AND budget_item_id = v_exp.budget_item_id
-    FOR UPDATE;
+    -- 예산 행 버전을 갱신해 REPEATABLE READ의 오래된 스냅샷에는 40001을 반환한다.
+    UPDATE initial_budget SET expenditure_limit=expenditure_limit
+     WHERE project_id=v_exp.project_id AND budget_item_id=v_exp.budget_item_id
+     RETURNING * INTO v_budget;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION
@@ -1007,7 +961,6 @@ BEGIN
             v_budget.status;
     END IF;
 
-    -- 지출일자가 사업 기간 안인지 확인
     IF NOT EXISTS (
         SELECT 1
         FROM budget_project
@@ -1019,7 +972,6 @@ BEGIN
             v_exp.expenditure_date;
     END IF;
 
-    -- 기존 승인 지출 합계
     SELECT COALESCE(SUM(amount), 0)
     INTO v_used
     FROM expenditure
@@ -1027,7 +979,6 @@ BEGIN
       AND budget_item_id = v_exp.budget_item_id
       AND status = 'APPROVED';
 
-    -- 지출한도 초과 방지
     IF v_used + v_exp.amount > v_budget.expenditure_limit THEN
         RAISE EXCEPTION
             '지출한도 초과 (기승인 %, 신청 %, 한도 %)',
@@ -1036,7 +987,6 @@ BEGIN
             v_budget.expenditure_limit;
     END IF;
 
-    -- 지출 승인
     UPDATE expenditure
     SET status = 'APPROVED',
         approved_by = p_admin,
@@ -1044,7 +994,6 @@ BEGIN
         comment = p_comment
     WHERE expenditure_id = p_expenditure_id;
 
-    -- 지출한도 90% 이상 사용 시 경고
     IF (v_used + v_exp.amount) * 10
        >= v_budget.expenditure_limit::NUMERIC * 9 THEN
 
@@ -1054,7 +1003,6 @@ BEGIN
             v_budget.expenditure_limit;
     END IF;
 
-    -- 변경 로그 기록
     PERFORM fn_write_change_log(
         'expenditure',
         p_expenditure_id::text,
@@ -1083,9 +1031,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- 지출 반려
--- PENDING -> REJECTED
--- 반려 사유를 필수로 받고 승인 지출 합계에서는 제외한다.
+-- 지출 반려. 사유는 필수이며 승인 합계에서 제외한다.
 CREATE OR REPLACE FUNCTION fn_reject_expenditure(
     p_expenditure_id BIGINT,
     p_admin TEXT,
@@ -1097,13 +1043,11 @@ DECLARE
     v_exp expenditure%ROWTYPE;
     v_at TIMESTAMPTZ := COALESCE(p_processed_at, now());
 BEGIN
-    -- 관리자 및 권한 확인
     PERFORM fn_assert_admin(p_admin);
     PERFORM fn_assert_permission(
         p_admin, 'EXPENDITURE_MANAGE'
     );
 
-    -- 지출 행 잠금
     SELECT * INTO v_exp
     FROM expenditure
     WHERE expenditure_id = p_expenditure_id
@@ -1115,14 +1059,12 @@ BEGIN
             p_expenditure_id;
     END IF;
 
-    -- 상태 확인
     IF v_exp.status <> 'PENDING' THEN
         RAISE EXCEPTION
             '대기 중인 지출만 반려할 수 있습니다 (현재 상태: %)',
             v_exp.status;
     END IF;
 
-    -- 반려 사유 필수
     IF p_comment IS NULL OR btrim(p_comment) = '' THEN
         RAISE EXCEPTION
             '반려 사유를 입력해야 합니다';
@@ -1133,7 +1075,6 @@ BEGIN
             '처리일시가 지출 등록일시보다 빠를 수 없습니다';
     END IF;
 
-    -- 지출 반려
     UPDATE expenditure
     SET status = 'REJECTED',
         approved_by = p_admin,
@@ -1141,7 +1082,6 @@ BEGIN
         comment = p_comment
     WHERE expenditure_id = p_expenditure_id;
 
-    -- 변경 로그 기록
     PERFORM fn_write_change_log(
         'expenditure',
         p_expenditure_id::text,

@@ -1,12 +1,16 @@
 # 3번 예산 효율 웹 탭
 
+현재 `docs/tabs/budget.js`는 교육 전후 점수·비용의 내장 가상 예시를 표시하며 `budget.json`을 읽지 않는다.
+아래 export는 DB의 프로그램 지출 효율을 검증하는 별도 데이터다. 화면 수치와 같은 지표라고 해석하지 않는다.
+실측 DB 통계·시각화는 `verification/report/index.html`에서 자동 생성한다.
+
 기존 1번/2번 화면이나 미션 2 데이터베이스 코드는 변경하지 않았습니다.
 
 ## 추가·수정 파일
 
 - `docs/tabs/budget.js`: 프로그램 선택, KPI, 유형별 비교, 효율 해석, 참여 증가 가정 시뮬레이션
 - `docs/tabs/budget.css`: 3번 탭에만 적용하는 디자인
-- `docs/data/budget.json`: **현재는 발표 화면 확인용 예시값(실제 DB 결과 아님)**
+- `docs/data/budget.json`: 합성 DB에서 재생성한 지출 효율 집계. 현재 예산 화면과는 미연결
 - `pbl3/export_budget_json.sql`: 현재 DB의 `pbl3.v_program_cost`에서 예산 효율 데이터를 JSON으로 출력
 
 ## 실제 가상 DB 결과로 교체하기 (필수)
@@ -27,7 +31,7 @@ psql -U postgres -d swknu_demo -X -Atq -f pbl3/export_budget_json.sql
 python -m http.server 8000 -d docs
 ```
 
-5. `http://localhost:8000/#budget`에서 **가상 DB 조회 결과** 문구를 확인하고 원본 시드와 수치 대조 후 Git에 반영합니다.
+5. DB 지출 효율 값은 JSON 및 `verification/report/index.html`에서 확인합니다. `#budget` 탭은 별도의 내장 가상 교육 성과 예시를 표시합니다.
 
 ## 지표 정의
 
