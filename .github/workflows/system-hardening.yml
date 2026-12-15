@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install -r analysis/requirements.txt
+      - run: pip install -r analysis/requirements.txt -r web/requirements.txt
       - run: sudo apt-get update && sudo apt-get install -y fonts-nanum
       - run: python tests/hardening/verify.py --out verification/current
       - run: pip install playwright

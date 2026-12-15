@@ -1,0 +1,502 @@
+{
+  "verified_at_utc": "2026-12-15T15:03:21.193319+00:00",
+  "hardening_parent": "992a872b69808f6a7285f204018179aab3e6baec",
+  "web_parent": "722d33e87b01cd3c84dc951a86e2a5f27771a10c",
+  "shared_pbl3_sql_files_preserved": 10,
+  "comment_cleanup": {
+    "incoming_files_reviewed": 32,
+    "comment_files_changed": [
+      "pbl4/20_pbl4_schema.sql",
+      "pbl4/22_pbl4_functions.sql",
+      "pbl4/init_remote.sh",
+      "pbl4/mv_to_table.sql",
+      "pbl4/push_remote.sh",
+      "render.yaml",
+      "web/app.py",
+      "web/db.py",
+      "web/static/charts.js",
+      "web/static/site.css",
+      "web/templates/admin.html"
+    ],
+    "comment_edits_preserve_executable_content": true
+  },
+  "legacy_sql": {
+    "passed": 186,
+    "failed": 0
+  },
+  "hardening": {
+    "passed": 534,
+    "failed": 0
+  },
+  "static_javascript": {
+    "passed": 18,
+    "failed": 0
+  },
+  "pbl4_sql": {
+    "passed": 18,
+    "failed": 0
+  },
+  "web_integration": {
+    "database": "hardening_51349d76f806",
+    "passed": 65,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "install",
+        "passed": true
+      },
+      {
+        "name": "sql_tests",
+        "passed": true
+      },
+      {
+        "name": "all_18_pbl4_sql_checks",
+        "passed": true
+      },
+      {
+        "name": "completion_guards_enabled",
+        "passed": true
+      },
+      {
+        "name": "seed_responses_completed",
+        "passed": true
+      },
+      {
+        "name": "reset_rollback",
+        "passed": true
+      },
+      {
+        "name": "failed_reset_preserves_responses",
+        "passed": true
+      },
+      {
+        "name": "failed_reset_restores_guards",
+        "passed": true
+      },
+      {
+        "name": "repeat_reset",
+        "passed": true
+      },
+      {
+        "name": "repeat_sql_tests",
+        "passed": true
+      },
+      {
+        "name": "successful_reset_restores_guards",
+        "passed": true
+      },
+      {
+        "name": "completed_survey_response_protected",
+        "passed": true
+      },
+      {
+        "name": "completed_survey_response_detail_protected",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/healthz:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/my:302",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:login:202408015",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/my:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/my/profile:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/my/surveys:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin:403",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:csrf_rejected",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:profile_update",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/logout:302",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:login:prof.swe",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/prof:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin:403",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:login:admin",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=overview:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=satisfaction:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=outcome:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=finance:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=register:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=changes:200",
+        "passed": true
+      },
+      {
+        "name": "psycopg2:GET:/admin?tab=student&no=202408015:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/healthz:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/my:302",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psql:login:202408015",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/my:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/my/profile:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/my/surveys:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin:403",
+        "passed": true
+      },
+      {
+        "name": "psql:csrf_rejected",
+        "passed": true
+      },
+      {
+        "name": "psql:profile_update",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/logout:302",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psql:login:prof.swe",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/prof:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin:403",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/login:200",
+        "passed": true
+      },
+      {
+        "name": "psql:login:admin",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=overview:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=satisfaction:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=outcome:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=finance:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=register:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=changes:200",
+        "passed": true
+      },
+      {
+        "name": "psql:GET:/admin?tab=student&no=202408015:200",
+        "passed": true
+      },
+      {
+        "name": "rendered_inline_javascript",
+        "passed": true
+      },
+      {
+        "name": "final_reset",
+        "passed": true
+      }
+    ]
+  },
+  "static_browser": {
+    "passed": 6,
+    "failed": 0
+  },
+  "runs": [
+    {
+      "name": "reset",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.767058299970813,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "legacy_tests",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.3638069999869913,
+      "table_pass": 155,
+      "notice_pass": 31
+    },
+    {
+      "name": "queries",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.06530740001471713,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "assertion_exit_gate",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.056916800036560744,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D1_common_student",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.055319499981123954,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D2_topcit_mileage",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.05351220001466572,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D3_budget_survey",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.06086540000978857,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "demo_D4_access",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.07182830001693219,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_pbl3",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 19.62757579999743,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "public_production_guard",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.04232209996553138,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "pbl3_production_guard",
+      "exit_code": 3,
+      "failed_assertions": false,
+      "seconds": 0.04511649999767542,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "reset_public_independence",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.8245740000274964,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "participation_model",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 9.605086199997459,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "model_repeatability",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 9.745652900019195,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "satisfaction_model",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 2.520227300003171,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "static_snapshot_validation",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.34628440003143623,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_budget",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.06409429997438565,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_students",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 1.096746900002472,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "export_schedule",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.2076056000078097,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "frontend",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.05751760001294315,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "web_integration",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 3.7963368999771774,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "hardening",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 13.579843800049275,
+      "table_pass": 0,
+      "notice_pass": 0
+    },
+    {
+      "name": "source_inventory",
+      "exit_code": 0,
+      "failed_assertions": false,
+      "seconds": 0.45736900001065806,
+      "table_pass": 0,
+      "notice_pass": 0
+    }
+  ],
+  "notes": [
+    "Counts overlap and must not be added together.",
+    "All database checks used disposable hardening_* databases and synthetic records.",
+    "Historical baseline/after/report artifacts remain unchanged.",
+    "PBL4 reset rollback restores completed-response protections and data."
+  ]
+}

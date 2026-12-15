@@ -183,7 +183,7 @@ analytics (뷰, 개인정보 제외)
 전용 PostgreSQL 테스트 클러스터에서 실행한다. 명령은 매번 새 `hardening_*` DB를 만들며 기존 DB를 초기화하지 않는다.
 
 ```powershell
-pip install -r analysis/requirements.txt
+pip install -r analysis/requirements.txt -r web/requirements.txt
 $env:HARDENING_ADMIN_DSN = 'host=127.0.0.1 port=55439 user=postgres dbname=postgres'
 python tests/hardening/verify.py --out verification/after
 python analysis/plot_analytics.py --current verification/after --baseline verification/baseline --out verification/report

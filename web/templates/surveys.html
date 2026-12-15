@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}설문·마일리지{% endblock %}
+{% block body %}
+{% set page_title = "설문·마일리지" %}{% set crumb = "마이페이지 › 설문·마일리지" %}{% include "_subvisual.html" %}
+<div class="wrap sub">
+  {% with active = 'surveys' %}{% include "_student_lnb.html" %}{% endwith %}
+  <div class="content">
+
+  {% if form %}
+    {# 설문 작성 화면 #}
+    <div class="page-head"><h2>만족도 설문</h2>
+      <p class="muted">{{ form.title }}</p></div>
+    {% if form.error %}<p class="flash error">{{ form.error }}</p>
+      <a class="btn line" href="{{ url_for('my_surveys') }}">목록으로</a>
+    {% else %}
+    <form class="panel survey-form" method="post" action="{{ url_for('my_survey_submit', sid=form.sid) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% for q in form.questions %}
+        {% if q.type == 'SCALE' %}
+        <div class="sq">
+          <p class="sq-title">{{ loop.index }}. {{ q.text }}</p>
+          <div class="scale">
+            {% for n in range(1, q.max + 1) %}
+              <label><input type="radio" name="q_{{ q.qid }}" value="{{ n }}" required><span>{{ n }}</span></label>
+            {% endfor %}
+            <em class="scale-hint">1 매우 아니다 · {{ q.max }} 매우 그렇다</em>
+          </div>
+        </div>
+        {% else %}
+        <div class="sq">
+          <p class="sq-title">{{ loop.index }}. {{ q.text }} <span class="muted small">(선택)</span></p>
+          <textarea name="comment" rows="3" placeholder="자유롭게 적어 주세요"></textarea>
+        </div>
+        {% endif %}
+      {% endfor %}
+      <div class="survey-actions">
+        <a class="btn line" href="{{ url_for('my_surveys') }}">취소</a>
+        <button class="btn" type="submit">설문 제출</button>
+      </div>
+    </form>
+    {% endif %}
+
+  {% else %}
+    {# 설문·마일리지 요약 #}
+    <div class="page-head"><h2>설문 & 마일리지</h2>
+      <p class="muted">참여한 프로그램의 만족도 설문을 마치면 마일리지 적립 대상이 됩니다.</p></div>
+
+    <div class="kpis">
+      <div class="kpi accent"><span>적립 대상 마일리지</span><b>{{ d.mileage.earned }}<small>점</small></b><em>설문 완료 {{ d.mileage.progs_done }}개 프로그램</em></div>
+      <div class="kpi"><span>설문 전 보류</span><b>{{ d.mileage.held }}<small>점</small></b><em>설문 필요 {{ d.mileage.progs_hold }}개</em></div>
+      <div class="kpi"><span>제출한 설문</span><b>{{ d.done }}<small>건</small></b></div>
+    </div>
+
+    <section class="block">
+      <h3 class="h3">설문이 필요한 회차 <small>{{ d.pending|length }}건 · 마치면 마일리지 적립</small></h3>
+      {% if d.pending %}
+      <table class="tbl">
+        <thead><tr><th>프로그램</th><th>회차</th><th>참여일</th><th class="r">마일리지</th><th></th></tr></thead>
+        <tbody>
+        {% for s in d.pending %}
+          <tr>
+            <td><b>{{ s.name }}</b></td><td>{{ s.no }}회차</td><td>{{ s.date }}</td>
+            <td class="r">{{ s.mileage }}점</td>
+            <td class="r"><a class="btn sm" href="{{ url_for('my_surveys', session=s.sid) }}">설문하기</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">설문이 필요한 회차가 없습니다. 참여한 모든 프로그램의 설문을 마쳤습니다.</p>{% endif %}
+    </section>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

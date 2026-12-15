@@ -93,6 +93,9 @@ def main():
         for name,path in [('budget','pbl3/export_budget_json.sql'),('students','pbl3/export_students_json.sql'),('schedule','pbl3/p2/export_schedule_json.sql')]:
             command('export_'+name,['psql','-X','-w','-Atq','-v','ON_ERROR_STOP=1','-f',str(source/path)],cwd=export_root)
         command('frontend',['node',str(ROOT/'tests/hardening/frontend.mjs'),'--source-root',str(source),'--data-root',str(export_root/'docs/data')],check=False)
+        if (source/'pbl4/reset_pbl4.sql').exists():
+            command('web_integration',[sys.executable,str(ROOT/'tests/hardening/check_web_integration.py'),
+                                      '--source-root',str(source),'--out',str(out/'web')])
         ok=command('hardening',[sys.executable,str(ROOT/'tests/hardening/run.py'),'--out',str(out),'--source-root',str(source)],check=False)
         command('source_inventory',[sys.executable,str(ROOT/'tests/hardening/source_inventory.py'),'--out',str(out),'--source-root',str(source)])
         status=0 if ok and not any(r['failed_assertions'] for r in runs) else 1

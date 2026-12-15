@@ -1,0 +1,6 @@
+<aside class="lnb">
+  <h2>마이페이지</h2>
+  <a href="{{ url_for('my_page') }}" {% if active == 'home' %}class="on"{% endif %}>내 활동</a>
+  <a href="{{ url_for('my_surveys') }}" {% if active == 'surveys' %}class="on"{% endif %}>설문·마일리지</a>
+  <a href="{{ url_for('my_profile') }}" {% if active == 'profile' %}class="on"{% endif %}>회원정보 수정</a>
+</aside>

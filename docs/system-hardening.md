@@ -1,6 +1,7 @@
 # 시스템 종합 검증 및 안정성 강화
 
-기준은 원격 최신 main `42253a2989e3ac3db766bef1dd4af83065186c82`다.
+초기 강화의 비교 기준은 main `42253a2989e3ac3db766bef1dd4af83065186c82`다.
+이후 웹 작업 브랜치 `feat/pbl4-web`의 `722d33e87b01cd3c84dc951a86e2a5f27771a10c`를 병합했다.
 기존 `test/intergrtity-security` 작업 폴더의 미커밋 파일을 보존하고,
 형제 폴더 `sql-swknudb-project-hardening`에 `test/system-hardening` worktree를 만들었다.
 별도로 초기화한 PostgreSQL 16 클러스터(127.0.0.1:55439)의 새 `hardening_*` DB에서 검증했다.
@@ -22,10 +23,24 @@ fsync/synchronous_commit/full_page_writes를 켠 테스트 DB의 정상 재시�
 별도 복제 DB에 잘못된 기존 데이터를 주입했을 때 마이그레이션이 23514로 거부되고 앞선 함수 DDL까지 복원됐다.
 증거는 `verification/standalone.json`, `durability.json`, `migration/rejection.json`에 보존한다.
 
+## 최신 웹 기능 병합
+
+공유 PBL3 파일 10개의 웹 브랜치 변경은 주석뿐이므로 기존 hardening 버전을 유지했다.
+웹·PBL4·Render 설정을 추가하고 중복·장문 주석을 정리했다.
+웹 시드와 설문 제출은 미완료 응답 → 상세 입력 → 완료 순서로 변경했다.
+PBL4 초기화는 단일 트랜잭션에서 추적된 웹 응답만 삭제하며, 소유자가 잠시 중지한 완료 보호 트리거는 원래 상태로 복구한다.
+정원 테스트는 과거 회차의 정원을 줄이는 대신 예정 회차를 채워 초과 신청을 검사한다.
+
+병합 후 기존 SQL 186개, 종합 검증 534개, 정적 JavaScript 검사 18개, PBL4 SQL 검사 18개,
+웹 통합 검사 65개, 정적 화면 브라우저 검사 6개가 통과했다.
+웹 통합 검사는 psycopg2·psql 경로의 실제 로그인·화면·CSRF·권한과 초기화 실패 시 데이터·트리거 복구를 확인한다.
+결과는 [병합 검증 요약](../verification/merge-web.json)에 기록했다.
+기존 `verification/baseline`·`after`·`report`는 초기 강화 당시의 기록이다.
+
 ## 재현
 
 ```powershell
-pip install -r analysis/requirements.txt
+pip install -r analysis/requirements.txt -r web/requirements.txt
 $env:HARDENING_ADMIN_DSN = 'host=127.0.0.1 port=55439 user=postgres dbname=postgres'
 python tests/hardening/verify.py --out verification/after
 python analysis/plot_analytics.py --current verification/after --baseline verification/baseline --out verification/report

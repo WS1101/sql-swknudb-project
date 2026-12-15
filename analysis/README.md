@@ -4,7 +4,7 @@
 원본 데이터는 저장소의 합성 시드다. 실행 시간과 테스트·집계·모델 지표는 실제 측정 결과다.
 
 ```powershell
-pip install -r analysis/requirements.txt
+pip install -r analysis/requirements.txt -r web/requirements.txt
 python tests/hardening/verify.py --out verification/after
 python analysis/plot_analytics.py --current verification/after --baseline verification/baseline --out verification/report
 ```

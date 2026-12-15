@@ -1,0 +1,106 @@
+{# 학생 한 명 화면. s = pbl4._student_payload 결과, can_apply = 신청 버튼 표시 여부 #}
+{% set terms = s.terms %}
+{% set ns = namespace(cum=0, cums=[]) %}
+{% for t in terms %}{% set ns.cum = ns.cum + t.mil %}{% set _ = ns.cums.append(ns.cum) %}{% endfor %}
+
+<section class="block" id="info">
+  <h3 class="h3">기본 정보</h3>
+  <table class="tbl info-tbl">
+    <tr><th>학번</th><td>{{ s.info.no }}</td><th>학과</th><td>{{ s.info.dept }}</td><th>캠퍼스</th><td>{{ s.info.campus }}</td></tr>
+    <tr><th>학년</th><td>{{ s.info.grade }}</td><th>학적</th><td>{{ s.info.status }}</td><th>입학</th><td>{{ s.info.adm }}</td></tr>
+  </table>
+</section>
+
+<section class="block" id="activity">
+  <div class="kpis">
+    <div class="kpi"><span>총 참여 회차</span><b>{{ s.summary.att }}<small>회</small></b><em>신청 후 불참 {{ s.summary.ns }}회</em></div>
+    <div class="kpi"><span>참여 프로그램</span><b>{{ s.summary.progs }}<small>개</small></b><em>출석 기준</em></div>
+    <div class="kpi accent"><span>누적 마일리지(예상)</span><b>{{ s.summary.mil }}<small>점</small></b><em>프로그램별 첫 출석 학기에 지급</em></div>
+    <div class="kpi"><span>같은 학년 중</span><b>상위 {{ s.summary.top }}<small>%</small></b><em>{{ s.summary.grp }} 참여 횟수 기준</em></div>
+  </div>
+  <div class="two">
+    <div class="panel">
+      <h3 class="h3">학기별 참여 <small>막대: 나 · 점선: 같은 학년 평균</small></h3>
+      <div class="chart" data-chart='{{ {"labels": terms|map(attribute="label")|list,
+          "unit": "회",
+          "series": [{"name": "나", "kind": "bar", "values": terms|map(attribute="att")|list},
+                     {"name": "같은 학년 평균", "kind": "line", "dash": true, "color": "#9aa6b8", "values": terms|map(attribute="avg")|list}]}|tojson }}'></div>
+    </div>
+    <div class="panel">
+      <h3 class="h3">학기별 마일리지 <small>막대: 학기 · 선: 누적</small></h3>
+      <div class="chart" data-chart='{{ {"labels": terms|map(attribute="label")|list,
+          "unit": "점", "right": true,
+          "series": [{"name": "학기 마일리지", "kind": "bar", "color": "#4f8fe8", "values": terms|map(attribute="mil")|list},
+                     {"name": "누적", "kind": "line", "color": "#1a3d8f", "axis": "right", "values": ns.cums}]}|tojson }}'></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="topcit">
+  <h3 class="h3">TOPCIT 점수 <small>1,000점 만점 · 회차별</small></h3>
+  <div class="two topcit">
+    <div class="panel">
+      <div class="chart" data-chart='{{ {"labels": s.topcit|map(attribute="round")|list, "unit": "점", "min": 0, "labelsOn": [0],
+          "series": [{"name": "나", "kind": "line", "values": s.topcit|map(attribute="mine")|list},
+                     {"name": "학과 평균", "kind": "line", "dash": true, "color": "#3bb0a0", "values": s.topcit|map(attribute="dept")|list},
+                     {"name": "전체 평균", "kind": "line", "dash": true, "color": "#9aa6b8", "values": s.topcit|map(attribute="all")|list}]}|tojson }}'></div>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>회차</th><th>시험일</th><th class="r">내 점수</th><th class="r">학과 평균</th></tr></thead>
+      <tbody>
+      {% for t in s.topcit %}
+        <tr><td>{{ t.round }}</td><td>{{ t.date }}</td>
+            <td class="r">{% if t.mine is not none %}<b>{{ t.mine }}</b>{% else %}<span class="muted">미응시</span>{% endif %}</td>
+            <td class="r">{{ t.dept }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="apply">
+  <h3 class="h3">신청 가능한 프로그램 <small>기준일 {{ s.asof }} 이후 예정 회차</small></h3>
+  {% if s.upcoming %}
+  <table class="tbl apply-tbl">
+    <thead><tr><th>프로그램</th><th>일시</th><th>장소</th><th class="r">마일리지</th><th>신청 현황</th><th></th></tr></thead>
+    <tbody>
+    {% for u in s.upcoming %}
+      <tr>
+        <td><b>{{ u.name }}</b> {{ u.no }}회차
+          {% if u.conflict %}<span class="tag warn">내 전공 수업과 겹침</span>{% endif %}</td>
+        <td>{{ u.day }} {{ u.time }}</td>
+        <td>{{ u.place }}</td>
+        <td class="r">{{ u.mileage }}점</td>
+        <td>
+          <div class="cap"><i style="width: {{ (100 * u.reg / u.cap)|round|int }}%"></i></div>
+          <span class="small">{{ u.reg }} / {{ u.cap }}명</span>
+        </td>
+        <td class="r">
+          {% if can_apply %}
+            {% if u.mine == 'REGISTERED' %}
+              <form method="post" action="{{ url_for('my_apply', action='cancel', sid=u.sid) }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn line sm">신청 취소</button></form>
+            {% elif u.reg >= u.cap %}<span class="tag">정원 마감</span>
+            {% else %}
+              <form method="post" action="{{ url_for('my_apply', action='apply', sid=u.sid) }}">
+                <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn sm">신청</button></form>
+            {% endif %}
+          {% else %}
+            {% if u.mine == 'REGISTERED' %}<span class="tag ok">신청함</span>{% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">신청 가능한 회차가 없습니다 (재학생만 신청할 수 있습니다).</p>{% endif %}
+</section>
+
+<section class="block" id="programs">
+  <h3 class="h3">참여한 프로그램 <small>{{ s.programs|length }}개 · 최근 순</small></h3>
+  {% if s.programs %}
+  <ul class="prog-list">
+    {% for p in s.programs %}<li><b>{{ p.name }}</b><span>{{ p.n }}회 출석 · 마지막 {{ p.last }}</span></li>{% endfor %}
+  </ul>
+  {% else %}<p class="muted">아직 출석한 프로그램이 없습니다.</p>{% endif %}
+</section>

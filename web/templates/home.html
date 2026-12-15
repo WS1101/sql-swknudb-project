@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}메인{% endblock %}
+{% block body %}
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="poster">
+      <p class="poster-year">2026</p>
+      <p class="poster-title">SW 프로그램<br>운영 현황</p>
+      <p class="poster-sub">기준일 {{ d.asof|replace('-', '. ') }} · 2학기 예정 회차 {{ d.upcoming|length }}건</p>
+      <ul class="poster-list">
+        {% for u in d.upcoming %}
+        <li><b>{{ u.day }} {{ u.time }}</b><span>{{ u.name }} {{ u.no }}회차</span></li>
+        {% endfor %}
+      </ul>
+      <a class="poster-btn" href="{{ url_for('my_page') }}#apply">프로그램 신청하기</a>
+    </div>
+    <div class="hero-right">
+      <p class="slogan">Software-Centered University, <span>Data-Driven Programs</span></p>
+      <div class="notice-card">
+        <div class="notice-head">
+          <h2><i class="ic-speaker"></i>공지사항</h2>
+          <a class="plus" href="{{ url_for('menu_page', slug='community') }}" aria-label="공지사항 더보기">+</a>
+        </div>
+        <ul class="notice-list">
+          {% for n in d.notices %}
+          <li>
+            <span class="date">{{ n.date }}</span>
+            <span class="title">{% if n.closed %}[마감]{% else %}({{ n.cat }}){% endif %} {{ n.title }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="numbers">
+  <div class="wrap">
+    <h2 class="sec-title">숫자로 보는 사업단 <small>DB에서 실시간 집계</small></h2>
+    <div class="num-row">
+      <div><b>{{ d.stats.programs }}</b><span>운영 프로그램</span></div>
+      <div><b>{{ d.stats.sessions }}</b><span>완료 회차</span></div>
+      <div><b>{{ "{:,}".format(d.stats.attended) }}</b><span>누적 출석</span></div>
+      <div><b>{{ "{:,}".format(d.stats.students) }}</b><span>참여 학생</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="quick">
+  <div class="wrap quick-row">
+    <a href="{{ url_for('my_page') }}"><i class="q q1"></i><b>마일리지 조회</b><span>학기별 예상 마일리지</span></a>
+    <a href="{{ url_for('my_page') }}#apply"><i class="q q2"></i><b>프로그램 신청</b><span>예정 회차 신청·취소</span></a>
+    <a href="{{ url_for('my_page') }}#topcit"><i class="q q3"></i><b>TOPCIT 점수</b><span>회차별 점수와 학과 평균</span></a>
+    <a href="{{ url_for('admin_page') }}"><i class="q q4"></i><b>운영 분석</b><span>관리자 전용</span></a>
+  </div>
+</section>
+{% endblock %}

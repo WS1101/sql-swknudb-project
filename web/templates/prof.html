@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}내 예산{% endblock %}
+{% macro won(v) %}{% if v is none %}-{% else %}{{ "{:,}".format(v|int) }}원{% endif %}{% endmacro %}
+{% macro man(v) %}{{ "{:,}".format((v / 10000)|round|int) }}만원{% endmacro %}
+{% block body %}
+{% set page_title = "내 예산" %}{% set crumb = "교수 › 내 예산·지출" %}{% include "_subvisual.html" %}
+<div class="wrap sub">
+  <aside class="lnb">
+    <h2>교수</h2>
+    <a href="#total" class="on">내 예산 요약</a>
+    <a href="#items">항목별 집행</a>
+    <a href="#expenses">내 지출 내역</a>
+  </aside>
+  <div class="content">
+    <div class="page-head"><h2>{{ d.name }} · {{ d.year }}년 예산</h2>
+      <p class="muted">내게 배정된 예산과 집행 내역입니다. 지출은 사업단에서 등록·승인하면 집계됩니다.</p></div>
+
+    {% set rate = d.total.rate %}
+    <section class="block" id="total">
+      <div class="kpis">
+        <div class="kpi"><span>배정 예산</span><b>{{ man(d.total.alloc) }}</b><em>{{ won(d.total.alloc) }}</em></div>
+        <div class="kpi"><span>집행액</span><b>{{ man(d.total.used) }}</b><em>승인된 지출</em></div>
+        <div class="kpi accent"><span>잔액</span><b>{{ man(d.total.remain) }}</b><em>집행률 {{ rate }}%</em></div>
+        <div class="kpi"><span>승인 대기</span><b>{{ man(d.total.pending) }}</b><em>아직 미반영</em></div>
+      </div>
+      <div class="panel">
+        <h3 class="h3">집행률 <small>{{ rate }}%</small></h3>
+        <div class="gauge"><i style="width: {{ [rate, 100]|min }}%"></i></div>
+        <p class="small muted">배정 {{ won(d.total.alloc) }} 중 {{ won(d.total.used) }} 집행, {{ won(d.total.remain) }} 남음
+          {% if d.total.pending %}· 승인 대기 {{ won(d.total.pending) }}{% endif %}</p>
+      </div>
+    </section>
+
+    <section class="block" id="items">
+      <h3 class="h3">항목별 집행 <small>승인 기준</small></h3>
+      {% if d['items'] %}
+        {% set maxu = d['items']|map(attribute='used')|max %}
+        {% for it in d['items'] %}
+          <div class="hbar"><span class="lbl">{{ it.name }}</span>
+            <div class="bar"><i style="width: {{ (it.used / maxu * 100)|round }}%"></i></div>
+            <b>{{ won(it.used) }}</b></div>
+        {% endfor %}
+      {% else %}<p class="muted">승인된 지출이 없습니다.</p>{% endif %}
+    </section>
+
+    <section class="block" id="expenses">
+      <h3 class="h3">내 지출 내역 <small>{{ d.expenses|length }}건</small></h3>
+      {% if d.expenses %}
+      <table class="tbl">
+        <thead><tr><th>지출일</th><th>세목</th><th>적요</th><th class="r">금액</th><th>상태</th></tr></thead>
+        <tbody>
+        {% for e in d.expenses %}
+          <tr>
+            <td>{{ e.date }}</td><td>{{ e.item }}</td><td>{{ e.desc }}</td>
+            <td class="r">{{ won(e.amount) }}</td>
+            <td><span class="tag {% if e.status == 'APPROVED' %}ok{% elif e.status == 'REJECTED' %}warn{% endif %}">{{ {'APPROVED':'승인','REQUESTED':'승인 대기','REJECTED':'반려'}[e.status] }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">등록된 지출이 없습니다.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
